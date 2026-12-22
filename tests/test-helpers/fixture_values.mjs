@@ -205,6 +205,19 @@ export const CLIPS = freeze({
 export const CONTENT = freeze({ standard: "content\n", second: "edited\n" });
 
 /**
+ * Invented places of a person's own files, for `userConfigDir()` and
+ * `settingsFileFor()`. No path here exists.
+ */
+export const CONFIG = freeze({
+  home: "/home/alex",
+  xdgConfigHome: "/srv/alex-config",
+  relativeXdg: "relative-config",
+  appData: "C:\\Users\\alex\\AppData\\Roaming",
+  windowsHome: "C:\\Users\\alex",
+  otherSettings: "other-settings.json",
+});
+
+/**
  * Throwaway names and text a test writes, which mean nothing to `ace-weaver`.
  * Each name lives in a temporary folder the test made.
  */
@@ -216,6 +229,11 @@ export const SCRATCH = freeze({
   json: "value.json",
   script: "run.mjs",
   monogram: "mark.svg",
+
+  // A Small SVG Logo, Then the Same One After an XML Prolog
+  svgText: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200"/>\n',
+  svgWithProlog:
+    '<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"/>\n',
   font: "fonts/invented.ttf",
   subtitles: "clip_1.ass",
   bed: "bed.wav",

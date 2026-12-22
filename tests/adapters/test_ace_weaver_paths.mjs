@@ -4,9 +4,10 @@
 import {
   ACE_WEAVER_ROOT,
   shownPath,
+  userConfigDir,
 } from "../../adapters/ace_weaver_paths.mjs";
+import { CONFIG, KIT_SPEC, PATHS } from "../test-helpers/fixture_values.mjs";
 import { describe, test } from "node:test";
-import { KIT_SPEC, PATHS } from "../test-helpers/fixture_values.mjs";
 import { LIMIT } from "../test-helpers/tools.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -50,4 +51,44 @@ describe("shownPath", () => {
       assert.equal(shownPath(PATHS.target), PATHS.target);
     },
   );
+});
+
+describe("userConfigDir", () => {
+  const { home } = CONFIG;
+  test(
+    "is ~/.config/ace-weaver on Linux and macOS without XDG_CONFIG_HOME",
+    LIMIT,
+    () => {
+      for (const platform of ["linux", "darwin"]) {
+        const dir = userConfigDir({ env: {}, home, platform });
+        assert.equal(dir, `${home}/.config/ace-weaver`);
+      }
+    },
+  );
+  test("follows an absolute XDG_CONFIG_HOME", LIMIT, () => {
+    const env = { XDG_CONFIG_HOME: CONFIG.xdgConfigHome };
+    const dir = userConfigDir({ env, home, platform: "linux" });
+    assert.equal(dir, `${CONFIG.xdgConfigHome}/ace-weaver`);
+  });
+  test("ignores an empty or a relative XDG_CONFIG_HOME", LIMIT, () => {
+    for (const XDG_CONFIG_HOME of ["", CONFIG.relativeXdg]) {
+      const env = { XDG_CONFIG_HOME };
+      const dir = userConfigDir({ env, home, platform: "linux" });
+      assert.equal(dir, `${home}/.config/ace-weaver`);
+    }
+  });
+  test("is %APPDATA%\\ace-weaver on Windows", LIMIT, () => {
+    const env = { APPDATA: CONFIG.appData };
+    const dir = userConfigDir({
+      env,
+      home: CONFIG.windowsHome,
+      platform: "win32",
+    });
+    assert.equal(dir, `${CONFIG.appData}\\ace-weaver`);
+  });
+  test("falls back to AppData\\Roaming without APPDATA", LIMIT, () => {
+    const home = CONFIG.windowsHome;
+    const dir = userConfigDir({ env: {}, home, platform: "win32" });
+    assert.equal(dir, `${home}\\AppData\\Roaming\\ace-weaver`);
+  });
 });

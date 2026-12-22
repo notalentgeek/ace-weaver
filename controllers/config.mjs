@@ -1,6 +1,7 @@
 // The steps of `ace-weaver config`: the WIP roots, and the order of the lists.
 // Number 0 of each list is the default.
 
+import { AceWeaverError, UsageError } from "../errors.mjs";
 import {
   addRoot,
   deleteRoot,
@@ -9,8 +10,15 @@ import {
   reorderList,
   rootLines,
 } from "../core/list.mjs";
+import {
+  copyFile,
+  exists,
+  isFolderOnDisk,
+  makeFolder,
+  readText,
+} from "../adapters/file_system.mjs";
 import { ERROR } from "../log_strings.mjs";
-import { isFolderOnDisk } from "../adapters/file_system.mjs";
+import { MONOGRAM_FILE, shownPath } from "../adapters/ace_weaver_paths.mjs";
 import { parseRootNumber } from "../core/command_line.mjs";
 import { QUESTION, RESULT } from "../strings.mjs";
 import {
@@ -24,7 +32,6 @@ import {
   writeShotTypes,
   writeVenues,
 } from "../adapters/settings.mjs";
-import { UsageError } from "../errors.mjs";
 import path from "node:path";
 
 // Each ordered list is keyed by its config name, with how to read it from the
@@ -85,6 +92,36 @@ export function runConfigList({
     dryRun ? RESULT.wouldHave(result.done) : result.done,
     ...orderedLines(result.next),
   ];
+}
+
+/**
+ * Run `ace-weaver config monogram <file>`: check that `file` is an SVG, then
+ * copy it to `monogramFile`, which `ace-weaver new` copies into every new
+ * project. Writes nothing when `dryRun` is set. Returns the lines to print.
+ */
+export function runConfigMonogram({
+  args,
+  dryRun = false,
+  monogramFile = MONOGRAM_FILE,
+}) {
+  if (args.length !== 1) {
+    throw new UsageError(ERROR.monogramTakesOne(args.length));
+  }
+  const [file] = args;
+  if (!exists(file)) {
+    throw new AceWeaverError(ERROR.monogramMissing(file));
+  }
+  if (!isSvg(file)) {
+    throw new AceWeaverError(ERROR.notSvg(file));
+  }
+  const done = RESULT.savedMonogram(shownPath(monogramFile));
+  if (dryRun) {
+    return [RESULT.wouldHave(done)];
+  }
+  makeFolder(path.dirname(monogramFile));
+  copyFile(file, monogramFile);
+
+  return [done, RESULT.monogramUsed];
 }
 
 /**
@@ -265,4 +302,14 @@ export function runConfigWizard({
     }
     show();
   }
+}
+
+/** Return whether `file` is named `.svg` and its first element is `<svg>`. */
+function isSvg(file) {
+  if (path.extname(file).toLowerCase() !== ".svg") {
+    return false;
+  }
+  const text = readText(file).replace(/<\?xml[^>]*\?>|<!--[\s\S]*?-->/g, "");
+
+  return /^\s*(<!DOCTYPE[^>]*>\s*)?<svg[\s>]/i.test(text);
 }

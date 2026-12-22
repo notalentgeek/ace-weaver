@@ -123,6 +123,8 @@ export const RESULT = Object.freeze({
   madeDefault: (index, root) => `Made WIP root ${index} the default: \`${root}\`.`,
   moved: (name, to) => `Moved \`${name}\` to number ${to}.`,
   putFirst: (names) => `Put ${quoted(names)} first.`,
+  savedMonogram: (file) => `Saved the logo as \`${file}\`.`,
+  monogramUsed: "Every new project's sign-off uses it.",
   wipRoots: (lines) => `WIP Roots:\n${lines}\n\n`,
   wouldHave: (done) => `Would have ${uncapitalize(done)}`,
 
@@ -187,7 +189,7 @@ export const RESULT = Object.freeze({
   wouldStartUnit: (unit) => `Would start the unit \`${unit}\`.`,
 
   // Files Written, Renamed, and Deleted
-  createdSettings: (dryRun, file, example) => (dryRun ? `\`${file}\` is missing, so \`${example}\` is read instead.\n` : `Created \`${file}\` as a copy of \`${example}\`. Put your own folders, venues, and session types in \`${file}\`.\n`),
+  createdSettings: (dryRun, file, example) => (dryRun ? `\`${file}\` is missing, so \`${example}\` is read instead.\n` : `Created \`${file}\` as a copy of \`${example}\`. Put your own folders, venues, and session types in it.\n`),
   framesAlreadyRight: "Every scene file's frame numbers were already right.\n",
   deletedThinFile: (name) => `Deleted \`remotion/src/${name}\`.\n`,
   fpsSet: (dryRun, before, after, file) => `${dryRun ? "Would change" : "Changed"} \`fps\` from ${before} to ${after} in \`${file}\`.\n`,

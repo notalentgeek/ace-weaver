@@ -1,6 +1,7 @@
 // Tests for `controllers/settings.mjs` Run in the `ace-weaver` folder:
 // `node --test tests/controllers/test_settings.mjs`
 
+import { AceWeaverError } from "../../errors.mjs";
 import { describe, test } from "node:test";
 import { LIMIT, tempDir, tempSettings } from "../test-helpers/tools.mjs";
 import { prepareSettings } from "../../controllers/settings.mjs";
@@ -45,4 +46,25 @@ describe("prepareSettings", () => {
     assert.match(text, /^Warning: .*`venues`/);
     assert.ok(!text.includes("`wip_roots`"));
   });
+  test(
+    "a folder that can't be written is named with the way out, not a system error",
+    LIMIT,
+    () => {
+      const locked = tempDir();
+      fs.chmodSync(locked, 0o555);
+      const settingsFile = path.join(locked, "ace-weaver", "settings.json");
+      try {
+        assert.throws(
+          () => prepareSettings({ settingsFile }),
+          (error) =>
+            error instanceof AceWeaverError &&
+            /^Can't create .*permission denied.*ACE_WEAVER_SETTINGS/.test(
+              error.message,
+            ),
+        );
+      } finally {
+        fs.chmodSync(locked, 0o755);
+      }
+    },
+  );
 });

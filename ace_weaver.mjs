@@ -26,6 +26,7 @@ Usage:
   ace-weaver clean [--yes] [--dry-run]
   ace-weaver retime [--dry-run]
   ace-weaver config [--dry-run]
+  ace-weaver config monogram <file> [--dry-run]
   ace-weaver config wip-roots [add <folder> | delete <n> | default <n>]
                     [--dry-run]
   ace-weaver config <list> [move <n|name> <to> | sort | order <name>...]
@@ -169,13 +170,15 @@ Commands:
              prints the numbered roots, and `config wip-roots add <folder>`,
              `delete <n>`, and `default <n>` do one change each. Making a root
              the default moves it to number 0 and keeps the rest in order. The
-             roots live in settings.json beside this file, which Git ignores,
-             because they are this machine's folders. <list> is wip-roots,
-             sports, venues, or session-types, each in the order set here, with
-             number 0 the default ace-weaver new offers. `move <n|name> <to>`
-             moves one value, `sort` sorts A to Z, and `order <name>...` puts
-             the names first in that order, the rest after them in their old
-             order. A new value joins the end of its list.
+             roots live in settings.json, because they are this machine's
+             folders. `config monogram <file>` checks that the file is an SVG
+             and saves it as monogram.svg in the folder of settings.json
+             described below; every new project's sign-off uses it. <list> is
+             wip-roots, sports, venues, or session-types, each in the order set
+             here, with number 0 the default ace-weaver new offers. `move
+             <n|name> <to>` moves one value, `sort` sorts A to Z, and `order
+             <name>...` puts the names first in that order, the rest after them
+             in their old order. A new value joins the end of its list.
   help       Print this text.
 
 Arguments:
@@ -221,28 +224,30 @@ Options:
                        would write.
   --help               Print this text.
 
-Behavior:
-  A project folder that already exists is reused: ace-weaver new adds what is
-  missing and never overwrites, moves, or renames a file or folder. A video is a
-  file whose extension, in any capitals, is listed in video_extensions.json in
-  data/. enumerate lists every other file as skipped and leaves it alone.
-  Everything after a clip's layout token, and after its anchor, is shot types
-  joined by hyphens; the first is the primary shot type. At each position the
-  known shot type with the most hyphen parts wins, and any other word is a new
-  shot type. A sport, venue, session type, or shot type that no list in
-  settings.json holds is used in the project first. ace-weaver then asks whether
-  to add it to the list, and yes is the default; a shot type one letter from a
-  known one is named as a likely typo. With no keyboard attached, as in an
-  unattended run, a sport, venue, or session type is added by default with a
-  warning, and a new shot type stops the run before any change. A shot type kept
-  out of settings.json goes into extra_shot_types in project.json, so the
-  project accepts it on every later run. settings.json holds the lists, the WIP
-  roots, the Chrome path, and the sign-off text. When the file is missing,
-  ace-weaver creates it as a copy of settings.json.example. Each command accepts
-  only its own options; any other is a usage error. The template is copied
-  without node_modules/ and without any symlink. Install the project's packages
-  afterwards, in <project>/remotion/, with `npm ci --no-bin-links`, which needs
-  the network and writes no symlink.
+  Behavior: A project folder that already exists is reused: ace-weaver new adds
+  what is missing and never overwrites, moves, or renames a file or folder. A
+  video is a file whose extension, in any capitals, is listed in
+  video_extensions.json in data/. enumerate lists every other file as skipped
+  and leaves it alone. Everything after a clip's layout token, and after its
+  anchor, is shot types joined by hyphens; the first is the primary shot type.
+  At each position the known shot type with the most hyphen parts wins, and any
+  other word is a new shot type. A sport, venue, session type, or shot type that
+  no list in settings.json holds is used in the project first. ace-weaver then
+  asks whether to add it to the list, and yes is the default; a shot type one
+  letter from a known one is named as a likely typo. With no keyboard attached,
+  as in an unattended run, a sport, venue, or session type is added by default
+  with a warning, and a new shot type stops the run before any change. A shot
+  type kept out of settings.json goes into extra_shot_types in project.json, so
+  the project accepts it on every later run. settings.json holds the lists, the
+  WIP roots, the Chrome path, and the sign-off text. It lives in
+  ~/.config/ace-weaver/, or in $XDG_CONFIG_HOME/ace-weaver/ when that variable
+  is set, and in %APPDATA%\ace-weaver\ on Windows. ACE_WEAVER_SETTINGS names
+  another settings file for one run; monogram.svg stays in the settings folder.
+  When the file is missing, ace-weaver creates it as a copy of
+  settings.json.example. Each command accepts only its own options; any other is
+  a usage error. The template is copied without node_modules/ and without any
+  symlink. Install the project's packages afterwards, in <project>/remotion/,
+  with `npm ci --no-bin-links`, which needs the network and writes no symlink.
 
 Exit status:
   0  Success. check: no error and no broken convention, warnings allowed.

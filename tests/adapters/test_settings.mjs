@@ -3,6 +3,13 @@
 
 import { AceWeaverError } from "../../errors.mjs";
 import {
+  CONFIG,
+  KEPT,
+  LISTS,
+  PATHS,
+  UNLISTED,
+} from "../test-helpers/fixture_values.mjs";
+import {
   createSettings,
   missingSettings,
   readChromePath,
@@ -11,6 +18,7 @@ import {
   readShotTypes,
   readVenues,
   SETTINGS_EXAMPLE_FILE,
+  settingsFileFor,
   settingsText,
   updateSettings,
   writeSessionTypes,
@@ -18,12 +26,6 @@ import {
   writeVenues,
 } from "../../adapters/settings.mjs";
 import { describe, test } from "node:test";
-import {
-  KEPT,
-  LISTS,
-  PATHS,
-  UNLISTED,
-} from "../test-helpers/fixture_values.mjs";
 import {
   LIMIT,
   settingsIn,
@@ -125,6 +127,11 @@ describe("updateSettings", () => {
 });
 
 describe("createSettings", () => {
+  test("makes the folder the settings file lives in", LIMIT, () => {
+    const file = path.join(tempDir(), "config", "ace-weaver", "settings.json");
+    createSettings(file);
+    assert.ok(fs.existsSync(file));
+  });
   test("writes a copy of the example", LIMIT, () => {
     const file = path.join(tempDir(), "settings.json");
     createSettings(file);
@@ -199,4 +206,27 @@ describe("writeShotTypes", () => {
       Object.keys(sports),
     );
   });
+});
+
+describe("settingsFileFor", () => {
+  const configDir = `${CONFIG.home}/.config/ace-weaver`;
+  test(
+    "is settings.json in the folder without ACE_WEAVER_SETTINGS, or with an empty one",
+    LIMIT,
+    () => {
+      for (const env of [{}, { ACE_WEAVER_SETTINGS: "" }]) {
+        const file = settingsFileFor({ env, configDir });
+        assert.equal(file, `${configDir}/settings.json`);
+      }
+    },
+  );
+  test(
+    "is the file ACE_WEAVER_SETTINGS names, read from the current folder",
+    LIMIT,
+    () => {
+      const env = { ACE_WEAVER_SETTINGS: CONFIG.otherSettings };
+      const file = settingsFileFor({ env, configDir });
+      assert.equal(file, path.join(process.cwd(), CONFIG.otherSettings));
+    },
+  );
 });

@@ -8,12 +8,16 @@
 // each key an older `settings.json` lacks. The first value of `wip_roots`,
 // `sports`, `venues`, and `session_types` is the default.
 
-import { ACE_WEAVER_ROOT, shownPath } from "./ace_weaver_paths.mjs";
+import {
+  ACE_WEAVER_ROOT,
+  shownPath,
+  USER_CONFIG_DIR,
+} from "./ace_weaver_paths.mjs";
 import { AceWeaverError } from "../errors.mjs";
 import { ERROR } from "../log_strings.mjs";
 import { isFilledText } from "../helpers/text.mjs";
 import { jsonList, readJson } from "./json_file.mjs";
-import { writeText } from "./file_system.mjs";
+import { makeFolder, writeText } from "./file_system.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -22,7 +26,12 @@ import path from "node:path";
  * ShotTypeCatalog
  */
 
-export const SETTINGS_FILE = path.join(ACE_WEAVER_ROOT, "settings.json");
+// `ACE_WEAVER_SETTINGS` names another settings file for one run, such as
+// `ACE_WEAVER_SETTINGS=~/other.json ace-weaver new`.
+export const SETTINGS_FILE = settingsFileFor({
+  env: process.env,
+  configDir: USER_CONFIG_DIR,
+});
 
 export const SETTINGS_EXAMPLE_FILE = path.join(
   ACE_WEAVER_ROOT,
@@ -77,9 +86,21 @@ export function settingsText(settings) {
   return `{\n${lines.join(",\n")}\n}\n`;
 }
 
-/** Write a missing settings file as a copy of the example. */
+/** Write a missing settings file as a copy of the example, with its folder. */
 export function createSettings(file = SETTINGS_FILE) {
+  makeFolder(path.dirname(file));
   writeText(file, fs.readFileSync(SETTINGS_EXAMPLE_FILE, "utf8"));
+}
+
+/**
+ * Return the settings file: the one `ACE_WEAVER_SETTINGS` names, resolved from
+ * the current folder, or `settings.json` in `configDir`. An empty variable
+ * counts as unset.
+ */
+export function settingsFileFor({ env, configDir }) {
+  const named = env.ACE_WEAVER_SETTINGS;
+
+  return named ? path.resolve(named) : path.join(configDir, "settings.json");
 }
 
 /** Return the keys of the example that the settings file lacks. */

@@ -2,6 +2,14 @@
 // `node --test tests/controllers/test_config.mjs`
 
 import { ACE_WEAVER_FILE } from "../../adapters/ace_weaver_paths.mjs";
+import { AceWeaverError, UsageError } from "../../errors.mjs";
+import {
+  CONTENT,
+  KEPT,
+  LISTS,
+  SCRATCH,
+  UNLISTED,
+} from "../test-helpers/fixture_values.mjs";
 import { describe, test } from "node:test";
 import { ERROR, RESULT, says } from "../test-helpers/wording.mjs";
 import {
@@ -16,18 +24,12 @@ import {
   tempSettings,
 } from "../test-helpers/tools.mjs";
 import {
-  KEPT,
-  LISTS,
-  SCRATCH,
-  UNLISTED,
-} from "../test-helpers/fixture_values.mjs";
-import {
   runConfigList,
+  runConfigMonogram,
   runConfigRoots,
   runConfigWizard,
 } from "../../controllers/config.mjs";
 import { spawnSync } from "node:child_process";
-import { UsageError } from "../../errors.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -352,4 +354,78 @@ describe("runConfigList", () => {
       2,
     );
   });
+});
+
+describe("runConfigMonogram", () => {
+  // Writes the logo `text` under `name` in a new temporary folder, and names
+  // the place a saved logo goes, which doesn't exist yet.
+  const setUp = (text = SCRATCH.svgText, name = SCRATCH.monogram) => {
+    const dir = tempDir();
+    const file = path.join(dir, name);
+    fs.writeFileSync(file, text);
+
+    return { file, monogramFile: path.join(dir, "config", "monogram.svg") };
+  };
+  test("saves a copy of an SVG, with its folder", LIMIT, () => {
+    const { file, monogramFile } = setUp();
+    const lines = runConfigMonogram({ args: [file], monogramFile });
+    assert.equal(fs.readFileSync(monogramFile, "utf8"), SCRATCH.svgText);
+    assert.match(lines[0], /^Saved the logo as /);
+    assert.equal(lines[1], RESULT.monogramUsed);
+  });
+  test("accepts an SVG that opens with an XML prolog", LIMIT, () => {
+    const { file, monogramFile } = setUp(SCRATCH.svgWithProlog);
+    runConfigMonogram({ args: [file], monogramFile });
+    assert.ok(fs.existsSync(monogramFile));
+  });
+  test("a dry run says what it would do, and writes nothing", LIMIT, () => {
+    const { file, monogramFile } = setUp();
+    const lines = runConfigMonogram({
+      args: [file],
+      monogramFile,
+      dryRun: true,
+    });
+    assert.match(lines[0], /^Would have saved the logo as /);
+    assert.equal(lines.length, 1);
+    assert.ok(!fs.existsSync(monogramFile));
+  });
+  test("needs exactly one file", LIMIT, () => {
+    const { file, monogramFile } = setUp();
+    for (const args of [[], [file, file]]) {
+      assert.throws(
+        () => runConfigMonogram({ args, monogramFile }),
+        (error) =>
+          error instanceof UsageError &&
+          says(ERROR.monogramTakesOne(args.length)).test(error.message),
+      );
+    }
+  });
+  test("refuses a file that doesn't exist", LIMIT, () => {
+    const { monogramFile } = setUp();
+    const absent = path.join(tempDir(), SCRATCH.monogram);
+    assert.throws(
+      () => runConfigMonogram({ args: [absent], monogramFile }),
+      AceWeaverError,
+    );
+    assert.ok(!fs.existsSync(monogramFile));
+  });
+  test(
+    "refuses a file not named .svg, and a .svg that isn't one",
+    LIMIT,
+    () => {
+      for (const [text, name] of [
+        [SCRATCH.svgText, SCRATCH.markdown],
+        [CONTENT.standard, SCRATCH.monogram],
+      ]) {
+        const { file, monogramFile } = setUp(text, name);
+        assert.throws(
+          () => runConfigMonogram({ args: [file], monogramFile }),
+          (error) =>
+            error instanceof AceWeaverError &&
+            says(ERROR.notSvg(file)).test(error.message),
+        );
+        assert.ok(!fs.existsSync(monogramFile));
+      }
+    },
+  );
 });

@@ -51,7 +51,7 @@ The steps below make a demo video, which needs no footage. Clone this repository
 
 6. Check the progress with `ace-weaver render status`. The video to publish is the file in `render/` that ends in `_declicked.mp4`.
 
-For your own videos, open `settings.json`, which the first run creates, and set `sign_off_text`, `venues`, and `wip_roots`, the folders your projects go in. Save your logo as `data/svg/monogram.svg`. Then follow "The Pipeline" below. `ace-weaver help` prints every command and option.
+For your own videos, open `~/.config/ace-weaver/settings.json`, which the first run creates, and set `sign_off_text`, `venues`, and `wip_roots`, the folders your projects go in. Save your logo with `ace-weaver config monogram <file>`. Then follow "The Pipeline" below. `ace-weaver help` prints every command and option.
 
 ## License
 
@@ -85,8 +85,7 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
   - **`project_files.json`** — What each project file is for, and what `ace-weaver render` does without it. Documentation only: no code reads the file.
   - **`scene-prompt.txt`** — The prompt `ace-weaver scenes` prints for a chat. Each `{{NAME}}` is a blank that `core/scene_prompt.mjs` fills.
   - **`scene_schema.json`** — The JSON Schema of the scene file, matching "Every Key" below, plus one tile-count rule per layout. `tests/core/test_schema.mjs` checks the example and both README examples against it, with a validator for only the keywords the schema uses.
-  - **`svg/monogram.svg`** — The logo the sign-off draws, one per person, so Git ignores it. `ace-weaver new` copies it to `public/monogram.svg` in every project, and the Kit draws it in white, whatever color the file has.
-  - **`svg/monogram.svg.example`** — A plain square, which `ace-weaver new` copies when `monogram.svg` doesn't exist. To use another logo, save it as `monogram.svg` beside the example, with the same `viewBox="0 0 400 200"`.
+  - **`svg/monogram.svg.example`** — A plain square, the logo `ace-weaver new` copies when you haven't saved your own. See "Your Logo" below.
   - **`video_extensions.json`** — The file extensions `ace-weaver enumerate` treats as video, matched without regard to capitals. See "Video Files" below.
 - **Beside `ace_weaver.mjs`** — Files every layer may import, because importing one opens nothing.
   - **`errors.mjs`** — The two kinds of error.
@@ -98,7 +97,6 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
 - **`package.json`** — The Node.js version, the `ace-weaver` command, and the scripts `npm run setup`, `npm test`, and `npm run check`. `ace-weaver` itself needs no package.
 - **`README.md`** — This documentation.
 - **`scenes.json.example`** — A complete, render-ready scene file. See "The Example File" below.
-- **`settings.json`** — Your own settings, which Git ignores. See "Settings" below.
 - **`settings.json.example`** — The public copy of the settings, with every key and a neutral value.
 - **`tests/`** — One suite per code file, at the same path. Run them all with `npm test` in this folder, after `npm run setup`. The invented values and the other files only the tests use are in `tests/test-helpers/`, and the suites of `helpers/` are in `tests/helpers/`. A suite is a file whose name starts with `test_`.
 - **`templates/remotion/`** — The Remotion project `ace-weaver new` copies into every video project, the Kit included. Its `src/kit_values.json` holds the Kit's spec values. See "Values Files" below.
@@ -135,13 +133,20 @@ Answer the questions from top to bottom, and stop at the first yes.
   ```
 
 - **`~/.local/bin/` Must Be on `PATH`** — Ubuntu's default `~/.profile` adds the folder when it exists, at the next login. Check with `command -v ace-weaver`.
-- **`ace-weaver` Still Finds Its Own Files** — Node follows the link back to the real `ace_weaver.mjs`, so `settings.json`, `data/`, and the template resolve beside it. The test "a link named `ace-weaver` runs `ace_weaver.mjs` directly" checks this.
+- **`ace-weaver` Still Finds Its Own Files** — Node follows the link back to the real `ace_weaver.mjs`, so `data/` and the template resolve beside it. The test "a link named `ace-weaver` runs `ace_weaver.mjs` directly" checks this.
 - **Why a Link** — A shell alias works only in a shell that reads the shell's start-up file, and `npm link` installs into Node's global folder. Deleting the link undoes the setup.
 - **A Clone Gets an Executable `ace_weaver.mjs`** — Git records the executable bit.
 
 ## Settings
 
-**`settings.json` holds everything that differs per person or per machine, and Git ignores it, because it names real folders and places.** `settings.json.example` shows every key with a neutral value, and is committed.
+**`settings.json` holds everything that differs per person or per machine, and lives outside the tool's folder, so an update never replaces it.** `settings.json.example` shows every key with a neutral value, and ships with the tool.
+
+| System          | Where `settings.json` Lives                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Linux and macOS | `~/.config/ace-weaver/settings.json`, or `$XDG_CONFIG_HOME/ace-weaver/settings.json` when that variable holds an absolute path |
+| Windows         | `%APPDATA%\ace-weaver\settings.json`                                                                                           |
+
+- **Another File for One Run** — `ACE_WEAVER_SETTINGS` names a different settings file: `ACE_WEAVER_SETTINGS=~/other-settings.json ace-weaver new`. A relative path is read from the current folder.
 
 | Key                    | Holds                                                                                       |
 | ---------------------- | ------------------------------------------------------------------------------------------- |
@@ -158,6 +163,20 @@ Answer the questions from top to bottom, and stop at the first yes.
 - **`ace-weaver` Writes the File Too** — `ace-weaver config` changes the WIP roots and the order of the lists. A new venue, sport, session type, or shot type is added after a question.
 - **Numbers Every User Needs Stay in `values.mjs`** — Such as the 10 s batch. An ignored file would miss later fixes to them.
 
+## Your Logo
+
+**The sign-off draws your logo beside `sign_off_text`.** `ace-weaver config monogram <file>` saves it as `monogram.svg` in the folder of `settings.json`, such as `~/.config/ace-weaver/monogram.svg`.
+
+```bash
+ace-weaver config monogram ~/Pictures/my-logo.svg
+```
+
+- **Only SVG** — The command refuses a file that isn't named `.svg` or doesn't start with an `<svg>` element.
+- **Every New Project Takes a Copy** — `ace-weaver new` copies the logo to `public/monogram.svg`, so a project made earlier keeps its old logo. Replace that file to change one project.
+- **The Same Canvas as the Example** — Draw the logo on `viewBox="0 0 400 200"`, like `data/svg/monogram.svg.example`. The Kit draws it in white, whatever color the file has.
+- **Without Your Own Logo** — `ace-weaver new` copies the example, a plain square.
+- **`ACE_WEAVER_SETTINGS` Doesn't Move It** — The logo stays in the settings folder, whichever settings file a run names.
+
 ## The WIP Roots
 
 **`settings.json` holds this machine's WIP roots as an array, in preference order, and number 0 is the default**. A WIP root is a folder where projects in progress live, such as one on each external drive.
@@ -165,7 +184,7 @@ Answer the questions from top to bottom, and stop at the first yes.
 - **`ace-weaver new` Asks Every Time** — Without `--root`, it lists the roots and asks which one holds the project. Enter takes the first root that is plugged in. A root whose drive isn't plugged in is marked and refused. With no keyboard, or with `--dry-run`, the first plugged-in root is taken without asking.
 - **`ace-weaver config` Is a Wizard** — Modeled on `rclone config`, it prints the roots, then offers `a) Add`, `d) Delete`, `s) Set the default`, `o) Order a list`, and `q) Quit`, and saves each change at once.
 - **Each Change Also Has a Direct Command** — `ace-weaver config wip-roots` prints the roots, and `ace-weaver config wip-roots add <folder>`, `delete <n>`, and `default <n>` do one change each. Setting a default moves that root to number 0, and the others keep their order.
-- **Git Ignores the File** — The roots are paths on one machine's drives, so each machine keeps its own `settings.json`.
+- **Each Machine Has Its Own File** — The roots are paths on one machine's drives, so each machine keeps its own `settings.json`.
 
 ## The Order of the Lists
 
@@ -436,7 +455,7 @@ $ ace-weaver scenes
 `moonball` isn't a known tennis shot type (clip `1-1-moonball.mp4`). Add `moonball` to `settings.json`? [Y/n]
 ```
 
-- **`settings.json` Is the Source of Truth** — `ace-weaver` finds it from the location of `ace_weaver.mjs`, so the offer works from a project folder on any drive.
+- **`settings.json` Is the Source of Truth** — `ace-weaver` finds it in the settings folder, so the offer works from a project folder on any drive.
 - **Who Asks** — `ace-weaver new` offers its sport, venue, and session type after writing `project.json`. `ace-weaver scenes` offers each new shot type once, naming the first clip that carries it and any known shot type one letter away.
 - **Yes** — A sport, venue, or session type joins the end of its list. A shot type is sorted into its sport's list.
 - **No** — The list is unchanged. A sport, venue, or session type stays in `project.json` only. A shot type goes into `extra_shot_types`.

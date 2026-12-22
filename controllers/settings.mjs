@@ -2,16 +2,17 @@
 // clone works, and an older file still does after `ace-weaver` learns a new
 // key.
 
+import { AceWeaverError } from "../errors.mjs";
 import {
   createSettings,
   missingSettings,
   SETTINGS_EXAMPLE_FILE,
   SETTINGS_FILE,
 } from "../adapters/settings.mjs";
+import { ERROR, WARNING } from "../log_strings.mjs";
 import { exists } from "../adapters/file_system.mjs";
 import { RESULT } from "../strings.mjs";
 import { shownPath } from "../adapters/ace_weaver_paths.mjs";
-import { WARNING } from "../log_strings.mjs";
 
 /**
  * Create a missing settings file from the example, unless `dryRun` is set, and
@@ -26,7 +27,7 @@ export function prepareSettings({
   const example = shownPath(SETTINGS_EXAMPLE_FILE);
   if (!exists(settingsFile)) {
     if (!dryRun) {
-      createSettings(settingsFile);
+      createWritable(settingsFile, file);
     }
 
     return RESULT.createdSettings(dryRun, file, example);
@@ -36,4 +37,21 @@ export function prepareSettings({
   return keys.length === 0
     ? ""
     : `${WARNING.shown(WARNING.settingsMissing(file, keys, example))}\n`;
+}
+
+/**
+ * Create the settings file, or raise `AceWeaverError` naming the file and the
+ * reason when its folder can't be written, instead of a bare system error.
+ */
+function createWritable(settingsFile, shown) {
+  try {
+    createSettings(settingsFile);
+  } catch (error) {
+    if (error.code !== "EACCES" && error.code !== "EROFS") {
+      throw error;
+    }
+    const reason =
+      error.code === "EACCES" ? "permission denied" : "read-only file system";
+    throw new AceWeaverError(ERROR.settingsNotWritable(shown, reason));
+  }
 }

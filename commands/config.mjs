@@ -4,6 +4,7 @@ import { ERROR } from "../log_strings.mjs";
 import {
   ORDERED_LISTS,
   runConfigList,
+  runConfigMonogram,
   runConfigRoots,
   runConfigWizard,
 } from "../controllers/config.mjs";
@@ -27,6 +28,17 @@ export function configCommand({
       ...pick(overrides, ["settingsFile", "isFolder"]),
       ...(overrides.read ? { read: overrides.read } : {}),
     });
+
+    return 0;
+  }
+  if (setting === "monogram") {
+    const args = [action, argument, ...extras].filter((a) => a !== undefined);
+    const lines = runConfigMonogram({
+      args,
+      dryRun: options["dry-run"],
+      ...pick(overrides, ["monogramFile"]),
+    });
+    stdout.write(`${lines.join("\n")}\n`);
 
     return 0;
   }

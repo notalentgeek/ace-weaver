@@ -2,6 +2,7 @@
 // are found from this file's own place, so `ace-weaver` works from any folder.
 
 import { fileURLToPath } from "node:url";
+import os from "node:os";
 import path from "node:path";
 
 export const ACE_WEAVER_ROOT = path.resolve(
@@ -26,9 +27,18 @@ export const TEMPLATE_KIT_VALUES_FILE = path.join(
   "kit_values.json",
 );
 
-// Git ignores `monogram.svg`, because it is a person's own mark. The example is
-// a plain square with the same canvas, stroke, and height.
-export const MONOGRAM_FILE = path.join(DATA_DIR, "svg", "monogram.svg");
+// Folder of a person's own files, `settings.json` and `monogram.svg`, outside
+// the tool's folder, so an update never replaces them.
+export const USER_CONFIG_DIR = userConfigDir({
+  env: process.env,
+  home: os.homedir(),
+  platform: process.platform,
+});
+
+// A person's own mark, which `ace-weaver config monogram` saves. Without it,
+// `ace-weaver new` uses the example: a plain square with the same canvas,
+// stroke, and height.
+export const MONOGRAM_FILE = path.join(USER_CONFIG_DIR, "monogram.svg");
 
 export const MONOGRAM_EXAMPLE_FILE = path.join(
   DATA_DIR,
@@ -74,4 +84,23 @@ export function shownPath(file) {
   return relative.startsWith("..") || path.isAbsolute(relative)
     ? file
     : relative;
+}
+
+/**
+ * Return the folder of a person's own `ace-weaver` files. Windows uses
+ * `%APPDATA%\ace-weaver`. Every other system uses `$XDG_CONFIG_HOME/ace-weaver`
+ * when that variable holds an absolute path, and `~/.config/ace-weaver`
+ * otherwise, as most command-line tools do on Linux and macOS.
+ */
+export function userConfigDir({ env, home, platform }) {
+  if (platform === "win32") {
+    const appData = env.APPDATA || path.win32.join(home, "AppData", "Roaming");
+
+    return path.win32.join(appData, "ace-weaver");
+  }
+  const xdg = env.XDG_CONFIG_HOME;
+  const base =
+    xdg && path.posix.isAbsolute(xdg) ? xdg : path.posix.join(home, ".config");
+
+  return path.posix.join(base, "ace-weaver");
 }

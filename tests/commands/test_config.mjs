@@ -1,7 +1,7 @@
 // Tests for `commands/config.mjs`
 // Run in the `ace-weaver` folder: `node --test tests/commands/test_config.mjs`
 
-import { DERIVED, STANDARD } from "../test-helpers/fixture_values.mjs";
+import { DERIVED, SCRATCH, STANDARD } from "../test-helpers/fixture_values.mjs";
 import { describe } from "node:test";
 import { ERROR, RESULT, says } from "../test-helpers/wording.mjs";
 import {
@@ -18,6 +18,23 @@ import fs from "node:fs";
 import path from "node:path";
 
 describe("configCommand", () => {
+  test(
+    "config monogram saves the logo and prints where, and a second file is a usage error",
+    LIMIT,
+    () => {
+      const dir = tempDir();
+      const file = path.join(dir, SCRATCH.monogram);
+      fs.writeFileSync(file, SCRATCH.svgText);
+      const monogramFile = path.join(dir, "config", "monogram.svg");
+      const saved = run(["config", "monogram", file], { monogramFile });
+      assert.equal(saved.status, 0, saved.stderr);
+      assert.match(saved.stdout, /^Saved the logo as /);
+      assert.equal(fs.readFileSync(monogramFile, "utf8"), SCRATCH.svgText);
+      const twice = run(["config", "monogram", file, file], { monogramFile });
+      assert.equal(twice.status, 2);
+      assert.match(twice.stderr, says(ERROR.monogramTakesOne(2)));
+    },
+  );
   test(
     "new without --root asks for the WIP root and creates the project there",
     LIMIT,
