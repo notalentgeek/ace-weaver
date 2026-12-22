@@ -1,0 +1,106 @@
+{
+  "comp_id": "TennisNorthCourt20000101",
+  "composition_width": 1080,
+  "composition_height": 1920,
+  "total_frames": 1170,
+  "title": {
+    "word_a": "TENNIS",
+    "word_b": "@NORTH COURT"
+  },
+  "bed": "audio/2000_01_01_lo_fi_bed_tennis_1_court_glow.wav",
+  "background": "backgrounds/paper_dots_ripple_north_court_portrait.mp4",
+  "warnings": {
+    "near_three_min_cap": false,
+    "over_three_min_cap": false,
+    "unplaced_clips": []
+  },
+  "scenes": [
+    {
+      "scene_index": 1,
+      "layout": "1",
+      "comp_start_frame": 0,
+      "comp_end_frame": 450,
+      "bed_active": true,
+      "title_overlay": false,
+      "tiles": [
+        {
+          "tile_index": 1,
+          "clip_path": "clips/3-1-rally.mp4",
+          "anchor": "mc",
+          "clip_frames": 450,
+          "placeholder": false,
+          "layout_override_reason": null
+        }
+      ]
+    },
+    {
+      "scene_index": 2,
+      "layout": "3a",
+      "comp_start_frame": 450,
+      "comp_end_frame": 750,
+      "bed_active": true,
+      "title_overlay": true,
+      "tiles": [
+        {
+          "tile_index": 1,
+          "clip_path": "clips/1-3a-serve.mp4",
+          "anchor": "mc",
+          "clip_frames": 240,
+          "placeholder": false,
+          "layout_override_reason": null
+        },
+        {
+          "tile_index": 2,
+          "clip_path": "clips/2-3a-lc-serve.mp4",
+          "anchor": "lc",
+          "clip_frames": 300,
+          "placeholder": false,
+          "layout_override_reason": null
+        },
+        {
+          "tile_index": 3,
+          "clip_path": "clips/4-3a-forehand.mp4",
+          "anchor": "mc",
+          "clip_frames": 270,
+          "placeholder": false,
+          "layout_override_reason": null
+        }
+      ]
+    },
+    {
+      "scene_index": 3,
+      "layout": "2h",
+      "comp_start_frame": 750,
+      "comp_end_frame": 1080,
+      "bed_active": true,
+      "title_overlay": false,
+      "tiles": [
+        {
+          "tile_index": 1,
+          "clip_path": "clips/5-3a-uc-forehand.mp4",
+          "anchor": "uc",
+          "clip_frames": 210,
+          "placeholder": false,
+          "layout_override_reason": "Paired with clip 6, since its 3a group had no third clip left."
+        },
+        {
+          "tile_index": 2,
+          "clip_path": "clips/6-2h-rally.mp4",
+          "anchor": "mc",
+          "clip_frames": 330,
+          "placeholder": false,
+          "layout_override_reason": null
+        }
+      ]
+    },
+    {
+      "scene_index": 4,
+      "layout": "sign-off",
+      "comp_start_frame": 1080,
+      "comp_end_frame": 1170,
+      "bed_active": false,
+      "title_overlay": false,
+      "tiles": []
+    }
+  ]
+}

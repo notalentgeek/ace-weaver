@@ -1,0 +1,53 @@
+// Tests for `adapters/ace_weaver_paths.mjs` Run in the `ace-weaver` folder:
+// `node --test tests/adapters/test_ace_weaver_paths.mjs`
+
+import {
+  ACE_WEAVER_ROOT,
+  shownPath,
+} from "../../adapters/ace_weaver_paths.mjs";
+import { describe, test } from "node:test";
+import { KIT_SPEC, PATHS } from "../test-helpers/fixture_values.mjs";
+import { LIMIT } from "../test-helpers/tools.mjs";
+import assert from "node:assert/strict";
+import path from "node:path";
+
+// The Kit loads every font by a path under the project's `fonts/`, and
+// `ace-weaver new` fills that folder from `data/fonts/`. `node check_lists.mjs`
+// checks that `data/fonts/` holds every path the Kit names.
+describe("ace-weaver's font folder against the Kit", () => {
+  // Kit's Font Paths, From the Tests' Copy of Its Values
+  const kitPaths = [
+    ...KIT_SPEC.TITLE_FONTS.map((font) => font.path),
+    KIT_SPEC.SIGN_OFF_FONT_PATH,
+  ];
+  test(
+    "the Kit names eleven font files: the ten title fonts and Space Grotesk",
+    LIMIT,
+    () => {
+      assert.equal(new Set(kitPaths).size, 11);
+    },
+  );
+  test(
+    "every font path the Kit loads sits in one family folder under fonts/",
+    LIMIT,
+    () => {
+      for (const relative of kitPaths) {
+        assert.match(relative, /^fonts\/[a-z0-9-]+\/[^/]+$/);
+      }
+    },
+  );
+});
+
+describe("shownPath", () => {
+  test(
+    "is short inside the folder of ace-weaver, and whole outside",
+    LIMIT,
+    () => {
+      assert.equal(
+        shownPath(path.join(ACE_WEAVER_ROOT, "settings.json")),
+        "settings.json",
+      );
+      assert.equal(shownPath(PATHS.target), PATHS.target);
+    },
+  );
+});

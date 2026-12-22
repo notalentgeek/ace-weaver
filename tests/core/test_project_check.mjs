@@ -1,0 +1,231 @@
+// Tests for `core/project_check.mjs` Run in the `ace-weaver` folder:
+// `node --test tests/core/test_project_check.mjs`
+
+import {
+  ALLOWED_VALUES,
+  FIXTURE_TIMELINE,
+  LIMIT,
+  SCENE_SCHEMA,
+  SETTINGS,
+} from "../test-helpers/tools.mjs";
+import {
+  clipFindings,
+  filesNamedBy,
+  placeholderScenes,
+  sceneFindings,
+  sceneShapeFindings,
+  settingsFindings,
+  shotTypeFindings,
+  unusedClipFindings,
+} from "../../core/project_check.mjs";
+import {
+  CLIPS,
+  FILES,
+  KEPT,
+  LISTS,
+  SPEC,
+  UNLISTED,
+} from "../test-helpers/fixture_values.mjs";
+import { describe, test } from "node:test";
+import { lastFrameName } from "../../core/clip_name.mjs";
+import { PROBLEM } from "../test-helpers/wording.mjs";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const lists = {
+  sports: Object.keys(LISTS.shotTypes.sports),
+  venues: LISTS.venues,
+  sessionTypes: LISTS.sessionTypes,
+};
+const allowed = JSON.parse(fs.readFileSync(ALLOWED_VALUES, "utf8"));
+const context = {
+  allowed,
+  extensions: ["mp4"],
+  settings: SETTINGS,
+  catalog: LISTS.shotTypes,
+};
+const levels = (findings) => findings.map((f) => f.level);
+
+describe("settingsFindings", () => {
+  test(
+    "passes good settings, and names an unlisted part as a warning",
+    LIMIT,
+    () => {
+      assert.deepEqual(settingsFindings(SETTINGS, lists), []);
+      assert.deepEqual(
+        levels(settingsFindings({ ...SETTINGS, venue: UNLISTED.venue }, lists)),
+        ["warning"],
+      );
+    },
+  );
+  test(
+    "calls a missing key, a low frame rate, and an empty sign-off text errors",
+    LIMIT,
+    () => {
+      const { sport: _sport, ...lacking } = SETTINGS;
+      assert.deepEqual(levels(settingsFindings(lacking, lists)), ["error"]);
+      assert.deepEqual(
+        levels(settingsFindings({ ...SETTINGS, fps: SPEC.MIN_FPS - 1 }, lists)),
+        ["error"],
+      );
+      assert.deepEqual(
+        levels(settingsFindings({ ...SETTINGS, sign_off_text: "" }, lists)),
+        ["error"],
+      );
+    },
+  );
+});
+
+describe("clipFindings", () => {
+  test("passes a clip beside its last frame", LIMIT, () => {
+    assert.deepEqual(
+      clipFindings([CLIPS.standard, lastFrameName(CLIPS.standard)], context),
+      [],
+    );
+  });
+  test(
+    "names a bad name, a repeated number, and a file that isn't a video",
+    LIMIT,
+    () => {
+      const problems = (names) =>
+        clipFindings(
+          names.flatMap((n) => [n, lastFrameName(n)]),
+          context,
+        );
+      assert.deepEqual(levels(problems([KEPT.badClipNames.noLayout])), [
+        "error",
+      ]);
+      assert.deepEqual(levels(problems([CLIPS.standard, CLIPS.sameNumber])), [
+        "error",
+      ]);
+      assert.deepEqual(levels(clipFindings([FILES.notVideo], context)), [
+        "warning",
+      ]);
+    },
+  );
+});
+
+describe("filesNamedBy", () => {
+  test("lists each clip once and leaves placeholders out", LIMIT, () => {
+    const clip = `clips/${CLIPS.standard}`;
+    const timeline = {
+      background: null,
+      bed: FIXTURE_TIMELINE.bed,
+      scenes: [
+        {
+          tiles: [
+            { clip_path: clip },
+            { clip_path: clip },
+            { clip_path: CLIPS.second, placeholder: true },
+          ],
+        },
+      ],
+    };
+    assert.deepEqual(filesNamedBy(timeline), {
+      clips: [clip],
+      media: [FIXTURE_TIMELINE.bed],
+    });
+  });
+});
+
+describe("sceneFindings", () => {
+  test("names each absent file and an overlong deliverable", LIMIT, () => {
+    const { clips, media } = filesNamedBy(FIXTURE_TIMELINE);
+    const find = (timeline, present) =>
+      sceneFindings("scenes/scenes.json", timeline, {
+        present: new Set(present),
+        fps: SPEC.DEFAULT_FPS,
+      });
+    assert.deepEqual(find(FIXTURE_TIMELINE, [...clips, ...media]), []);
+    assert.ok(
+      find(FIXTURE_TIMELINE, clips).every((f) => f.level === "error") &&
+        find(FIXTURE_TIMELINE, clips).length === media.length,
+    );
+    const long = {
+      ...FIXTURE_TIMELINE,
+      total_frames: (SPEC.DELIVERABLE_CEILING_SECONDS + 1) * SPEC.DEFAULT_FPS,
+    };
+    assert.deepEqual(levels(find(long, [...clips, ...media])), ["error"]);
+  });
+});
+
+describe("unusedClipFindings", () => {
+  test("names only videos no scene uses", LIMIT, () => {
+    const names = [CLIPS.standard, CLIPS.second, FILES.notVideo];
+    assert.equal(
+      unusedClipFindings(names, {
+        used: new Set([`clips/${CLIPS.standard}`]),
+        extensions: ["mp4"],
+      }).length,
+      1,
+    );
+  });
+});
+
+describe("shotTypeFindings", () => {
+  const HYPHENATED_CLIP = `1-1-${UNLISTED.hyphenatedShotType}.mp4`;
+  const find = (names) =>
+    shotTypeFindings(names, {
+      ...context,
+      readWith: [...LISTS.shotTypes.sports.padel, ...LISTS.shotTypes.universal],
+    });
+  test("warns about a word the sport lacks, read as a whole", LIMIT, () => {
+    const [warning, ...rest] = find([HYPHENATED_CLIP, CLIPS.second]);
+    assert.deepEqual(rest, []);
+    assert.equal(warning.level, "warning");
+    assert.equal(
+      warning.problem,
+      PROBLEM.unlistedShotTypes([UNLISTED.hyphenatedShotType], SETTINGS.sport),
+    );
+  });
+  test(
+    "leaves a name that doesn't parse, and a last frame, alone",
+    LIMIT,
+    () => {
+      assert.deepEqual(
+        find([KEPT.badClipNames.noNumber, lastFrameName(HYPHENATED_CLIP)]),
+        [],
+      );
+    },
+  );
+});
+
+describe("sceneShapeFindings", () => {
+  const schema = JSON.parse(fs.readFileSync(SCENE_SCHEMA, "utf8"));
+  const find = (timeline) =>
+    sceneShapeFindings("scenes/scenes.json", timeline, schema);
+  test(
+    "passes the example, and calls a leftover fps a broken convention",
+    LIMIT,
+    () => {
+      assert.deepEqual(find(FIXTURE_TIMELINE), []);
+      assert.deepEqual(levels(find({ ...FIXTURE_TIMELINE, fps: 30 })), [
+        "convention",
+      ]);
+    },
+  );
+  test(
+    "a missing key and a file that isn't an object are errors",
+    LIMIT,
+    () => {
+      const { title: _title, ...lacking } = FIXTURE_TIMELINE;
+      assert.deepEqual(levels(find(lacking)), ["error"]);
+      assert.ok(levels(find(null)).includes("error"));
+    },
+  );
+});
+
+describe("placeholderScenes", () => {
+  test("numbers each scene with a tile that only repeats a clip", LIMIT, () => {
+    const scenes = [
+      { scene_index: 1, tiles: [{ placeholder: false }] },
+      {
+        scene_index: 2,
+        tiles: [{ placeholder: false }, { placeholder: true }],
+      },
+      { scene_index: 3, tiles: [] },
+    ];
+    assert.deepEqual(placeholderScenes({ scenes }), [2]);
+    assert.deepEqual(placeholderScenes({}), []);
+  });
+});

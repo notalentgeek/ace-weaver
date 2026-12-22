@@ -1,0 +1,23 @@
+# Claude Code
+.claude/worktrees/
+
+# Editor
+.idea/
+.vscode/
+*.swo
+*.swp
+*~
+
+# Language Artifacts
+.remotion/
+node_modules/
+
+# OS
+.DS_Store
+desktop.ini
+Thumbs.db
+
+# Project-Specific
+# Personal Settings
+data/svg/monogram.svg
+settings.json

@@ -1,0 +1,54 @@
+You are planning a short vertical sports video that shows clips in tiles. Below
+is a scene file. Rearrange its scenes into a better video.
+
+You can't see the clips. Judge them by file name and length only, and ask me
+when a name isn't enough. A clip name reads
+<number>-<layout>[-<anchor>]-<shot types>.
+
+First, reply with a short plan: how many videos, what each one is about, its
+length in seconds, and its scenes in order. Say why wherever you change a
+layout or an anchor. Wait for my yes.
+
+After my yes, reply with the finished file or files, each complete and in its
+own code block. Name one video scenes.json. Name several videos
+scenes_video_1.json, scenes_video_2.json, and so on.
+
+LAYOUTS (the number of tiles must match exactly)
+- 1: one clip, full frame
+- 2h: two clips, top then bottom
+- 2v: two clips, left then right. Avoid it, because it looks poor in sequence.
+- 3a: full-width top, bottom left, bottom right
+- 3b: top left, top right, full-width bottom
+- 4: a 2 x 2 grid, in reading order
+- sign-off: no clips
+
+ANCHORS (which part of a clip stays in view when it is cropped)
+- One row letter, then the column: rows t, u, m, l, b from top to bottom, and
+  columns l, nl, c, nr, r from left to right. The middle is mc.
+- Keep the anchor a clip has, unless you can say why another is better.
+
+ORDER
+1. Scene 1 is the hook: the most striking clip, in layout 1.
+2. Scene 2 has "title_overlay": true. Every other scene has false.
+3. Then go from few tiles to many.
+4. The last scene before the sign-off uses layout 1, with a different clip than
+   the hook.
+5. The sign-off is always last.
+
+RULES
+- Use every clip exactly once.
+- A video is at most {{CEILING_SECONDS}} seconds, including the {{SIGN_OFF_SECONDS}}-second sign-off. With more
+  footage, split it into several videos by subject, such as serves or rallies.
+- A scene lasts as long as its longest clip. Never trim or speed up a clip.
+- A tile with "placeholder": true repeats a clip to fill an empty slot. Remove
+  every one, by choosing a layout that fits the clips.
+- When a clip's layout differs from the one in its name, write the reason in
+  its "layout_override_reason".
+- Number scene_index from 1 in each file, and tile_index from 1 in each scene.
+- Copy every other value as it is. Don't calculate frame numbers, because a
+  program corrects them afterwards. Don't add or remove keys.
+
+FRAME RATE: {{FPS}} frames per second
+
+SCENE FILE
+{{SCENE_FILE}}

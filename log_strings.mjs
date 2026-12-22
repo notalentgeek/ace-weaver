@@ -1,0 +1,326 @@
+// This file holds every message `ace-weaver` writes that has a level: an error,
+// a warning, an info line of the render log, or a finding of
+// `ace-weaver check`.
+//
+// Reuse one of these patterns when it fits, so one idea has one wording:
+//
+//   `<command>` takes <actions>, not `<value>`.
+//   `<command>` takes no argument. Run `<command>` inside the project folder.
+//   `<file>` is missing. Run `<command>` first.
+//   `<folder>` isn't an `ace-weaver` project, because it has no `<file>`.
+//   `<name>` must be <rule>, not `<value>`.
+//   <problem>, so nothing was changed:      then one item per line
+//   <program> failed on `<target>`: <reason>.
+//
+// Say the problem first, then the fix. The case rule is in strings.mjs.
+
+import { counted, quoted, sentence } from "./helpers/text.mjs";
+import { RESULT } from "./strings.mjs";
+
+const ORDER_ACTIONS = "`move`, `sort`, or `order`";
+const gigabytes = (bytes) => `${(bytes / 1e9).toFixed(1)} GB`;
+const isOrAre = (count) => (count === 1 ? "is" : "are");
+const list = (items) => `\n  ${items.join("\n  ")}`;
+const missing = (file) => `\`${file}\` is missing.`;
+const mustBe = (name, rule, value) => `\`${name}\` must be ${rule}, not \`${value}\`.`;
+const notAProject = (folder, file) => `\`${folder}\` isn't an \`ace-weaver\` project, because it has no \`${file}\`.`;
+const takes = (command, actions, value) => `\`${command}\` takes ${actions}, not ${value}.`;
+
+export const ERROR = Object.freeze({
+  // Clips and Scene Files
+  noLabeledClip: "No labeled clip is in `public/clips/`.",
+  noSceneFile: "`public/scenes/` has no scene file. Run `ace-weaver scenes` first.",
+  noVideoForAuto: "No video is in `public/clips/`, so `auto` has no rate to read.",
+  badClipNames: (items) => `The clip names are wrong, so nothing was changed:${list(items)}`,
+  badDemoClip: (name, problem) => `The demo clip \`${name}\` ${sentence(problem)}`,
+  badSceneFiles: (items) => `The scene files are wrong, so nothing was changed:${list(items)}`,
+  badTileGroups: (items) => `The 3-tile groups are wrong, so nothing was changed:${list(items)}`,
+  noTotalFrames: (scenePath) => `\`${scenePath}\` has no whole-number \`total_frames\`.`,
+  noVideoLength: (clip) => `\`${clip}\` has no video length.`,
+  noVideoStream: (clip) => `\`${clip}\` has no video stream.`,
+  sceneFileExists: (file) => `\`${file}\` exists and may hold your own edits. Pass \`--force\` to overwrite it.`,
+
+  // Command Line
+  forceBelongsToStop: "`--force` belongs to `ace-weaver render stop`.",
+  noCommand: "No command was given. Run `ace-weaver help` for the commands.",
+  noWizardAction: `Choose ${ORDER_ACTIONS}.`,
+  unknownRenderAction: "`render` takes `stop`, `status`, or nothing. Run `ace-weaver render` inside the project folder.",
+  badDate: (value) => mustBe("--date", "a real day as YYYY-MM-DD", value),
+  badFrameRate: (lowest, value) => mustBe("fps", `a whole number of ${lowest} or more, or \`auto\``, value),
+  badIndex: (value) => mustBe("--index", "a whole number from 1", value),
+  badRenderNumber: (name, lowest, value) => mustBe(`--${name}`, `a whole number of ${lowest} or more`, value),
+  badSceneNumbers: (value) => mustBe("--scenes", "scene numbers such as 4,7,11", value),
+  badVideoNumbers: (value) => mustBe("--videos", "deliverable numbers such as 1,3,5", value),
+  badWipRootNumber: (count, value) => (count === 0
+    ? "No WIP root is set, so there is no number to choose. Run `ace-weaver config wip-roots add <folder>` first."
+    : `The WIP root must be a number from 0 to ${count - 1}, not \`${value}\`.`),
+  fpsTakesOne: (count) => takes("fps", "one value, a whole number or `auto`", count),
+  needsProjectFolder: (command) => `\`${command}\` needs a project folder.`,
+  newTakesOneSlug: (count) => takes("new", "one slug", `${count} arguments`),
+  notKebab: (name, value) => mustBe(name, "lowercase kebab-case", value),
+  takesNoArgument: (command) => `\`${command}\` takes no argument. Run \`ace-weaver ${command}\` inside the project folder.`,
+  takesNoOption: (command, given) => takes(command, "no option", given),
+  takesOnly: (command, options, given) => takes(command, `only ${options}`, given),
+  unknownCommand: (command) => `\`${command}\` isn't a command. Run \`ace-weaver help\` for the commands.`,
+  unknownListAction: (name, action) => takes(`config ${name}`, ORDER_ACTIONS, `\`${action}\``),
+  unknownSetting: (setting) => takes("config", "`wip-roots`, `sports`, `venues`, or `session-types`", `\`${setting}\``),
+  unknownWipRootAction: (action) => takes("config wip-roots", "`add`, `delete`, `default`, `move`, `sort`, or `order`", `\`${action}\``),
+  unknownWizardAction: (action) => `Choose ${ORDER_ACTIONS}, not \`${action}\`.`,
+  videoOutOfRange: (count, values) => mustBe("--videos", `numbers from 1 to ${count}`, values.join(",")),
+  wipRootArguments: (action, allowed) => `\`config wip-roots${action ? ` ${action}` : ""}\` takes ${counted(allowed, "argument")}, not more.`,
+
+  // `ace-weaver render`, `ace-weaver preview`, and `ace-weaver clean`
+  lastFrameStillMissing: "A `-last.png` is still missing after extraction. Run `ace-weaver extract-last-frame` to see why.",
+  renderRunning: "A render of this project is running. Stop it with `ace-weaver render stop` first.",
+  selfTestNoBatch: "The finish self-test made no test batch. Check the project's FFmpeg in `remotion/node_modules/ffmpeg-static/`.",
+  cantStart: (items) => `The render can't start:${list(items)}`,
+  noBodyScene: (scenePath, scenes) => `\`${scenePath}\` has no body scene ${scenes.join(", ")}.`,
+  noPreviewScene: (layouts) => `No scene has the layout ${layouts.join(", ")}. Name the scenes to preview with \`--scenes=<n>,<n>\`.`,
+  notDelivered: (files) => `These deliverables have no \`_declicked\` file yet, so nothing was changed:${list(files)}`,
+  renderLocked: (pid) => `Another render of this project is running, process ${pid}. Stop it with \`ace-weaver render stop\` first.`,
+  selfTestFailed: (pass, reason) => `The finish self-test failed at \`${pass}\`: ${sentence(reason)} Nothing was rendered. Fix the finish step first.`,
+  unitNotStarted: (unit) => `systemd-run failed on \`${unit}\`. If a failed unit is left over, run \`systemctl --user reset-failed ${unit}\`.`,
+  unitNotStopped: (unit) => `systemctl failed on \`${unit}\`, so the render may still run.`,
+  unitRunning: (unit) => `\`${unit}\` is already running. Watch it with \`ace-weaver render status\`, or stop it with \`ace-weaver render stop\`.`,
+  videoNeeded: (count, videos, scenes) => `\`--scenes\` can only be used with one video, ${videos === null ? `and this project has ${count}` : `but \`--videos=${videos.join(",")}\` names ${videos.length}`}. Try \`ace-weaver preview --videos=${videos === null ? 1 : videos[0]} --scenes=${scenes.join(",")}\`.`,
+
+  // Files and Folders
+  noHeader: "`ace_weaver.mjs` has no header block.",
+  appearedDuringRename: (target, temporary, original) => `\`${target}\` appeared during the rename. \`${temporary}\` holds \`${original}\`.`,
+  badChromePath: (file) => `\`${file}\` has a \`chrome_path\` that isn't text. Fix it by hand.`,
+  badSignOffText: (file) => `\`${file}\` has a \`sign_off_text\` that isn't text or is empty. Fix it by hand.`,
+  badWipRoots: (file) => `\`${file}\` has no \`wip_roots\` list of folders. Fix it by hand.`,
+  folderMissing: (folderName, folder) => `${folderName} \`${folder}\` doesn't exist.`,
+  listMissing: (file, name) => `\`${file}\` has no \`${name}\` list.`,
+  notAFolder: (folderName, folder) => `${folderName} \`${folder}\` isn't a folder.`,
+  sportsMissing: (file) => `\`${file}\` has no \`sports\`.`,
+  templateChanged: (file) => `\`${file}\` no longer has the part \`ace-weaver\` copies. Update \`core/composition.mjs\` to match.`,
+  unreadable: (file, reason) => `\`${file}\` can't be read: ${sentence(reason)}`,
+
+  // Mistake in the Code of `ace-weaver`
+  schemaKeyword: (keyword) => `\`schemaProblems()\` doesn't know the keyword \`${keyword}\`.`,
+  schemaReference: (reference) => `\`schemaProblems()\` doesn't know the reference \`${reference}\`.`,
+  unknownFindingLevel: (level) => `\`finding()\` doesn't know the level \`${level}\`.`,
+  unknownPlanStep: (kind) => `\`${kind}\` isn't a plan step.`,
+
+  // Ordered Lists of `ace-weaver config`
+  moveTakesTwo: "`move` takes two arguments: The number or name to move, and the number to move it to.",
+  noWipRoot: "No WIP root is set. Run `ace-weaver config` to add one, or pass `--root=<folder>`.",
+  orderNeedsName: "`order` needs at least one name, such as `order tennis squash`.",
+  positionMissing: "A number or a name is missing.",
+  sortTakesNothing: "`sort` takes no argument. It sorts A to Z.",
+  wipRootNeedsFolder: "`config wip-roots add` needs a folder.",
+  alreadyWipRoot: (folder, index) => `\`${folder}\` is already WIP root ${index}.`,
+  givenTwice: (name) => `\`${name}\` is given twice.`,
+  moveNeedsNumber: (value) => `\`move\` moves to a number, not \`${value}\`.`,
+  namesNotInList: (names, known) => `${quoted(names)} ${isOrAre(names.length)}n't in the list. Known: ${known.join(", ") || "None"}.`,
+  noSuchNumber: (value, last) => `The number must be from 0 to ${last}, not \`${value}\`.`,
+  noWipRootPluggedIn: (roots) => `No WIP root is plugged in:\n${roots}\nPlug in a drive, or pass \`--root=<folder>\`.`,
+  wipRootNotAFolder: (folder) => `\`${folder}\` isn't a folder. Plug in its drive, or create it, first.`,
+
+  // Outside Programs
+  badProbeRate: (rate) => `ffprobe gave the frame rate \`${rate}\`, which isn't a fraction.`,
+  ffmpegFailed: (target, reason) => `FFmpeg failed on \`${target}\`: ${sentence(reason)}`,
+  noProbeJson: (clip) => `ffprobe gave no JSON for \`${clip}\`.`,
+  packagesMissing: (file, folder) => `${missing(file)} Run \`npm ci --no-bin-links\` in \`${folder}\` first.`,
+  probeFailed: (clip, reason) => `ffprobe failed on \`${clip}\`: ${sentence(reason)}`,
+
+  // Project
+  renameNeedsAPart: "`rename` needs at least one of `--index`, `--date`, `--sport`, `--venue`, and `--session-type`.",
+  badNameParts: (items) => `The new name parts are wrong, so nothing was changed:${list(items)}`,
+  demoWouldOverwrite: (items) => `The demo would overwrite files the project already holds, so nothing was changed:${list(items)}`,
+  keysMissing: (file, keys, order) => `\`${file}\` has no ${quoted(keys)}. Add them by hand, in the order ${order.join(", ")}.`,
+  noKeyboardForShotType: (items) => `No keyboard is attached to ask about a new shot type, so nothing was changed:${list(items)}\nRename each clip, or run the command at a keyboard to add the shot type.`,
+  noKeyboardToFix: (command, count) => `No keyboard is attached to ask, so nothing was changed. Run \`${command}\` to fix all ${count}.`,
+  notAProject: (folder, file) => `${notAProject(folder, file)} Run the command inside a project folder.`,
+  notAProjectToRename: (folder, file) => `${notAProject(folder, file)} Run \`ace-weaver new <slug> --index=<n> --date=<YYYY-MM-DD>\` in its parent folder first. \`ace-weaver new\` reuses the folder only when its name is already <index>-<YYYY-MM-DD>-<slug>, so rename a folder with another name by hand first.`,
+  oldNamesLeft: (items) => `The old names still appear after the fix, so check each place by hand:${list(items)}`,
+  projectFileBroken: (file, items) => `\`${file}\` is broken, so nothing was changed:${list(items)}`,
+  targetsShared: (items) => `Two files would get the same new name, so nothing was changed. Rename or delete one of each pair:${list(items)}`,
+  targetsTaken: (items) => `These targets already exist, so nothing was changed:${list(items)}`,
+
+  // Slug
+  needsSlug: "`new` needs a slug, such as tennis-north-court-group-session.",
+  badSlug: (slug) => `The slug must be <sport>-<venue>-<session-type> in lowercase kebab-case, not \`${slug}\`.`,
+  needsSlugOrKeyboard: (help) => `\`new\` needs a slug, such as tennis-north-court-group-session, or a keyboard to choose one.\n${help}`,
+  noKeyboardToType: (kind) => `No keyboard is attached to type a new ${kind}.`,
+  noKnownSport: (slug, help) => `The slug \`${slug}\` starts with no known sport.\n${help}`,
+  noKnownVenue: (slug, sport, help) => `The slug \`${slug}\` has no known venue after the sport \`${sport}\`.\n${help}`,
+  sessionTypeNotLast: (sessionType, slug) => `The slug \`${slug}\` doesn't end with \`--session-type=${sessionType}\`.`,
+  slugStartsWithDigit: (slug) => `The slug \`${slug}\` starts with a digit. Pass the index with \`--index\` and the date with \`--date\`.`,
+  sportNotFirst: (sport, slug) => `The slug \`${slug}\` doesn't start with \`--sport=${sport}\`.`,
+  venueLeavesOtherType: (venue, rest, sessionType) => `\`--venue=${venue}\` leaves \`${rest}\` as the session type, not \`--session-type=${sessionType}\`.`,
+  venueNotAfterSport: (venue, slug) => `The slug \`${slug}\` doesn't have \`--venue=${venue}\` after the sport.`,
+});
+
+/** Return the line an error ends a run with. */
+export const ERROR_LINE = (text) => `ace-weaver: error: ${text}\n`;
+
+export const FAILURE = Object.freeze({
+  batchFailed: (name, attempt, tries, reason) => `FAIL ${name} failed, try ${attempt} of ${tries}: ${sentence(reason)}`,
+  passFailed: (video, pass, attempt, tries, reason) => `FAIL Video ${video} failed \`${pass}\`, try ${attempt} of ${tries}: ${sentence(reason)}`,
+  stitchFailed: (video, reason) => `FAIL Video ${video} failed \`stitch\`: ${sentence(reason)}`,
+});
+
+// `ace-weaver check` prints the fix under its finding.
+export const FIX = Object.freeze({
+  arrangeScenes: "Choose a layout with as many tiles as the scene has clips.",
+  addOrMoveOut: "Add it to a scene, or move it out of `public/clips/`.",
+  copyFromTemplate: "Copy it from the template of `ace-weaver`.",
+  copyTests: "Copy `tests/` from the template of `ace-weaver` into `remotion/`.",
+  editSceneFile: "Edit the scene file, or run `ace-weaver scenes --force`.",
+  extractLastFrame: "`ace-weaver render` makes it, and `ace-weaver extract-last-frame` makes it now.",
+  fixJson: "Fix the JSON by hand.",
+  fixNamedFile: "Fix the file named above first.",
+  fixSceneJson: "Fix the JSON by hand, or run `ace-weaver scenes --force`.",
+  fixTypeScript: "Fix the TypeScript the line names.",
+  installPackages: "Run `npm ci --no-bin-links` in `remotion/`.",
+  moveOut: "Move it out of `public/clips/`.",
+  renameOrRunScenes: "Rename the clip, or run `ace-weaver scenes`, which offers the shot type to the list.",
+  renameToPattern: "Rename the clip to <n>-<layout>[-<anchor>]-<shot-types>.<ext>. `ace-weaver enumerate` prints the pattern.",
+  renumber: "Renumber one of them by hand.",
+  runFix: "Run `ace-weaver fix`.",
+  runFixToOffer: "Run `ace-weaver fix`, which offers it to its list.",
+  runFps: "Run `ace-weaver fps <n>` or `ace-weaver fps auto`.",
+  runNewForFolders: "Run `ace-weaver new <slug> --index=<n> --date=<YYYY-MM-DD>` in the parent folder, which adds what is missing.",
+  runNewForMonogram: "Run `ace-weaver new <slug> --index=<n> --date=<YYYY-MM-DD>` in the parent folder, which copies the monogram.",
+  runNewForFonts: "Run `ace-weaver new <slug> --index=<n> --date=<YYYY-MM-DD>` in the parent folder, which copies the fonts.",
+  runScenesOrFixPath: "Run `ace-weaver scenes --force`, or fix the path.",
+  shortenOrSplit: "Shorten it, or split it into two deliverables.",
+  split: "Split it into two deliverables.",
+  widenScene: "Widen the scene to its longest clip.",
+  addKeys: (order) => `Add them by hand, in the order ${order.join(", ")}.`,
+  deleteFpsKey: (file) => `Delete the key. \`ace-weaver fps\` sets the rate in \`${file}\`.`,
+  edit: (file) => `Edit \`${file}\`.`,
+  renderMedia: (kind, folder) => `Render the ${kind} into \`${folder}/\`, or fix the path.`,
+  runTests: (command) => `Run \`${command}\` in \`remotion/\` to see them.`,
+});
+
+// These are lines of the render log. The status word comes first and stays as
+// it is, because `ace-weaver render status` looks for it.
+export const INFO = Object.freeze({
+  endStopped: `END ${RESULT.stoppedByFlag}`,
+  noMemoryCaps: "START This system has no systemd, so the render has no memory caps.",
+  stopFlag: "STOP The stop flag is set, so the render ends here.",
+  batchDone: (name) => `OK   ${name} is rendered.`,
+  batchSkipped: (name) => `SKIP ${name} is already rendered.`,
+  batchesOutdated: (video, count) => `START Video ${video} changed since its last render, so ${counted(count, "old batch", "old batches")} ${isOrAre(count)} rendered again.`,
+  chromeMissing: (file) => `START ${missing(file)} Remotion uses its own headless Chrome.`,
+  ended: (count) => `END ${RESULT.rendered(count)}`,
+  passDone: (video, pass, file) => `OK   Video ${video} passed \`${pass}\`: \`${file}\`.`,
+  previewDone: (video, file) => `PREVIEW Video ${video} is ready: \`${file}\`.`,
+  shipped: (files) => `SHIP ${counted(files.length, "deliverable")} ${isOrAre(files.length)} ready: ${quoted(files)}.`,
+});
+
+// A problem says what is wrong with a place, such as `has no shot type`. The
+// text that names the place comes first and adds the period, so a problem has
+// neither a capital nor a period. Names ending in `Line` are full sentences of
+// a list.
+export const PROBLEM = Object.freeze({
+  atPlaceLine: (place, problem) => `\`${place}\` ${sentence(problem)}`,
+
+  // Clip Names
+  noClipNumber: "doesn't start with a clip number, so run `ace-weaver enumerate` first",
+  noLayoutToken: "has no layout token",
+  noShotType: "has no shot type",
+  notAVideo: "isn't a video",
+  unusedClip: "is used by no scene file",
+  badShotType: (word) => `has the shot type \`${word}\`, which no list holds and isn't lowercase letters only`,
+  noLastFrame: (file) => `has no \`${file}\``,
+  repeatedNumber: (number, other) => `has the number ${number}, like \`${other}\``,
+  sameCleanName: (clean, other) => `becomes \`${clean}\`, the same as \`${other}\``,
+  unknownLayout: (token) => `has the layout token \`${token}\`, which isn't a layout`,
+  unknownShotTypeLine: (clip, value, what, hint) => `\`${clip}\` has \`${value}\`, which isn't ${what}.${hint}`,
+  unlistedShotTypes: (shotTypes, sport) => `has the shot type ${quoted(shotTypes)}, which \`${sport}\` doesn't list`,
+
+  // Project Folder and Its Files
+  missing: "is missing",
+  noAllowedValues: "is missing, so no clip name can be read",
+  noPackages: "is missing, so nothing can render or be type-checked",
+  noProjectTests: "holds no `test_*.mjs` file, so the project's code is untested",
+  noMonogram: "is missing, so the sign-off would show only its text",
+  noSignOffFont: "is missing, so the sign-off would render in a fallback font",
+  cantCompare: (file, reason) => `can't be compared with \`${file}\`: ${reason}`,
+  compilerExited: (status) => `tsc ended with exit status ${status}`,
+  nameDiffers: (before, file, after) => `is \`${before}\`, but \`${file}\` asks for \`${after}\``,
+  projectTestsDidntRun: (status) => `has project tests that didn't run: exit status ${status}`,
+  projectTestsFailed: (failed, total) => `has ${failed} failed of ${total} project tests`,
+  typeError: (line) => `fails the type check: ${line}`,
+  unreadable: (reason) => `can't be read: ${reason}`,
+
+  // `project.json`
+  keysMissing: (keys) => `has no ${quoted(keys)}`,
+  unlistedPart: (kind, value) => `has the ${kind} \`${value}\`, which no list holds`,
+
+  // Rule of `project.json`, as a Full Sentence, and the Same Inside a Finding
+  badDateLine: (value) => mustBe("date", "a real day as YYYY-MM-DD", value),
+  badExtraShotTypesLine: (value) => mustBe("extra_shot_types", "a list", value),
+  badFpsLine: (lowest, value) => mustBe("fps", `a whole number of ${lowest} or more`, value),
+  badIndexLine: (value) => mustBe("index", "a whole number from 1", value),
+  badSignOffTextLine: (value) => mustBe("sign_off_text", "text that isn't empty", value),
+  notKebabLine: (key, value) => mustBe(key, "lowercase kebab-case", value),
+  wrong: (line) => `is wrong: ${line}`,
+
+  // Scene File Against Its Schema, Each After the Path to the Bad Value
+  above: (value, limit) => `is ${value}, above ${limit}`,
+  below: (value, limit) => `is ${value}, below ${limit}`,
+  noKey: (key) => `has no \`${key}\` key`,
+  noMatch: (value, pattern) => `is ${value}, which doesn't match \`${pattern}\``,
+  notOneOf: (value, allowed) => `is ${value}, not one of ${allowed.join(", ")}`,
+  tooFewItems: (count, limit) => `has ${counted(count, "item")}, fewer than ${limit}`,
+  tooManyItems: (count, limit) => `has ${counted(count, "item")}, more than ${limit}`,
+  unknownKey: (key) => `has the unknown key \`${key}\``,
+  wrongType: (actual, types) => `is ${actual}, not ${types.join(" or ")}`,
+  wrongValue: (at, problem) => `has a wrong value: \`${at}\` ${problem}`,
+
+  // Scene Files
+  compIdCase: (name) => `has the \`comp_id\` \`${name}\`, which isn't PascalCase`,
+  compIdRepeated: (name) => `has the \`comp_id\` \`${name}\`, like another scene file`,
+  fpsInSceneFile: (file) => `has an \`fps\` key, but \`${file}\` holds the frame rate`,
+  groupLine: (clips, problem) => `The group ${quoted(clips)} ${sentence(problem)}`,
+  mediaAbsent: (kind, file) => `names the ${kind} \`${file}\`, which doesn't exist`,
+  nearCeiling: (seconds, left, ceiling) => `lasts ${seconds} s, within ${left} s of the ${ceiling} s ceiling`,
+  noMedia: (kind) => `has no ${kind}. A final render needs one, and \`ace-weaver preview\` renders without`,
+  overCeiling: (seconds, ceiling) => `lasts ${seconds} s, over the ${ceiling} s ceiling`,
+  sceneClipAbsent: (scene, clip) => `names \`${clip}\` in scene ${scene}, which doesn't exist`,
+  sceneTooShort: (scene, frames, clip, clipFrames) => `has ${frames} frames in scene ${scene}, shorter than \`${clip}\` at ${clipFrames}`,
+  tooManyFullTiles: (count) => `has ${count} clips that ask for the one full-width tile`,
+  tooManyOtherTiles: (count) => `has ${count} clips that ask for the two other tiles`,
+
+  // Why a Batch or a Pass Failed
+  noLoudnessReport: "loudnorm gave no measurement",
+  noOutput: "it wrote no file",
+  batchesMissing: (count, example) => `${counted(count, "batch", "batches")} ${isOrAre(count)} missing, such as \`${example}\``,
+  exitStatus: (status) => `exit status ${status}`,
+  failedAfterRetries: (retries) => `it failed after ${counted(retries, "retry", "retries")}`,
+  filesMissing: (files) => `${quoted(files)} ${isOrAre(files.length)} missing`,
+  overTime: (seconds) => `it took over ${seconds} s`,
+
+  // Why a Render Can't Start, and What It Does Without a File
+  clipMissing: "is missing, and a scene names it",
+  hasPlaceholder: (scene) => `has a tile in scene ${scene} that only repeats a clip to fill the layout, so a final render refuses it`,
+  monogramLeftOut: "leaves the monogram out of the sign-off",
+  defaultSignOffFont: "draws the sign-off in the browser's default font",
+  fontLeftOut: "leaves this font out of the title's reroll pool",
+  noKitValuesLine: `${missing("remotion/src/kit_values.json")} Copy it from the template of \`ace-weaver\`.`,
+  noPackagesLine: `${missing("remotion/node_modules/")} Run \`npm ci --no-bin-links\` in \`remotion/\` first.`,
+  playsSilence: "plays silence",
+  showsBlack: "shows black under the tiles",
+  symlink: "is a symlink, but Remotion needs a real file",
+});
+
+export const WARNING = Object.freeze({
+  // A warning goes to two places: the terminal and the render log.
+  logged: (text) => `WARN ${text}`,
+  shown: (text) => `Warning: ${text}`,
+
+  addedByDefault: (value, what, hint) => `\`${value}\` isn't ${what}, and no keyboard is attached to ask, so it was added by default.${hint} Remove it from \`settings.json\` if it is wrong.`,
+  batchGaveUp: (name, first, last, retries) => `${name}, frames ${first} to ${last}, failed after ${counted(retries, "retry", "retries")}.`,
+  fallback: (file, fallback = "uses its fallback") => `\`${file}\` is missing, so the render ${fallback}.`,
+  fromFinding: (place, problem) => `\`${place}\` ${sentence(problem)}`,
+  lowDisk: (free, needed, folder) => `The disk that holds \`${folder}\` has ${gigabytes(free)} free, and one batch can need ${gigabytes(needed)} there. A batch fails when the disk is full.`,
+  notFinished: (video, pass, reason) => `Video ${video} isn't finished, because \`${pass}\` failed: ${sentence(reason)}`,
+  smallBatch: (name, bytes) => `${name} is under ${bytes} bytes per frame, so check it for black tiles.`,
+  wipRootByDefault: (index, root) => `No keyboard is attached, so the project goes in WIP root ${index}: \`${root}\`.`,
+  settingsMissing: (file, keys, example) => `\`${file}\` lacks ${quoted(keys)}, so the values of \`${example}\` are used.`,
+});

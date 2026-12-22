@@ -1,0 +1,376 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Scene File Schema",
+  "description": "The scene file ace-weaver scenes writes at <project>/scenes/scenes.json, or scenes_video_<n>.json for several deliverables, and the Kit renders from. The frame rate isn't here: it lives only in project.json, and every frame count is at that rate. Every key appears in every file; null marks a value not chosen yet, only where allowed. The layout and anchor lists must equal remotion/src/allowed_values.json, which ace-weaver's test confirms. The README of ace-weaver describes every key.",
+  "type": "object",
+  "required": [
+    "comp_id",
+    "composition_width",
+    "composition_height",
+    "total_frames",
+    "title",
+    "bed",
+    "background",
+    "warnings",
+    "scenes"
+  ],
+  "properties": {
+    "comp_id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]+$",
+      "description": "The Remotion composition id, PascalCase, <Sport><Venue><YYYYMMDD> with Video<N> appended when a session yields several deliverables, such as TennisNorthCourt20000101."
+    },
+    "composition_width": {
+      "type": "integer",
+      "enum": [
+        1080
+      ],
+      "description": "The delivered frame width in pixels."
+    },
+    "composition_height": {
+      "type": "integer",
+      "enum": [
+        1920
+      ],
+      "description": "The delivered frame height in pixels."
+    },
+    "total_frames": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The sum of every scene's comp_end_frame - comp_start_frame."
+    },
+    "title": {
+      "type": "object",
+      "required": [
+        "word_a",
+        "word_b"
+      ],
+      "properties": {
+        "word_a": {
+          "type": "string",
+          "description": "The title's first line, the sport, such as TENNIS."
+        },
+        "word_b": {
+          "type": "string",
+          "description": "The title's second line, the venue, such as @NORTH COURT."
+        }
+      },
+      "additionalProperties": false
+    },
+    "bed": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The music bed, relative to the project folder, such as audio/bed.wav; null until chosen, and no bed plays meanwhile."
+    },
+    "background": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The generative background, relative to the project folder; null until chosen, and the Kit shows black meanwhile."
+    },
+    "warnings": {
+      "type": "object",
+      "required": [
+        "near_three_min_cap",
+        "over_three_min_cap",
+        "unplaced_clips"
+      ],
+      "properties": {
+        "near_three_min_cap": {
+          "type": "boolean",
+          "description": "True from 170 s, the warning band below the 180 s ceiling."
+        },
+        "over_three_min_cap": {
+          "type": "boolean",
+          "description": "True past 180 s, the per-deliverable ceiling."
+        },
+        "unplaced_clips": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Clips in clips/ that no scene uses."
+        }
+      },
+      "additionalProperties": false
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/scene"
+      },
+      "description": "One entry per scene in play order, ending with exactly one sign-off."
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "scene": {
+      "type": "object",
+      "required": [
+        "scene_index",
+        "layout",
+        "comp_start_frame",
+        "comp_end_frame",
+        "bed_active",
+        "title_overlay",
+        "tiles"
+      ],
+      "properties": {
+        "scene_index": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based position in play order."
+        },
+        "layout": {
+          "type": "string",
+          "enum": [
+            "1",
+            "2h",
+            "2v",
+            "3a",
+            "3b",
+            "4",
+            "sign-off"
+          ],
+          "description": "The tile layout, or sign-off for the 3 s outro."
+        },
+        "comp_start_frame": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Included; the previous scene's comp_end_frame, or 0 for scene 1."
+        },
+        "comp_end_frame": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Not included; comp_start_frame plus the longest clip's length."
+        },
+        "bed_active": {
+          "type": "boolean",
+          "description": "The bed starts at the first scene where this is true; false on the sign-off."
+        },
+        "title_overlay": {
+          "type": "boolean",
+          "description": "True on the one scene the title appears over."
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/tile"
+          },
+          "description": "One entry per tile, in the layout's tile order."
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "layout": {
+                "enum": [
+                  "1"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tiles": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "layout": {
+                "enum": [
+                  "2h"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tiles": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "layout": {
+                "enum": [
+                  "2v"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tiles": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "layout": {
+                "enum": [
+                  "3a"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tiles": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "layout": {
+                "enum": [
+                  "3b"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tiles": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "layout": {
+                "enum": [
+                  "4"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tiles": {
+                "minItems": 4,
+                "maxItems": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "layout": {
+                "enum": [
+                  "sign-off"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tiles": {
+                "minItems": 0,
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "tile": {
+      "type": "object",
+      "required": [
+        "tile_index",
+        "clip_path",
+        "anchor",
+        "clip_frames",
+        "placeholder",
+        "layout_override_reason"
+      ],
+      "properties": {
+        "tile_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "description": "1-based, in the layout's tile order."
+        },
+        "clip_path": {
+          "type": "string",
+          "description": "Relative to the project folder, such as clips/2-3a-lc-serve.mp4."
+        },
+        "anchor": {
+          "type": "string",
+          "enum": [
+            "tl",
+            "tnl",
+            "tc",
+            "tnr",
+            "tr",
+            "ul",
+            "unl",
+            "uc",
+            "unr",
+            "ur",
+            "ml",
+            "mnl",
+            "mc",
+            "mnr",
+            "mr",
+            "ll",
+            "lnl",
+            "lc",
+            "lnr",
+            "lr",
+            "bl",
+            "bnl",
+            "bc",
+            "bnr",
+            "br"
+          ],
+          "description": "Row letter then column letters, such as mc or lnl."
+        },
+        "clip_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The clip's measured length in frames at the project's frame rate, which lives in project.json."
+        },
+        "placeholder": {
+          "type": "boolean",
+          "description": "True for a stand-in filling a tile no labeled clip was given."
+        },
+        "layout_override_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why the layout differs from the clip name's layout token; null when it doesn't."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

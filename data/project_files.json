@@ -1,0 +1,113 @@
+{
+  "description": "The files an ace-weaver project needs to render, read from ProjectKit.tsx. Paths are relative to the project folder. Every file a render reads sits in public/, and the paths the scene file and kit_values.json hold are relative to public/. A path that another file already holds is named by its source instead of repeated, so the value has one home. if_missing is what the Kit does today. fallback is what the video shows without the file. ace_weaver_render is what ace-weaver render does about it: ask starts the render with the fallback and asks Stop the render? [Y/n], refuse starts nothing, and ignore means the render never reads the file.",
+  "files": [
+    {
+      "name": "Project settings",
+      "path": "public/project.json",
+      "required": true,
+      "made_by": "ace-weaver new",
+      "if_missing": "The Kit stops the render and names project.json.",
+      "fallback": null,
+      "ace_weaver_render": "refuse"
+    },
+    {
+      "name": "Scene file",
+      "path": "public/scenes/scenes.json, or public/scenes/scenes_video_<n>.json for each cut",
+      "required": true,
+      "made_by": "ace-weaver scenes",
+      "if_missing": "The Kit stops the render and names the scene file.",
+      "fallback": null,
+      "ace_weaver_render": "refuse"
+    },
+    {
+      "name": "Clips",
+      "path_from": "Each tile's clip_path in the scene file",
+      "required": true,
+      "made_by": "A person, exported from DaVinci Resolve",
+      "if_missing": "The render fails on the first frame that shows the clip. Not tested in this project; this is how Remotion treats a missing video.",
+      "fallback": null,
+      "ace_weaver_render": "refuse"
+    },
+    {
+      "name": "Last frames",
+      "path_from": "Each clip_path with its extension replaced by -last.png",
+      "required": true,
+      "made_by": "ace-weaver extract-last-frame",
+      "if_missing": "The render fails on the first frame that holds the clip's last frame. Not tested in this project; this is how Remotion treats a missing image.",
+      "fallback": null,
+      "ace_weaver_render": "extract, then refuse if extraction fails"
+    },
+    {
+      "name": "Background",
+      "path_from": "background in the scene file",
+      "required": false,
+      "made_by": "A person",
+      "if_missing": "null shows black under the tiles. A named file that is missing stops the render. The Kit loops the file, so its length never matters.",
+      "fallback": "Black under the tiles",
+      "ace_weaver_render": "ask"
+    },
+    {
+      "name": "Bed",
+      "path_from": "bed in the scene file",
+      "required": false,
+      "made_by": "A person",
+      "if_missing": "null plays no music. A named file that is missing stops the render. The Kit loops the file, so its length never matters.",
+      "fallback": "Silence",
+      "ace_weaver_render": "ask"
+    },
+    {
+      "name": "Sign-off font",
+      "path_from": "SIGN_OFF_FONT_PATH in remotion/src/kit_values.json",
+      "required": true,
+      "made_by": "ace-weaver new, copied from ace-weaver's data/fonts/ folder",
+      "if_missing": "The Kit stops the render and names the font, so the wordmark never ships in a fallback font.",
+      "fallback": "The browser's default font",
+      "ace_weaver_render": "ask"
+    },
+    {
+      "name": "Monogram",
+      "path": "public/monogram.svg",
+      "required": true,
+      "made_by": "ace-weaver new, copied from data/svg/monogram.svg, or from its example",
+      "if_missing": "The render fails on the sign-off, unless ace-weaver render named the file as missing.",
+      "fallback": "The sign-off shows only its text",
+      "ace_weaver_render": "ask"
+    },
+    {
+      "name": "Title fonts",
+      "path_from": "TITLE_FONTS[].path in remotion/src/kit_values.json",
+      "required": true,
+      "made_by": "ace-weaver new, copied from ace-weaver's data/fonts/ folder",
+      "if_missing": "The Kit loads all ten before the first frame, so one missing font stops the render and names that font.",
+      "fallback": "The font leaves the reroll pool, and the title uses the rest",
+      "ace_weaver_render": "ask"
+    },
+    {
+      "name": "Remotion project",
+      "path": "remotion/",
+      "required": true,
+      "made_by": "ace-weaver new, copied from templates/remotion/",
+      "if_missing": "Nothing can render.",
+      "fallback": null,
+      "ace_weaver_render": "refuse"
+    },
+    {
+      "name": "Raw footage",
+      "path": "raw/",
+      "required": false,
+      "made_by": "A person",
+      "if_missing": "Nothing changes. The render never reads raw/.",
+      "fallback": null,
+      "ace_weaver_render": "ignore"
+    },
+    {
+      "name": "DaVinci Resolve project",
+      "path": "resolve/",
+      "required": false,
+      "made_by": "A person",
+      "if_missing": "Nothing changes. The render never reads resolve/.",
+      "fallback": null,
+      "ace_weaver_render": "ignore"
+    }
+  ]
+}

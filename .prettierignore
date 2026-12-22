@@ -1,0 +1,6 @@
+# Message Files
+# Nearly every line in these files is a message that stays in one piece, so
+# the 80-character limit only moved each message to a line of its own, which
+# made the files harder to read.
+log_strings.mjs
+strings.mjs

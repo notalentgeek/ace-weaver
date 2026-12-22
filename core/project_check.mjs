@@ -1,0 +1,383 @@
+// This file decides what is wrong with a project's settings, clips, and scene
+// files. It works from plain values, and its checks return findings.
+
+import {
+  anchorCodes,
+  cleanClipName,
+  knownShotTypes,
+  lastFrameName,
+  parseClipName,
+} from "./clip_name.mjs";
+import {
+  DELIVERABLE_CEILING_SECONDS,
+  DELIVERABLE_WARNING_SECONDS,
+  MIN_FPS,
+} from "../values.mjs";
+import { finding } from "./finding.mjs";
+import { FIX, PROBLEM } from "../log_strings.mjs";
+import { inPublic, PROJECT_FILE, PROJECT_KEYS } from "../project_paths.mjs";
+import { NUMBERED_ORDER } from "../helpers/sort_orders.mjs";
+import { projectProblems, unlistedNameParts } from "./project_name.mjs";
+import { schemaProblems } from "./schema.mjs";
+import { splitName } from "../helpers/file_name.mjs";
+import path from "node:path";
+
+// ------------------------------------------------------------
+// Settings
+// ------------------------------------------------------------
+
+/** Check the values of `project.json`, and name each part no list holds. */
+export function settingsFindings(settings, lists) {
+  const missing = PROJECT_KEYS.filter((key) => !(key in settings));
+  if (missing.length > 0) {
+    return [
+      finding(
+        "error",
+        PROJECT_FILE,
+        PROBLEM.keysMissing(missing),
+        FIX.addKeys(PROJECT_KEYS),
+      ),
+    ];
+  }
+  const findings = projectProblems(settings).map((problem) =>
+    finding(
+      "error",
+      PROJECT_FILE,
+      PROBLEM.wrong(problem),
+      FIX.edit(PROJECT_FILE),
+    ),
+  );
+  if (!Number.isInteger(settings.fps) || settings.fps < MIN_FPS) {
+    findings.push(
+      finding(
+        "error",
+        PROJECT_FILE,
+        PROBLEM.wrong(
+          PROBLEM.badFpsLine(MIN_FPS, JSON.stringify(settings.fps)),
+        ),
+        FIX.runFps,
+      ),
+    );
+  }
+  if (!Array.isArray(settings.extra_shot_types)) {
+    findings.push(
+      finding(
+        "error",
+        PROJECT_FILE,
+        PROBLEM.wrong(
+          PROBLEM.badExtraShotTypesLine(
+            JSON.stringify(settings.extra_shot_types),
+          ),
+        ),
+        FIX.edit(PROJECT_FILE),
+      ),
+    );
+  }
+  if (findings.length > 0) {
+    return findings;
+  }
+  const name = {
+    sport: settings.sport,
+    venue: settings.venue,
+    sessionType: settings.session_type,
+  };
+
+  return unlistedNameParts(name, lists).map(({ kind, value }) =>
+    finding(
+      "warning",
+      PROJECT_FILE,
+      PROBLEM.unlistedPart(kind, value),
+      FIX.runFixToOffer,
+    ),
+  );
+}
+
+// ------------------------------------------------------------
+// Clips
+// ------------------------------------------------------------
+
+/** Check each file name in `clips/`. */
+export function clipFindings(
+  files,
+  { allowed, catalog, extensions, settings },
+) {
+  const known = knownShotTypes(
+    catalog,
+    settings.sport,
+    settings.extra_shot_types,
+  );
+  const context = {
+    layouts: allowed.layouts,
+    anchors: anchorCodes(allowed),
+    known,
+  };
+  const names = [...files].sort(NUMBERED_ORDER.compare);
+  const present = new Set(names);
+  const findings = [];
+  const numbers = new Map();
+  for (const name of names) {
+    if (name.endsWith("-last.png")) {
+      continue;
+    }
+    const place = inPublic(`clips/${name}`);
+    if (!extensions.includes(splitName(name).extension)) {
+      findings.push(finding("warning", place, PROBLEM.notAVideo, FIX.moveOut));
+
+      continue;
+    }
+    const clip = parseClipName(cleanClipName(name), context);
+    if (typeof clip === "string") {
+      findings.push(finding("error", place, clip, FIX.renameToPattern));
+    } else if (numbers.has(clip.number)) {
+      findings.push(
+        finding(
+          "error",
+          place,
+          PROBLEM.repeatedNumber(clip.number, numbers.get(clip.number)),
+          FIX.renumber,
+        ),
+      );
+    } else {
+      numbers.set(clip.number, name);
+    }
+    if (!present.has(lastFrameName(name))) {
+      // This is only a warning, because `ace-weaver render` extracts every last
+      // frame before it renders.
+      findings.push(
+        finding(
+          "warning",
+          place,
+          PROBLEM.noLastFrame(lastFrameName(name)),
+          FIX.extractLastFrame,
+        ),
+      );
+    }
+  }
+
+  // The words of every sport are known here, so a clip named under another
+  // sport reads whole.
+  const readWith = [
+    ...new Set([...Object.values(catalog.sports).flat(), ...known]),
+  ];
+
+  return [
+    ...findings,
+    ...shotTypeFindings(names, { allowed, readWith, settings, catalog }),
+  ];
+}
+
+/**
+ * Return a warning for each clip with a shot type the project's sport doesn't
+ * list. Each name is read with the words in `readWith`, so a shot type such as
+ * `off-the-glass` is named whole even when the sport doesn't list it. A name
+ * that doesn't parse is left to `clipFindings()`.
+ */
+export function shotTypeFindings(
+  names,
+  { allowed, catalog, readWith, settings },
+) {
+  const known = knownShotTypes(
+    catalog,
+    settings.sport,
+    settings.extra_shot_types,
+  );
+  const context = {
+    layouts: allowed.layouts,
+    anchors: anchorCodes(allowed),
+    known: readWith,
+  };
+  const findings = [];
+  for (const name of [...names].sort(NUMBERED_ORDER.compare)) {
+    if (name.endsWith("-last.png")) {
+      continue;
+    }
+    const clip = parseClipName(name, context);
+    if (typeof clip === "string") {
+      continue;
+    }
+    const missing = clip.shotTypes.filter((type) => !known.includes(type));
+    if (missing.length > 0) {
+      findings.push(
+        finding(
+          "warning",
+          inPublic(`clips/${name}`),
+          PROBLEM.unlistedShotTypes(missing, settings.sport),
+          FIX.renameOrRunScenes,
+        ),
+      );
+    }
+  }
+
+  return findings;
+}
+
+/** Return a warning for each clip no scene file uses. */
+export function unusedClipFindings(names, { extensions, used }) {
+  return [...names]
+    .sort(NUMBERED_ORDER.compare)
+    .filter(
+      (name) =>
+        extensions.includes(splitName(name).extension) &&
+        !used.has(`clips/${name}`),
+    )
+    .map((name) =>
+      finding(
+        "warning",
+        inPublic(`clips/${name}`),
+        PROBLEM.unusedClip,
+        FIX.addOrMoveOut,
+      ),
+    );
+}
+
+// ------------------------------------------------------------
+// Scene Files
+// ------------------------------------------------------------
+
+/**
+ * Check the shape of one scene file against the schema. A leftover `fps` key is
+ * a broken convention, because `project.json` holds the frame rate.
+ */
+export function sceneShapeFindings(scenePath, timeline, schema) {
+  const isObject = timeline !== null && typeof timeline === "object";
+  const findings = [];
+  if (isObject && "fps" in timeline) {
+    findings.push(
+      finding(
+        "convention",
+        inPublic(scenePath),
+        PROBLEM.fpsInSceneFile(PROJECT_FILE),
+        FIX.deleteFpsKey(PROJECT_FILE),
+      ),
+    );
+  }
+  const { fps: _fps, ...rest } = timeline ?? {};
+  for (const problem of schemaProblems(
+    schema,
+    isObject ? rest : timeline,
+    schema,
+    scenePath,
+  )) {
+    const [, at, message] = /^\.?(\S*) (.*)$/s.exec(
+      problem.slice(scenePath.length),
+    );
+    findings.push(
+      finding(
+        "error",
+        inPublic(scenePath),
+        at === "" ? message : PROBLEM.wrongValue(at, message),
+        FIX.editSceneFile,
+      ),
+    );
+  }
+
+  return findings;
+}
+
+/**
+ * Check one scene file whose shape is right: the files it names, against
+ * `present`, and its lengths. The frame counts are the ones stored in the file,
+ * at the project's frame rate.
+ */
+export function sceneFindings(scenePath, timeline, { fps, present }) {
+  const place = inPublic(scenePath);
+  const findings = [];
+  for (const key of ["background", "bed"]) {
+    const file = timeline[key];
+    if (typeof file === "string" && !present.has(file)) {
+      findings.push(
+        finding(
+          "error",
+          place,
+          PROBLEM.mediaAbsent(key, file),
+          FIX.renderMedia(key, path.dirname(file)),
+        ),
+      );
+    }
+  }
+  for (const scene of placeholderScenes(timeline)) {
+    findings.push(
+      finding(
+        "warning",
+        place,
+        PROBLEM.hasPlaceholder(scene),
+        FIX.arrangeScenes,
+      ),
+    );
+  }
+  for (const scene of timeline.scenes) {
+    const sceneFrames = scene.comp_end_frame - scene.comp_start_frame;
+    for (const tile of scene.tiles) {
+      if (tile.placeholder || typeof tile.clip_path !== "string") {
+        continue;
+      }
+      if (!present.has(tile.clip_path)) {
+        findings.push(
+          finding(
+            "error",
+            place,
+            PROBLEM.sceneClipAbsent(scene.scene_index, tile.clip_path),
+            FIX.runScenesOrFixPath,
+          ),
+        );
+      }
+      if (tile.clip_frames > sceneFrames) {
+        const problem = PROBLEM.sceneTooShort(
+          scene.scene_index,
+          sceneFrames,
+          tile.clip_path,
+          tile.clip_frames,
+        );
+        findings.push(finding("error", place, problem, FIX.widenScene));
+      }
+    }
+  }
+  const seconds = timeline.total_frames / fps;
+  if (seconds > DELIVERABLE_CEILING_SECONDS) {
+    findings.push(
+      finding(
+        "error",
+        place,
+        PROBLEM.overCeiling(seconds.toFixed(1), DELIVERABLE_CEILING_SECONDS),
+        FIX.split,
+      ),
+    );
+  } else if (seconds > DELIVERABLE_WARNING_SECONDS) {
+    findings.push(
+      finding(
+        "warning",
+        place,
+        PROBLEM.nearCeiling(
+          seconds.toFixed(1),
+          DELIVERABLE_CEILING_SECONDS - DELIVERABLE_WARNING_SECONDS,
+          DELIVERABLE_CEILING_SECONDS,
+        ),
+        FIX.shortenOrSplit,
+      ),
+    );
+  }
+
+  return findings;
+}
+
+/** Return the number of every scene with a tile that only repeats a clip. */
+export function placeholderScenes(timeline) {
+  return (timeline.scenes ?? [])
+    .filter((scene) => (scene.tiles ?? []).some((tile) => tile.placeholder))
+    .map((scene) => scene.scene_index);
+}
+
+/** Return the clips and the media a scene file names, relative to `public/`. */
+export function filesNamedBy(timeline) {
+  const tiles = (timeline.scenes ?? []).flatMap((scene) => scene.tiles ?? []);
+  const clips = tiles
+    .filter((tile) => !tile.placeholder && typeof tile.clip_path === "string")
+    .map((tile) => tile.clip_path);
+
+  return {
+    clips: [...new Set(clips)],
+    media: [timeline.background, timeline.bed].filter(
+      (file) => typeof file === "string",
+    ),
+  };
+}

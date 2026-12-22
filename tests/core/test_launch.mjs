@@ -1,0 +1,171 @@
+// Tests for `core/launch.mjs`
+// Run in the `ace-weaver` folder: `node --test tests/core/test_launch.mjs`
+
+import {
+  CLIPS,
+  PATHS,
+  SCRATCH,
+  SPEC,
+} from "../test-helpers/fixture_values.mjs";
+import { describe, test } from "node:test";
+import {
+  diskWarning,
+  fallbackLines,
+  filesNeeded,
+  launchCheck,
+} from "../../core/launch.mjs";
+import { FIXTURE_TIMELINE, LIMIT } from "../test-helpers/tools.mjs";
+import { inPublic, MONOGRAM } from "../../project_paths.mjs";
+import { lastFramePath } from "../../core/clip_name.mjs";
+import { PROBLEM, WARNING } from "../test-helpers/wording.mjs";
+import assert from "node:assert/strict";
+
+const CLIP = `clips/${CLIPS.standard}`;
+const FONT = SCRATCH.font;
+const KIT = {
+  MONOGRAM_PATH: MONOGRAM,
+  SIGN_OFF_FONT_PATH: FONT,
+  TITLE_FONTS: [],
+};
+
+function check(options = {}) {
+  return launchCheck({
+    scenes: scenes(),
+    kit: KIT,
+    allowNull: false,
+    hasPackages: true,
+    present: everything(),
+    symlinks: [],
+    ...options,
+  });
+}
+
+const everything = () => new Set(filesNeeded(scenes(), KIT));
+
+function scenes(timeline = {}) {
+  return [
+    {
+      scenePath: "scenes/scenes.json",
+      timeline: {
+        background: FIXTURE_TIMELINE.background,
+        bed: FIXTURE_TIMELINE.bed,
+        scenes: [
+          {
+            scene_index: 1,
+            tiles: [{ clip_path: CLIP }],
+          },
+        ],
+        ...timeline,
+      },
+    },
+  ];
+}
+
+const without = (file) => new Set([...everything()].filter((f) => f !== file));
+
+describe("filesNeeded", () => {
+  test(
+    "names each clip, its last frame, the media, and the fonts",
+    LIMIT,
+    () => {
+      assert.deepEqual(
+        [...everything()].sort(),
+        [
+          CLIP,
+          lastFramePath(CLIP),
+          FIXTURE_TIMELINE.background,
+          FIXTURE_TIMELINE.bed,
+          FONT,
+          MONOGRAM,
+        ].sort(),
+      );
+    },
+  );
+});
+
+describe("launchCheck", () => {
+  test("a complete project passes", LIMIT, () => {
+    assert.deepEqual(check(), { refusals: [], missing: [], extract: false });
+  });
+  test("a file without a fallback refuses the launch", LIMIT, () => {
+    assert.equal(check({ hasPackages: false }).refusals.length, 1);
+    assert.equal(check({ present: without(CLIP) }).refusals.length, 1);
+    assert.equal(check({ kit: null }).refusals.length, 1);
+    assert.equal(check({ symlinks: [CLIP] }).refusals.length, 1);
+  });
+  test("a file with a fallback is missing, and refuses nothing", LIMIT, () => {
+    for (const file of [
+      FIXTURE_TIMELINE.background,
+      FIXTURE_TIMELINE.bed,
+      FONT,
+      MONOGRAM,
+    ]) {
+      const { refusals, missing } = check({ present: without(file) });
+      assert.deepEqual(refusals, []);
+      assert.deepEqual(
+        missing.map((m) => m.path),
+        [file],
+      );
+    }
+  });
+  test("an empty bed refuses a final render and not a preview", LIMIT, () => {
+    assert.equal(check({ scenes: scenes({ bed: null }) }).refusals.length, 1);
+    assert.equal(
+      check({ scenes: scenes({ bed: null }), allowNull: true }).refusals.length,
+      0,
+    );
+  });
+  test("a placeholder refuses a final render and not a preview", LIMIT, () => {
+    const tiles = [{ clip_path: CLIP }, { clip_path: CLIP, placeholder: true }];
+    const filled = scenes({ scenes: [{ scene_index: 4, tiles }] });
+    assert.deepEqual(check({ scenes: filled }).refusals, [
+      PROBLEM.atPlaceLine(
+        inPublic("scenes/scenes.json"),
+        PROBLEM.hasPlaceholder(4),
+      ),
+    ]);
+    assert.deepEqual(check({ scenes: filled, allowNull: true }).refusals, []);
+  });
+  test("a missing last frame asks for the extraction", LIMIT, () => {
+    assert.equal(
+      check({ present: without(lastFramePath(CLIP)) }).extract,
+      true,
+    );
+  });
+});
+
+describe("diskWarning", () => {
+  test(
+    "the disk needs room for one batch, which grows with the frame rate",
+    LIMIT,
+    () => {
+      for (const fps of [SPEC.DEFAULT_FPS, 2 * SPEC.DEFAULT_FPS]) {
+        const needed = SPEC.TEMP_BYTES_PER_FRAME * SPEC.BATCH_SECONDS * fps;
+        const warn = (free) => diskWarning({ free, fps, folder: PATHS.target });
+        assert.equal(warn(needed), null);
+        assert.equal(
+          warn(needed - 1),
+          WARNING.lowDisk(needed - 1, needed, PATHS.target),
+        );
+      }
+    },
+  );
+});
+
+describe("fallbackLines", () => {
+  test(
+    "names each missing file and what the video shows without it",
+    LIMIT,
+    () => {
+      const [line] = fallbackLines([
+        { path: MONOGRAM, fallback: PROBLEM.monogramLeftOut },
+      ]);
+      assert.equal(
+        line,
+        WARNING.shown(
+          WARNING.fallback(inPublic(MONOGRAM), PROBLEM.monogramLeftOut),
+        ),
+      );
+    },
+  );
+});

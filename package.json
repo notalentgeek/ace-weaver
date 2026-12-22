@@ -1,0 +1,17 @@
+{
+  "name": "ace-weaver",
+  "version": "0.1.0",
+  "description": "Command-line tool that sets up and renders short racket-sport videos.",
+  "license": "MIT",
+  "bin": {
+    "ace-weaver": "ace_weaver.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "npm ci --no-bin-links --prefix templates/remotion",
+    "test": "node --test \"tests/**/test_*.mjs\" \"templates/remotion/tests/test_*.mjs\"",
+    "check": "node check_lists.mjs"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "chrome_path": "/usr/bin/google-chrome-stable",
+  "sign_off_text": "your name",
+  "wip_roots": [],
+  "session_types": ["group-coaching", "group-session"],
+  "sports": {
+    "badminton": ["clear", "drive", "drop-shot", "lift", "net-shot", "serve", "smash"],
+    "padel": ["backhand", "drop-shot", "forehand", "lob", "off-the-glass", "overhead", "return", "serve", "smash-out", "volley"],
+    "pickleball": ["atp", "dink", "drive", "drop-shot", "erne", "lob", "overhead", "return", "serve", "volley"],
+    "squash": ["backhand", "boast", "drop-shot", "forehand", "lob", "return", "serve", "volley"],
+    "table-tennis": ["backhand", "chop", "forehand", "lob", "push", "serve", "smash"],
+    "tennis": ["backhand", "drop-shot", "forehand", "lob", "overhead", "return", "serve", "slice", "volley"]
+  },
+  "universal_shot_types": ["b-roll", "drill", "rally"],
+  "venues": ["north-court", "south-court"]
+}
