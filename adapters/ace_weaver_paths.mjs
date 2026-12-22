@@ -27,7 +27,7 @@ export const TEMPLATE_KIT_VALUES_FILE = path.join(
   "kit_values.json",
 );
 
-// Folder of a person's own files, `settings.json` and `monogram.svg`, outside
+// A person's own files, `settings.json` and `monogram.svg`, live here, outside
 // the tool's folder, so an update never replaces them.
 export const USER_CONFIG_DIR = userConfigDir({
   env: process.env,
@@ -35,15 +35,15 @@ export const USER_CONFIG_DIR = userConfigDir({
   platform: process.platform,
 });
 
-// Folder of the packages `ace-weaver` downloads once and copies into each
-// project. Deleting it loses nothing, because the next run downloads again.
+// The packages `ace-weaver` downloads once and copies into each project live
+// here. Deleting the folder loses nothing, because the next run downloads again.
 export const USER_CACHE_DIR = userCacheDir({
   env: process.env,
   home: os.homedir(),
   platform: process.platform,
 });
 
-// A person's own mark, which `ace-weaver config monogram` saves. Without it,
+// `ace-weaver config monogram` saves a person's own mark here. Without it,
 // `ace-weaver new` uses the example: a plain square with the same canvas,
 // stroke, and height.
 export const MONOGRAM_FILE = path.join(USER_CONFIG_DIR, "monogram.svg");
