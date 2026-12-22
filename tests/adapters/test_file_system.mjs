@@ -351,6 +351,25 @@ describe("makeTempFolder", () => {
 
 describe("applyStep", () => {
   test(
+    "a template copied from a read-only install is writable by its owner",
+    LIMIT,
+    () => {
+      const templateDir = fakeTemplate();
+      const src = path.join(templateDir, "src");
+      fs.chmodSync(path.join(src, "Root.tsx"), 0o444);
+      fs.chmodSync(src, 0o555);
+      const target = path.join(tempDir(), "remotion");
+      try {
+        applyStep({ kind: "template", target }, { templateDir });
+      } finally {
+        fs.chmodSync(src, 0o755);
+      }
+      for (const file of [target, path.join(target, "src", "Root.tsx")]) {
+        assert.ok(fs.statSync(file).mode & 0o200, file);
+      }
+    },
+  );
+  test(
     "makes a folder, copies the monogram, and writes project.json once",
     LIMIT,
     () => {

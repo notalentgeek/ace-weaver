@@ -186,6 +186,7 @@ export function applyStep(step, { fontDir, monogramFile, templateDir }) {
         errorOnExist: false,
         filter: (source) => copyFilter(templateDir, source),
       });
+      ownerWritable(step.target);
 
       return;
     case "fonts":
@@ -196,10 +197,12 @@ export function applyStep(step, { fontDir, monogramFile, templateDir }) {
         force: false,
         errorOnExist: false,
       });
+      ownerWritable(step.target);
 
       return;
     case "monogram":
       fs.copyFileSync(monogramFile, step.target, fs.constants.COPYFILE_EXCL);
+      ownerWritable(step.target);
 
       return;
     case "project-json":
@@ -209,6 +212,24 @@ export function applyStep(step, { fontDir, monogramFile, templateDir }) {
       return;
     default:
       throw new AceWeaverError(ERROR.unknownPlanStep(step.kind));
+  }
+}
+
+/**
+ * Give the owner write access to `target` and everything under it. A copy keeps
+ * the source's mode, so files copied from a read-only install would otherwise
+ * stay read-only, and the project couldn't receive its packages.
+ */
+function ownerWritable(target) {
+  const stat = fs.lstatSync(target);
+  if (stat.isSymbolicLink()) {
+    return;
+  }
+  fs.chmodSync(target, stat.mode | 0o200);
+  if (stat.isDirectory()) {
+    for (const name of fs.readdirSync(target)) {
+      ownerWritable(path.join(target, name));
+    }
   }
 }
 
