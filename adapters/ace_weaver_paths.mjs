@@ -36,7 +36,8 @@ export const USER_CONFIG_DIR = userConfigDir({
 });
 
 // The packages `ace-weaver` downloads once and copies into each project live
-// here. Deleting the folder loses nothing, because the next run downloads again.
+// here. Deleting the folder loses nothing, because the next run downloads them
+// again.
 export const USER_CACHE_DIR = userCacheDir({
   env: process.env,
   home: os.homedir(),
