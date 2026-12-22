@@ -296,6 +296,11 @@ export function renameCase(folder, from, to) {
 // Render Lock and Temporary Folder
 // ------------------------------------------------------------
 
+// What Chrome Adds to the Temporary Folder for Its Socket, and Linux's Limit on
+// a Socket Path
+const CHROME_SOCKET_TAIL = "/com.google.Chrome.XXXXXX/SingletonSocket";
+const SOCKET_PATH_LIMIT = 107;
+
 // Remotion's temporary files are the bundle with its copy of `public/`, and the
 // frame extractor's and Chrome's working files. They don't go in `/tmp`,
 // because `/tmp` can be a tmpfs in RAM, and files written there count against
@@ -306,16 +311,23 @@ export function renameCase(folder, from, to) {
 // from starting. So they go under the home folder, one folder per project,
 // emptied before every batch and removed at the end. The name is the index and
 // a short code of the project's path, because two WIP roots can each hold a
-// project 1, and the full folder name would make the socket path too long.
-export function renderTempDir(projectPath, index, home = os.homedir()) {
+// project 1, and the full folder name would make the socket path too long. A
+// home folder with a long path still makes it too long, so then the files go
+// to `/var/tmp`, which is on disk and has a short path.
+export function renderTempDir(
+  projectPath,
+  index,
+  home = os.homedir(),
+  uid = process.getuid?.() ?? 0,
+) {
   const code = createHash("sha256").update(path.resolve(projectPath));
+  const name = `${index}-${code.digest("hex").slice(0, 8)}`;
+  const preferred = path.join(home, ".cache", "ace-weaver-render", name);
+  if (preferred.length + CHROME_SOCKET_TAIL.length <= SOCKET_PATH_LIMIT) {
+    return preferred;
+  }
 
-  return path.join(
-    home,
-    ".cache",
-    "ace-weaver-render",
-    `${index}-${code.digest("hex").slice(0, 8)}`,
-  );
+  return path.join("/var/tmp", `ace-weaver-${uid}`, name);
 }
 
 /**

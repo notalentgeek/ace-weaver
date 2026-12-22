@@ -108,6 +108,21 @@ describe("renderTempDir", () => {
       assert.ok(socket.length < 108, socket);
     },
   );
+  test(
+    "moves to /var/tmp when a long home folder would make the socket path too long",
+    LIMIT,
+    () => {
+      const longHome = path.join(RENDER.envHome, "x".repeat(60));
+      const dir = renderTempDir(PATHS.root, STANDARD.index, longHome, 1000);
+      assert.equal(path.dirname(dir), "/var/tmp/ace-weaver-1000");
+      const socket = path.join(
+        dir,
+        "com.google.Chrome.abcdef",
+        "SingletonSocket",
+      );
+      assert.ok(socket.length < 108, socket);
+    },
+  );
 });
 
 describe("freeBytes", () => {
