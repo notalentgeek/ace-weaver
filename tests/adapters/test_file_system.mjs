@@ -18,6 +18,7 @@ import {
   listFileNames,
   listNames,
   makeFolder,
+  makePrivateFolder,
   makeTempFolder,
   move,
   projectTestFiles,
@@ -123,6 +124,38 @@ describe("renderTempDir", () => {
       assert.ok(socket.length < 108, socket);
     },
   );
+});
+
+describe("makePrivateFolder", () => {
+  test(
+    "makes the folder and its parent readable by the owner only",
+    LIMIT,
+    () => {
+      const parent = path.join(tempDir(), "ace-weaver-test");
+      const folder = path.join(parent, SCRATCH.folder);
+      makePrivateFolder(folder);
+      for (const dir of [parent, folder]) {
+        assert.equal(fs.statSync(dir).mode & 0o777, 0o700, dir);
+      }
+    },
+  );
+  test("refuses a parent that belongs to another user", LIMIT, () => {
+    const folder = path.join(tempDir(), "ace-weaver-test", SCRATCH.folder);
+    assert.throws(
+      () => makePrivateFolder(folder, process.getuid() + 1),
+      (error) =>
+        error instanceof AceWeaverError &&
+        /belongs to another user or is a link/.test(error.message),
+    );
+  });
+  test("refuses a folder that is a link", LIMIT, () => {
+    const dir = tempDir();
+    const elsewhere = path.join(dir, "elsewhere");
+    fs.mkdirSync(elsewhere);
+    const folder = path.join(dir, SCRATCH.folder);
+    fs.symlinkSync(elsewhere, folder);
+    assert.throws(() => makePrivateFolder(folder), AceWeaverError);
+  });
 });
 
 describe("freeBytes", () => {

@@ -65,6 +65,7 @@ export const ERROR = Object.freeze({
   unknownListAction: (name, action) => takes(`config ${name}`, ORDER_ACTIONS, `\`${action}\``),
   settingsNotWritable: (file, reason) => `Can't create \`${file}\`: ${reason}. Name a file in a folder you can write to with \`ACE_WEAVER_SETTINGS\`.`,
   packagesDownloadFailed: (reason, folder) => `Downloading the packages failed: ${reason}. Check the network, then run the command again, or run \`npm ci --no-bin-links\` in \`${folder}\`.`,
+  notOwnFolder: (folder) => `\`${folder}\` belongs to another user or is a link, so a render can't keep its files private there. Delete it, or ask its owner to.`,
   monogramMissing: (file) => `\`${file}\` doesn't exist. Name the SVG file of your logo.`,
   monogramTakesOne: (count) => takes("config monogram", "one SVG file", counted(count, "argument")),
   notSvg: (file) => `\`${file}\` isn't an SVG file. Save the logo as SVG, then run \`ace-weaver config monogram\` again.`,

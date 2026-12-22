@@ -161,6 +161,23 @@ export function makeFolder(folder) {
   fs.mkdirSync(folder, { recursive: true });
 }
 
+/**
+ * Make `folder` readable by its owner only, with its parent, and raise
+ * `AceWeaverError` when either belongs to another user or is a link. In a
+ * shared folder such as `/var/tmp`, another user could otherwise make the
+ * folder first and read what a render writes there.
+ */
+export function makePrivateFolder(folder, uid = process.getuid?.()) {
+  fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
+  for (const dir of [path.dirname(folder), folder]) {
+    const stat = fs.lstatSync(dir);
+    if (stat.isSymbolicLink() || (uid !== undefined && stat.uid !== uid)) {
+      throw new AceWeaverError(ERROR.notOwnFolder(dir));
+    }
+    fs.chmodSync(dir, 0o700);
+  }
+}
+
 /** Make an empty temporary folder whose name starts with `prefix`. */
 export function makeTempFolder(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));

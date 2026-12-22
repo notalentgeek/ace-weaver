@@ -3,6 +3,7 @@
 
 import { CHECK_TIMEOUT_SECONDS, OFFTHREAD_CACHE_BYTES } from "../values.mjs";
 import { ERROR } from "../log_strings.mjs";
+import { makePrivateFolder } from "./file_system.mjs";
 import { REMOTION_CLI } from "../project_paths.mjs";
 import { runProgram } from "./program.mjs";
 import fs from "node:fs";
@@ -76,7 +77,7 @@ export function renderBatchProcess({
     const { DBUS_SESSION_BUS_ADDRESS: _bus, ...env } = process.env;
     const temp = tempDir;
     fs.rmSync(temp, { recursive: true, force: true });
-    fs.mkdirSync(temp, { recursive: true });
+    makePrivateFolder(temp);
     const result = runProgram(
       process.execPath,
       [path.join(projectPath, REMOTION_CLI), ...args],
