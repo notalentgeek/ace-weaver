@@ -246,8 +246,10 @@ Options:
   When the file is missing, ace-weaver creates it as a copy of
   settings.json.example. Each command accepts only its own options; any other is
   a usage error. The template is copied without node_modules/ and without any
-  symlink. Install the project's packages afterwards, in <project>/remotion/,
-  with `npm ci --no-bin-links`, which needs the network and writes no symlink.
+  symlink. new, render, and preview then copy the project's packages into
+  <project>/remotion/node_modules/ from ~/.cache/ace-weaver/ (on Windows,
+  %LOCALAPPDATA%\ace-weaver\cache\). The first project of a package version
+  downloads them there with `npm ci --no-bin-links`, which needs the network.
 
 Exit status:
   0  Success. check: no error and no broken convention, warnings allowed.

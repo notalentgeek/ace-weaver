@@ -35,6 +35,14 @@ export const USER_CONFIG_DIR = userConfigDir({
   platform: process.platform,
 });
 
+// Folder of the packages `ace-weaver` downloads once and copies into each
+// project. Deleting it loses nothing, because the next run downloads again.
+export const USER_CACHE_DIR = userCacheDir({
+  env: process.env,
+  home: os.homedir(),
+  platform: process.platform,
+});
+
 // A person's own mark, which `ace-weaver config monogram` saves. Without it,
 // `ace-weaver new` uses the example: a plain square with the same canvas,
 // stroke, and height.
@@ -101,6 +109,25 @@ export function userConfigDir({ env, home, platform }) {
   const xdg = env.XDG_CONFIG_HOME;
   const base =
     xdg && path.posix.isAbsolute(xdg) ? xdg : path.posix.join(home, ".config");
+
+  return path.posix.join(base, "ace-weaver");
+}
+
+/**
+ * Return the folder of the files `ace-weaver` can download again. Windows uses
+ * `%LOCALAPPDATA%\ace-weaver\cache`, because a cache stays on one machine.
+ * Every other system uses `$XDG_CACHE_HOME/ace-weaver` when that variable holds
+ * an absolute path, and `~/.cache/ace-weaver` otherwise.
+ */
+export function userCacheDir({ env, home, platform }) {
+  if (platform === "win32") {
+    const local = env.LOCALAPPDATA || path.win32.join(home, "AppData", "Local");
+
+    return path.win32.join(local, "ace-weaver", "cache");
+  }
+  const xdg = env.XDG_CACHE_HOME;
+  const base =
+    xdg && path.posix.isAbsolute(xdg) ? xdg : path.posix.join(home, ".cache");
 
   return path.posix.join(base, "ace-weaver");
 }

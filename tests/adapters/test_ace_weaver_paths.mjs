@@ -4,6 +4,7 @@
 import {
   ACE_WEAVER_ROOT,
   shownPath,
+  userCacheDir,
   userConfigDir,
 } from "../../adapters/ace_weaver_paths.mjs";
 import { CONFIG, KIT_SPEC, PATHS } from "../test-helpers/fixture_values.mjs";
@@ -90,5 +91,48 @@ describe("userConfigDir", () => {
     const home = CONFIG.windowsHome;
     const dir = userConfigDir({ env: {}, home, platform: "win32" });
     assert.equal(dir, `${home}\\AppData\\Roaming\\ace-weaver`);
+  });
+});
+
+describe("userCacheDir", () => {
+  const { home } = CONFIG;
+  test(
+    "is ~/.cache/ace-weaver on Linux and macOS without XDG_CACHE_HOME",
+    LIMIT,
+    () => {
+      for (const platform of ["linux", "darwin"]) {
+        assert.equal(
+          userCacheDir({ env: {}, home, platform }),
+          `${home}/.cache/ace-weaver`,
+        );
+      }
+    },
+  );
+  test(
+    "follows an absolute XDG_CACHE_HOME, and ignores a relative one",
+    LIMIT,
+    () => {
+      const absolute = { XDG_CACHE_HOME: CONFIG.xdgCacheHome };
+      assert.equal(
+        userCacheDir({ env: absolute, home, platform: "linux" }),
+        `${CONFIG.xdgCacheHome}/ace-weaver`,
+      );
+      const relative = { XDG_CACHE_HOME: CONFIG.relativeXdg };
+      assert.equal(
+        userCacheDir({ env: relative, home, platform: "linux" }),
+        `${home}/.cache/ace-weaver`,
+      );
+    },
+  );
+  test("is %LOCALAPPDATA%\\ace-weaver\\cache on Windows", LIMIT, () => {
+    const env = { LOCALAPPDATA: CONFIG.localAppData };
+    assert.equal(
+      userCacheDir({ env, home: CONFIG.windowsHome, platform: "win32" }),
+      `${CONFIG.localAppData}\\ace-weaver\\cache`,
+    );
+    assert.equal(
+      userCacheDir({ env: {}, home: CONFIG.windowsHome, platform: "win32" }),
+      `${CONFIG.windowsHome}\\AppData\\Local\\ace-weaver\\cache`,
+    );
   });
 });

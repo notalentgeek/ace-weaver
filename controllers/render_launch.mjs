@@ -47,6 +47,7 @@ import {
   systemdUsable,
   unitActive,
 } from "../adapters/systemd.mjs";
+import { preparePackages } from "./packages.mjs";
 import { QUESTION, RESULT } from "../strings.mjs";
 import { readDeliverables, readScene } from "../adapters/project/scene.mjs";
 import { readKitValues } from "../adapters/project/kit_values.mjs";
@@ -82,6 +83,10 @@ export const STOP_QUESTION = QUESTION.stopTheRender;
 export function launchRender(kind, request, given = {}) {
   const { dryRun, inUnit = false, options, projectPath } = request;
   const tools = realTools(projectPath, given);
+  const needsPackages = !exists(path.join(projectPath, PACKAGES_FOLDER));
+  if (!dryRun) {
+    tools.packages({ projectPath, say: tools.say });
+  }
   const before = readState(kind, request);
   const tempDir = renderTempDir(projectPath, before.project.index, tools.home);
   const disk = diskWarning({
@@ -101,6 +106,7 @@ export function launchRender(kind, request, given = {}) {
     return [
       before.plan.summary,
       ...warnings(before),
+      ...(needsPackages ? [RESULT.wouldCopyPackages(PACKAGES_FOLDER)] : []),
       RESULT.wouldPrepare(!kind.selfTest),
       caps ? RESULT.wouldStartUnit(unit) : RESULT.wouldRenderHere,
     ];
@@ -222,6 +228,8 @@ function realTools(projectPath, given) {
     wait: pause,
     freeSpace: freeBytes,
     ask: () => false,
+    say: (line) => process.stdout.write(`${line}\n`),
+    packages: preparePackages,
     reportFailure: () => {},
     render: (job, { args, tempDir, timeoutSeconds }) =>
       renderBatchProcess({
@@ -344,7 +352,9 @@ export function preLaunchCheck(
     scenes,
     kit,
     allowNull,
-    hasPackages: exists(path.join(projectPath, PACKAGES_FOLDER)),
+    hasPackages:
+      exists(path.join(projectPath, PACKAGES_FOLDER)) ||
+      exists(path.join(projectPath, "remotion", "package-lock.json")),
     present: new Set(
       needed.filter((file) => exists(publicPath(projectPath, file))),
     ),

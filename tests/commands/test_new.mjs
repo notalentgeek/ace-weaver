@@ -249,7 +249,7 @@ describe("newNextStep", () => {
       assert.match(
         text,
         says(
-          `render the whole demo, ${CLIPS.frames} frames, with \`ace-weaver render\` inside \`${project}\``,
+          `Render the whole demo, ${CLIPS.frames} frames, with \`ace-weaver render\` inside \`${project}\``,
         ),
       );
     },
@@ -257,7 +257,7 @@ describe("newNextStep", () => {
   test("a project without a demo is told to export the clips", LIMIT, () => {
     assert.equal(
       newNextStep({ projectPath: project, demoPlan: null }),
-      RESULT.nextExport(path.join(project, "remotion")),
+      RESULT.nextExport,
     );
   });
 });

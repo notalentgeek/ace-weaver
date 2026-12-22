@@ -8,21 +8,15 @@
 ## Requirements
 
 - **Node.js 22 or Later**
-- **Linux** — `ace-weaver` is developed and tested on Ubuntu only. The render runs inside systemd with a memory limit there, and without a limit elsewhere.
-- **About 600 MB per Project** — For the packages of Remotion. `ace-weaver clean` deletes them after delivery.
+- **Linux** — `ace-weaver` is developed and tested on Ubuntu only. It isn't tested on macOS or Windows yet. The code has paths for both, such as the settings folder, but a render there runs without a memory limit, and on Windows it may not run at all.
+- **About 600 MB per Project, and 600 MB Once** — For the packages of Remotion. The first project downloads them into `~/.cache/ace-weaver/`, and every project copies them from there. `ace-weaver clean` deletes a project's copy after delivery.
 - **Google Chrome** — Optional. Without it, Remotion downloads its own headless Chrome.
 
 ## Getting Started
 
-The steps below make a demo video, which needs no footage. Clone this repository first, and run the first two steps in its folder.
+The steps below make a demo video, which needs no footage. Clone this repository first, and run the first step in its folder.
 
-1. Install the packages of the template:
-
-   ```bash
-   npm run setup
-   ```
-
-2. Make `ace-weaver` a command, as "Running `ace-weaver` by Name" below explains:
+1. Make `ace-weaver` a command, as "Running `ace-weaver` by Name" below explains:
 
    ```bash
    mkdir -p ~/.local/bin && ln -s "$PWD/ace_weaver.mjs" ~/.local/bin/ace-weaver
@@ -30,26 +24,23 @@ The steps below make a demo video, which needs no footage. Clone this repository
 
    When the terminal answers `command not found` in the next step, log out and in again, so `~/.local/bin/` joins `PATH`.
 
-3. Create a demo project in a folder that exists, such as `~/Videos`:
+2. Create a demo project in a folder that exists, such as `~/Videos`. The first project downloads Remotion and FFmpeg once, which takes about a minute:
 
    ```bash
    ace-weaver new tennis-north-court-group-session --demo --root="$HOME/Videos"
    ```
 
-4. Go into the new project folder and install its packages:
+3. Go into the new project folder and render one copy of every part. Without `--tries=1`, `ace-weaver` also keeps two spare copies:
 
    ```bash
    cd ~/Videos/*-tennis-north-court-group-session
-   (cd remotion && npm ci --no-bin-links)
    ```
-
-5. Render one copy of every part. Without `--tries=1`, `ace-weaver` also keeps two spare copies:
 
    ```bash
    ace-weaver render --tries=1
    ```
 
-6. Check the progress with `ace-weaver render status`. The video to publish is the file in `render/` that ends in `_declicked.mp4`.
+4. Check the progress with `ace-weaver render status`. The video to publish is the file in `render/` that ends in `_declicked.mp4`.
 
 For your own videos, open `~/.config/ace-weaver/settings.json`, which the first run creates, and set `sign_off_text`, `venues`, and `wip_roots`, the folders your projects go in. Save your logo with `ace-weaver config monogram <file>`. Then follow "The Pipeline" below. `ace-weaver help` prints every command and option.
 
@@ -94,7 +85,7 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
   - **`strings.mjs`** — Every other text a person reads: questions, results, and short guides.
   - **`values.mjs`** — The fixed numbers, such as the 30 fps floor and the 180 s ceiling. See "Values Files" below.
 - **`check_lists.mjs`** — Checks the real data files, which the tests never read, and compares each test fixture with the real file it copies.
-- **`package.json`** — The Node.js version, the `ace-weaver` command, and the scripts `npm run setup`, `npm test`, and `npm run check`. `ace-weaver` itself needs no package.
+- **`package.json`** — The Node.js version, the `ace-weaver` command, and the scripts `npm run setup`, which installs the template's packages for the tests, `npm test`, and `npm run check`. `ace-weaver` itself needs no package.
 - **`README.md`** — This documentation.
 - **`scenes.json.example`** — A complete, render-ready scene file. See "The Example File" below.
 - **`settings.json.example`** — The public copy of the settings, with every key and a neutral value.
@@ -225,7 +216,7 @@ ace-weaver config monogram ~/Pictures/my-logo.svg
 - **Set Once, in `remotion/remotion.config.ts`** — `Config.setPublicDir("../public")`, so Remotion Studio and every render read the same folder without a `--public-dir` flag.
 - **Scene Files Name Media Relative to `public/`** — Such as `clips/1-1-rally.mp4`. **Each command takes only its own options**, so `ace-weaver scenes --sport=tennis` is a usage error that names `--force` and `--dry-run`, the two options `ace-weaver scenes` takes.
 
-1. **`ace-weaver new [<slug>]`** — Creates `<index>-<date>-<slug>/` in the WIP root chosen from `settings.json`, or in the folder `--root` names, with the project folders, a copy of `templates/remotion/` without `node_modules/`, a copy of `fonts/` with every license in `public/fonts/`, the sign-off logo in `public/monogram.svg`, and `public/project.json`. Then run `npm ci --no-bin-links` in the project's `remotion/`, which installs Remotion and `ffmpeg-static` with no symlink. The slug is `<sport>-<venue>-<session-type>`. The index defaults to the highest sibling index plus 1, and the date to today; `--index` and `--date` set them by hand. See "The Project File" below for how the slug is split.
+1. **`ace-weaver new [<slug>]`** — Creates `<index>-<date>-<slug>/` in the WIP root chosen from `settings.json`, or in the folder `--root` names, with the project folders, a copy of `templates/remotion/` without `node_modules/`, a copy of `fonts/` with every license in `public/fonts/`, the sign-off logo in `public/monogram.svg`, and `public/project.json`. Then it copies Remotion and `ffmpeg-static` into the project's `remotion/node_modules/` from `~/.cache/ace-weaver/`, downloading them there first with `npm ci --no-bin-links` when they're missing. The slug is `<sport>-<venue>-<session-type>`. The index defaults to the highest sibling index plus 1, and the date to today; `--index` and `--date` set them by hand. See "The Project File" below for how the slug is split.
 2. **Export the Clips** — Export the cut clips from a video editor, such as DaVinci Resolve, into the flat `clips/` folder.
 3. **`ace-weaver enumerate [--dry-run]`** — Sorts every video in `clips/` by its name in lowercase kebab-case, reading numbers as numbers, renames each to `<n>-.<ext>`, and prints the label pattern with the project's shot types. Labels already in the names are dropped, and a second run changes nothing.
 4. **Label Each Clip** — By filling in the name, per "Clip Names" below.
@@ -280,10 +271,10 @@ Found 0 errors, 1 broken convention, and 1 warning.
 - **Background** — `backgrounds/background.mp4`, dark gray with a running timecode in the top margin, as long as the deliverable.
 - **Bed** — `audio/bed.wav`, a soft A-minor chord of sine tones, 30 s at 44.1 kHz, 24-bit stereo. The Kit loops it.
 - **Scene File and Deliverable** — `scenes/scenes.json`, built by the same code as `ace-weaver scenes` with `bed` and `background` filled, and the thin deliverable file and `Root.tsx` that `ace-weaver compositions` writes. The demo measures nothing, because it knows every clip's length.
-- **FFmpeg** — `ace-weaver`'s own `ffmpeg-static` in `templates/remotion/node_modules/`, because the new project has no packages yet. The finished demo holds every file it needs and never reads the repository again.
+- **FFmpeg** — The new project's own `ffmpeg-static`, copied in just before. The finished demo holds every file it needs and never reads the repository again.
 - **Text Uses Space Grotesk Light** — The bundled FFmpeg has no `drawtext`, so the numbers and the timecode are drawn through an ASS subtitle file and `libass`. `libass` sees only the variable font's default instance, named Space Grotesk Light; any other name falls back to a font on the host.
 - **Nothing Is Overwritten** — When the project folder already holds any file the demo writes, `--demo` stops before any change and names each one.
-- **Next Step** — Run `npm ci --no-bin-links` in the demo's `remotion/`, then render it.
+- **Next Step** — Render it.
 - **A Demo Render Shows the Whole Demo** — Render every frame, so every layout and the sign-off with the monogram appear. `ace-weaver new --demo` names `ace-weaver render`, which renders every frame at one frame at a time with a 120 s limit per frame, because a busy machine once made a frame miss Remotion's default 30 s limit. The six groups of 5 s clips and the 3 s sign-off make 33 s, frames 0 to 989 at 30 fps. A shorter frame range, such as the first 10 s, misses the `3a` and `3b` scenes and the sign-off.
 
 ## Fonts

@@ -9,6 +9,7 @@ import {
   NOW,
   PATHS,
   RENDER,
+  SCRATCH,
   SPEC,
   STANDARD,
 } from "../test-helpers/fixture_values.mjs";
@@ -36,17 +37,31 @@ import {
 } from "../test-helpers/wording.mjs";
 import { fallbackLines } from "../../core/launch.mjs";
 import { lastFramePath } from "../../core/clip_name.mjs";
+import { PACKAGES_FOLDER, RENDER_STATUS_FILE } from "../../project_paths.mjs";
 import {
   preLaunchCheck,
   STOP_QUESTION,
 } from "../../controllers/render_launch.mjs";
 import { readDeliverables } from "../../adapters/project/scene.mjs";
-import { RENDER_STATUS_FILE } from "../../project_paths.mjs";
 import { renderTempDir, takeRenderLock } from "../../adapters/file_system.mjs";
 import { renderUnitName } from "../../adapters/systemd.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+
+/**
+ * Remove a project's packages and give it a lock file, as after
+ * `ace-weaver clean`, so a launch has to copy the packages again.
+ */
+function withoutPackages(project) {
+  fs.rmSync(path.join(project, PACKAGES_FOLDER), { recursive: true });
+  fs.writeFileSync(
+    path.join(project, "remotion", "package-lock.json"),
+    SCRATCH.lockText,
+  );
+
+  return project;
+}
 
 describe("launchRender", () => {
   // `home` is a temporary folder, so a test never touches the real
@@ -60,6 +75,41 @@ describe("launchRender", () => {
     home: tempDir(),
     systemctl: () => ({ status: 3, stdout: "inactive" }),
   };
+  test(
+    "copies the packages first when remotion/node_modules is missing",
+    LIMIT,
+    () => {
+      const project = withoutPackages(renderProject());
+      const copied = [];
+      renderRun({
+        ...base,
+        projectPath: project,
+        dryRun: false,
+        packages: ({ projectPath }) => {
+          copied.push(projectPath);
+          fs.mkdirSync(path.join(projectPath, PACKAGES_FOLDER));
+        },
+        launch: () => 0,
+      });
+      assert.deepEqual(copied, [project]);
+    },
+  );
+  test(
+    "a dry run without packages says it would copy them, and copies nothing",
+    LIMIT,
+    () => {
+      const project = withoutPackages(renderProject());
+      const lines = renderRun({
+        ...base,
+        projectPath: project,
+        dryRun: true,
+        packages: () => assert.fail("copied"),
+        launch: () => assert.fail("launched"),
+      });
+      assert.ok(lines.includes(RESULT.wouldCopyPackages(PACKAGES_FOLDER)));
+      assert.ok(!fs.existsSync(path.join(project, PACKAGES_FOLDER)));
+    },
+  );
   test("a dry run on Linux names the unit and renders nothing", LIMIT, () => {
     const project = renderProject([RENDER.frames, RENDER.second]);
     const lines = renderRun({

@@ -124,6 +124,9 @@ export const RESULT = Object.freeze({
   moved: (name, to) => `Moved \`${name}\` to number ${to}.`,
   putFirst: (names) => `Put ${quoted(names)} first.`,
   savedMonogram: (file) => `Saved the logo as \`${file}\`.`,
+  copiedPackages: (folder) => `Copied the packages into \`${folder}\`.`,
+  wouldCopyPackages: (folder) => `Would copy the packages into \`${folder}\`, downloading them once if the shared folder lacks them.`,
+  downloadingPackages: (folder) => `Downloading the packages once into \`${folder}\`. This takes about a minute.`,
   monogramUsed: "Every new project's sign-off uses it.",
   wipRoots: (lines) => `WIP Roots:\n${lines}\n\n`,
   wouldHave: (done) => `Would have ${uncapitalize(done)}`,
@@ -145,8 +148,8 @@ export const RESULT = Object.freeze({
 
   // `ace-weaver new`
   chooseANumber: (last, answer) => `Choose a number from 0 to ${last}, not \`${answer}\`.`,
-  nextExport: (folder) => `Next: Run \`npm ci --no-bin-links\` in \`${folder}\`, then export the clips into \`public/clips/\`.\n`,
-  nextRenderDemo: (folder, frames, project) => `Next: Run \`npm ci --no-bin-links\` in \`${folder}\`, then render the whole demo, ${frames} frames, with \`ace-weaver render\` inside \`${project}\`. \`ace-weaver preview\` shows its 2h, 2v, 3a, 3b, and 4 scenes first.\n`,
+  nextExport: "Next: Export the clips into `public/clips/`.\n",
+  nextRenderDemo: (frames, project) => `Next: Render the whole demo, ${frames} frames, with \`ace-weaver render\` inside \`${project}\`. \`ace-weaver preview\` shows its 2h, 2v, 3a, 3b, and 4 scenes first.\n`,
   notKebab: (kind, value) => `The ${kind} must be lowercase kebab-case, not \`${value}\`.`,
   projectReady: (reused, folder, next) => `${reused ? "Reused" : "Created"} \`${folder}\`.\n${next}`,
   stepCreated: (dryRun, target) => row(dryRun ? "Would Create" : "Created", target),

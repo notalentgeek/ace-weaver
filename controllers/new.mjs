@@ -9,14 +9,6 @@ import {
   listNames,
 } from "../adapters/file_system.mjs";
 import {
-  DEMO_FFMPEG,
-  FONT_DIR,
-  MONOGRAM_EXAMPLE_FILE,
-  MONOGRAM_FILE,
-  shownPath,
-  TEMPLATE_DIR,
-} from "../adapters/ace_weaver_paths.mjs";
-import {
   describeStep,
   folderNameFor,
   KEBAB,
@@ -27,8 +19,15 @@ import {
   validateSlug,
 } from "../core/project_name.mjs";
 import { ERROR, WARNING } from "../log_strings.mjs";
+import { FFMPEG, inPublic, publicPath } from "../project_paths.mjs";
 import { FOLDER, QUESTION, RESULT } from "../strings.mjs";
-import { inPublic, publicPath } from "../project_paths.mjs";
+import {
+  FONT_DIR,
+  MONOGRAM_EXAMPLE_FILE,
+  MONOGRAM_FILE,
+  shownPath,
+  TEMPLATE_DIR,
+} from "../adapters/ace_weaver_paths.mjs";
 import { localDate } from "../helpers/date.mjs";
 import { noKeyboard } from "../adapters/terminal.mjs";
 import { offerToLists } from "./list_offer.mjs";
@@ -38,6 +37,7 @@ import {
   parseRootNumber,
 } from "../core/command_line.mjs";
 import { planDemo, writeDemo } from "./demo.mjs";
+import { preparePackages } from "./packages.mjs";
 import { readKnownLists } from "./known_lists.mjs";
 import { readSettings, SETTINGS_FILE } from "../adapters/settings.mjs";
 import { rootLines } from "../core/list.mjs";
@@ -63,8 +63,10 @@ export function runNew({
   fontDir = FONT_DIR,
   monogramFile = exists(MONOGRAM_FILE) ? MONOGRAM_FILE : MONOGRAM_EXAMPLE_FILE,
   ask = noKeyboard,
-  demoFfmpeg = DEMO_FFMPEG,
+  demoFfmpeg,
   encode,
+  packages = preparePackages,
+  say = () => {},
   now = new Date(),
   settingsFile = SETTINGS_FILE,
   choose = () => ({ answer: undefined, keyboard: false }),
@@ -149,7 +151,12 @@ export function runNew({
     if (taken.length > 0) {
       throw new AceWeaverError(ERROR.demoWouldOverwrite(taken));
     }
-    if (!dryRun && encode === undefined && !exists(demoFfmpeg)) {
+    if (
+      !dryRun &&
+      encode === undefined &&
+      demoFfmpeg !== undefined &&
+      !exists(demoFfmpeg)
+    ) {
       throw new AceWeaverError(ERROR.packagesMissing(demoFfmpeg, templateDir));
     }
   }
@@ -165,13 +172,22 @@ export function runNew({
       }
       applyStep(step, { fontDir, monogramFile, templateDir });
     }
+
+    // The packages are copied from the shared folder, so only the first
+    // project of a lock file waits for a download.
+    packages({ projectPath, say });
   }
   if (demoPlan !== null) {
     for (const file of demoPlan.files) {
       lines.push(RESULT.stepWritten(dryRun, path.join(projectPath, file)));
     }
     if (!dryRun) {
-      writeDemo({ projectPath, demoPlan, demoFfmpeg, encode });
+      const ffmpeg = demoFfmpeg ?? path.join(projectPath, FFMPEG);
+      if (encode === undefined && !exists(ffmpeg)) {
+        const remotionPath = path.join(projectPath, "remotion");
+        throw new AceWeaverError(ERROR.packagesMissing(ffmpeg, remotionPath));
+      }
+      writeDemo({ projectPath, demoPlan, demoFfmpeg: ffmpeg, encode });
     }
   }
 

@@ -64,6 +64,7 @@ export const ERROR = Object.freeze({
   unknownCommand: (command) => `\`${command}\` isn't a command. Run \`ace-weaver help\` for the commands.`,
   unknownListAction: (name, action) => takes(`config ${name}`, ORDER_ACTIONS, `\`${action}\``),
   settingsNotWritable: (file, reason) => `Can't create \`${file}\`: ${reason}. Name a file in a folder you can write to with \`ACE_WEAVER_SETTINGS\`.`,
+  packagesDownloadFailed: (reason, folder) => `Downloading the packages failed: ${reason}. Check the network, then run the command again, or run \`npm ci --no-bin-links\` in \`${folder}\`.`,
   monogramMissing: (file) => `\`${file}\` doesn't exist. Name the SVG file of your logo.`,
   monogramTakesOne: (count) => takes("config monogram", "one SVG file", counted(count, "argument")),
   notSvg: (file) => `\`${file}\` isn't an SVG file. Save the logo as SVG, then run \`ace-weaver config monogram\` again.`,

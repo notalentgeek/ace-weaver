@@ -215,6 +215,8 @@ export const CONFIG = freeze({
   appData: "C:\\Users\\alex\\AppData\\Roaming",
   windowsHome: "C:\\Users\\alex",
   otherSettings: "other-settings.json",
+  xdgCacheHome: "/srv/alex-cache",
+  localAppData: "C:\\Users\\alex\\AppData\\Local",
 });
 
 /**
@@ -258,6 +260,10 @@ export const SCRATCH = freeze({
 
   // Note a Scene Carries Through a Retime Unchanged
   anchorNote: "kept",
+
+  // Two Lock Files That Differ, for the Shared Package Folder
+  lockText: '{ "lockfileVersion": 3, "packages": {} }\n',
+  secondLockText: '{ "lockfileVersion": 3, "packages": { "": {} } }\n',
 
   // Argument No Command Takes
   extraArgument: "extra",

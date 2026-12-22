@@ -16,15 +16,9 @@ import {
   STANDARD,
   UNLISTED,
 } from "../test-helpers/fixture_values.mjs";
-import { describe } from "node:test";
 import {
-  ERROR,
-  QUESTION,
-  RESULT,
-  says,
-  WARNING,
-} from "../test-helpers/wording.mjs";
-import {
+  DEMO,
+  demoTemplate,
   fakeFonts,
   fakeTemplate,
   isFolder,
@@ -37,6 +31,14 @@ import {
   tree,
   unplugged,
 } from "../test-helpers/tools.mjs";
+import { describe } from "node:test";
+import {
+  ERROR,
+  QUESTION,
+  RESULT,
+  says,
+  WARNING,
+} from "../test-helpers/wording.mjs";
 import { TEMPLATE_DIR } from "../../adapters/ace_weaver_paths.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -101,6 +103,47 @@ describe("chooseRoot", () => {
 });
 
 describe("runNew", () => {
+  test(
+    "copies the project's packages after the template, and a dry run doesn't",
+    LIMIT,
+    () => {
+      for (const dryRun of [false, true]) {
+        const copied = [];
+        const { plan } = runNew({
+          ...tempSettings(),
+          slug: DERIVED.slug,
+          root: tempDir(),
+          dryRun,
+          templateDir: fakeTemplate(),
+          fontDir: fakeFonts(),
+          now: NOW,
+          packages: ({ projectPath }) => copied.push(projectPath),
+        });
+        assert.deepEqual(copied, dryRun ? [] : [plan.projectPath]);
+      }
+    },
+  );
+  test(
+    "--demo stops with the manual command when the project has no FFmpeg",
+    LIMIT,
+    () => {
+      assert.throws(
+        () =>
+          runNew({
+            ...tempSettings(),
+            ...DEMO,
+            root: tempDir(),
+            dryRun: false,
+            templateDir: demoTemplate(),
+            fontDir: fakeFonts(),
+            packages: () => {},
+          }),
+        (error) =>
+          error instanceof AceWeaverError &&
+          /npm ci --no-bin-links/.test(error.message),
+      );
+    },
+  );
   test(
     "creates the folder set, a template copy without node_modules or symlinks, and project.json",
     LIMIT,

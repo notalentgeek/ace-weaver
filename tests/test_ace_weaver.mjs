@@ -298,13 +298,7 @@ describe("main", () => {
       const project = path.join(root, DERIVED.folderName);
       assert.match(
         result.stdout,
-        says(
-          RESULT.projectReady(
-            false,
-            project,
-            RESULT.nextExport(path.join(project, "remotion")),
-          ),
-        ),
+        says(RESULT.projectReady(false, project, RESULT.nextExport)),
       );
       assert.ok(fs.existsSync(path.join(project, "public", "project.json")));
     },

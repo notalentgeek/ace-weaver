@@ -4,7 +4,6 @@ import { ERROR } from "../log_strings.mjs";
 import { RESULT } from "../strings.mjs";
 import { runNew } from "../controllers/new.mjs";
 import { UsageError } from "../errors.mjs";
-import path from "node:path";
 
 /** Run `ace-weaver new` and return the exit status. */
 export function newCommand({
@@ -30,6 +29,7 @@ export function newCommand({
     dryRun: options["dry-run"],
     ask: (question) => ask(question, true),
     choose,
+    say: (line) => stdout.write(`${line}\n`),
     ...overrides,
   });
   stdout.write(`${lines.join("\n")}\n`);
@@ -51,16 +51,11 @@ export function newCommand({
  * project.
  */
 export function newNextStep({ demoPlan, projectPath }) {
-  const remotionPath = path.join(projectPath, "remotion");
   if (!demoPlan) {
-    return RESULT.nextExport(remotionPath);
+    return RESULT.nextExport;
   }
 
   // The whole demo is rendered, because a shorter frame range leaves out the
   // later layouts and the sign-off.
-  return RESULT.nextRenderDemo(
-    remotionPath,
-    demoPlan.timeline.total_frames,
-    projectPath,
-  );
+  return RESULT.nextRenderDemo(demoPlan.timeline.total_frames, projectPath);
 }
