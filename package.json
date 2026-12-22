@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "Command-line tool that sets up and renders short racket-sport videos.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/notalentgeek/ace-weaver.git"
+  },
+  "homepage": "https://github.com/notalentgeek/ace-weaver#readme",
+  "bugs": {
+    "url": "https://github.com/notalentgeek/ace-weaver/issues"
+  },
   "bin": {
     "ace-weaver": "ace_weaver.mjs"
   },
