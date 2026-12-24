@@ -191,18 +191,19 @@ export function runNew({
       const ffmpeg = demoFfmpeg ?? path.join(projectPath, FFMPEG);
       if (encode === undefined && !exists(ffmpeg)) {
         const remotionPath = path.join(projectPath, "remotion");
+
         throw new AceWeaverError(ERROR.packagesMissing(ffmpeg, remotionPath));
       }
       writeDemo({ projectPath, demoPlan, demoFfmpeg: ffmpeg, encode });
     }
   }
 
-  // The project already uses every part of its name; only the lists wait.
-  const offer = offerToLists(unlistedNameParts(name, lists), {
-    ask,
-    dryRun,
-    settingsFile,
-  });
+  // The project already uses every part of its name; only the lists wait. A
+  // demo's name parts are made up, so they never join the lists.
+  const unlisted = unlistedNameParts(name, lists);
+  const offer = demo
+    ? { lines: [], declined: unlisted }
+    : offerToLists(unlisted, { ask, dryRun, settingsFile });
   lines.push(...offer.lines);
   for (const { value } of offer.declined) {
     lines.push(RESULT.keptOutOfList(value, shownPath(settingsFile)));

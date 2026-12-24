@@ -8,6 +8,7 @@ import {
   PATHS,
   SPEC,
   STANDARD,
+  UNLISTED,
 } from "../test-helpers/fixture_values.mjs";
 import {
   DEMO,
@@ -102,6 +103,28 @@ describe("runNew with --demo", () => {
       );
     },
   );
+  test("an unlisted demo venue stays out of settings.json", LIMIT, () => {
+    const settings = tempSettings();
+    const before = fs.readFileSync(settings.settingsFile, "utf8");
+    const { encode } = fakeEncode();
+    const { lines } = runNew({
+      ...settings,
+      version: STANDARD.version,
+      ...DEMO,
+      slug: `${STANDARD.sport}-${UNLISTED.venue}-${STANDARD.sessionType}`,
+      venue: UNLISTED.venue,
+      root: tempDir(),
+      dryRun: false,
+      templateDir: demoTemplate(),
+      fontDir: fakeFonts(),
+      skillsDir: fakeSkills(),
+      encode,
+      packages: () => {},
+      ask: () => ({ keyboard: false, yes: true }),
+    });
+    assert.equal(fs.readFileSync(settings.settingsFile, "utf8"), before);
+    assert.ok(lines.some((line) => line.includes(UNLISTED.venue)));
+  });
   test("a dry run changes nothing and lists every demo file", LIMIT, () => {
     const root = tempDir();
     const { calls, encode } = fakeEncode();
