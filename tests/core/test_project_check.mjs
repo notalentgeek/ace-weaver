@@ -23,7 +23,9 @@ import {
   FILES,
   KEPT,
   LISTS,
+  SECOND,
   SPEC,
+  STANDARD,
   UNLISTED,
 } from "../test-helpers/fixture_values.mjs";
 import { describe, test } from "node:test";
@@ -51,9 +53,13 @@ describe("settingsFindings", () => {
     "passes good settings, and names an unlisted part as a warning",
     LIMIT,
     () => {
-      assert.deepEqual(settingsFindings(SETTINGS, lists), []);
+      assert.deepEqual(settingsFindings(SETTINGS, lists, STANDARD.version), []);
       assert.deepEqual(
-        levels(settingsFindings({ ...SETTINGS, venue: UNLISTED.venue }, lists)),
+        levels(settingsFindings(
+            { ...SETTINGS, venue: UNLISTED.venue },
+            lists,
+            STANDARD.version,
+          )),
         ["warning"],
       );
     },
@@ -72,6 +78,35 @@ describe("settingsFindings", () => {
         levels(settingsFindings({ ...SETTINGS, sign_off_text: "" }, lists)),
         ["error"],
       );
+    },
+  );
+  test("calls a project without a version stamp an error", LIMIT, () => {
+    const { ace_weaver: _stamp, ...unstamped } = SETTINGS;
+    const [only, ...rest] = settingsFindings(
+      unstamped,
+      lists,
+      STANDARD.version,
+    );
+    assert.deepEqual(rest, []);
+    assert.equal(only.level, "error");
+    assert.equal(only.problem, PROBLEM.noStamp);
+  });
+  test(
+    "warns about a project brought up to date by a newer ace-weaver",
+    LIMIT,
+    () => {
+      const newer = {
+        ...SETTINGS,
+        ace_weaver: { created_with: null, updated_with: SECOND.version },
+      };
+      const [only, ...rest] = settingsFindings(newer, lists, STANDARD.version);
+      assert.deepEqual(rest, []);
+      assert.equal(only.level, "warning");
+      assert.equal(
+        only.problem,
+        PROBLEM.newerStamp(SECOND.version, STANDARD.version),
+      );
+      assert.deepEqual(settingsFindings(newer, lists, SECOND.version), []);
     },
   );
 });
@@ -163,7 +198,7 @@ describe("unusedClipFindings", () => {
 });
 
 describe("shotTypeFindings", () => {
-  const HYPHENATED_CLIP = `1-1-${UNLISTED.hyphenatedShotType}.mp4`;
+  const HYPHENATED_CLIP = `1-1-mc-fill-${UNLISTED.hyphenatedShotType}.mp4`;
   const find = (names) =>
     shotTypeFindings(names, {
       ...context,

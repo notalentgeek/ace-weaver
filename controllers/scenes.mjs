@@ -76,6 +76,7 @@ export function runScenes({
   const parsed = parseClipNames(names, {
     layouts: allowed.layouts,
     anchors: anchorCodes(allowed),
+    fits: allowed.tile_fits,
     known,
   });
   const fps = project.fps;

@@ -5,6 +5,22 @@
 - **What `ace-weaver` Does** — It creates the project folder, numbers and measures the clips, builds the scene file, renders in batches that can be resumed, and evens out the loudness.
 - **What Stays With You** — Cutting and labeling the clips, making the background and the bed, and deciding the order of the scenes.
 
+## Versions
+
+**`ace-weaver` follows [Semantic Versioning](https://semver.org/).** The version is written in `package.json` only, and `ace-weaver new` copies it into each project's `project.json`.
+
+| Change                                                         | After 1.0.0          | While 0.y.z          |
+| -------------------------------------------------------------- | -------------------- | -------------------- |
+| Breaking: an existing project, name, or command needs a change | Major, 1.4.2 → 2.0.0 | Minor, 0.2.0 → 0.3.0 |
+| A new feature that doesn't break anything                      | Minor, 1.4.2 → 1.5.0 | Patch, 0.2.0 → 0.2.1 |
+| A bug fix only                                                 | Patch, 1.4.2 → 1.4.3 | Patch, 0.2.0 → 0.2.1 |
+
+This is a fixed table — don't add rows.
+
+- **What Counts as Breaking** — A clip name, a scene file, a `project.json`, a command, or a flag that worked before stops working without a change by hand or by `ace-weaver fix`.
+- **Why 0.y.z Still** — Semantic Versioning promises nothing before 1.0.0. 1.0.0 is for when the clip-name grammar, the scene schema, and the commands have shipped several projects without a breaking change.
+- **0.2.0 Was Breaking** — Clip names gained the mandatory anchor and fit, and the scene file the required `fit` key. `ace-weaver fix` migrates a 0.1.0 project.
+
 ## Requirements
 
 - **Node.js 22 or Later**
@@ -214,7 +230,7 @@ ace-weaver config monogram ~/Pictures/my-logo.svg
 - **Beside `public/`** — `raw/`, `remotion/`, `render/`, and `resolve/`.
 - **Why** — Remotion copies its whole public folder to a temporary folder on every render call, so raw footage and finished renders stay outside it.
 - **Set Once, in `remotion/remotion.config.ts`** — `Config.setPublicDir("../public")`, so Remotion Studio and every render read the same folder without a `--public-dir` flag.
-- **Scene Files Name Media Relative to `public/`** — Such as `clips/1-1-rally.mp4`. **Each command takes only its own options**, so `ace-weaver scenes --sport=tennis` is a usage error that names `--force` and `--dry-run`, the two options `ace-weaver scenes` takes.
+- **Scene Files Name Media Relative to `public/`** — Such as `clips/1-1-mc-fill-rally.mp4`. **Each command takes only its own options**, so `ace-weaver scenes --sport=tennis` is a usage error that names `--force` and `--dry-run`, the two options `ace-weaver scenes` takes.
 
 1. **`ace-weaver new [<slug>]`** — Creates `<index>-<date>-<slug>/` in the WIP root chosen from `settings.json`, or in the folder `--root` names, with the project folders, a copy of `templates/remotion/` without `node_modules/`, a copy of `fonts/` with every license in `public/fonts/`, the sign-off logo in `public/monogram.svg`, and `public/project.json`. Then it copies Remotion and `ffmpeg-static` into the project's `remotion/node_modules/` from `~/.cache/ace-weaver/`, downloading them there first with `npm ci --no-bin-links` when they're missing. The slug is `<sport>-<venue>-<session-type>`. The index defaults to the highest sibling index plus 1, and the date to today; `--index` and `--date` set them by hand. See "The Project File" below for how the slug is split.
 2. **Export the Clips** — Export the cut clips from a video editor, such as DaVinci Resolve, into the flat `clips/` folder.
@@ -240,6 +256,7 @@ ace-weaver config monogram ~/Pictures/my-logo.svg
 - **A Clip the New Sport Doesn't Fit** — `ace-weaver rename` prints a warning for each clip with a shot type the new sport doesn't list, such as a tennis `slice` clip in a squash project. The rename still goes ahead, and `ace-weaver check` reports the same warning in the same words.
 - **Never During a Render** — Both commands refuse while the project renders, because the render writes into the same folder. Two finished videos that would get one new name stop the run too, before any change.
 - **No Keyboard** — Without `--yes`, the table prints, nothing changes, and the run exits 1 with the command to run again with `--yes`.
+- **A Project Made by an Older `ace-weaver`** — `ace-weaver fix` brings it up to date in the same table: each clip name gets the anchor and the fit it meant, `mc` and `fill` where it left them out, together with its `-last.png`; every tile gets `"fit": "fill"` and its new `clip_path`; the project's `allowed_values.json` gets `tile_fits: ["fill"]`, because the project's own older Kit can only fill; and the version stamp is set.
 - **A Folder Without `project.json`** — `ace-weaver rename` refuses it and points at `ace-weaver new`. `ace-weaver new` reuses a folder only when the folder already has the `<index>-<YYYY-MM-DD>-<slug>` name, so a folder with another name is renamed by hand first, and its index and date are passed with `--index` and `--date`.
 
 ## Checking a Project
@@ -249,7 +266,7 @@ ace-weaver config monogram ~/Pictures/my-logo.svg
 ```text
 Convention: `folder name` is `1-2000-01-01-tennis-north-court-group-session`, but `project.json` asks for `1-2000-01-01-squash-north-court-group-session`.
   Fix: Run `ace-weaver fix`.
-Warning: `public/clips/5-2v-slice.mp4` has the shot type `slice`, which `squash` doesn't list.
+Warning: `public/clips/5-2v-mc-fill-slice.mp4` has the shot type `slice`, which `squash` doesn't list.
   Fix: Rename the clip, or run `ace-weaver scenes`, which offers the shot type to the list.
 
 Found 0 errors, 1 broken convention, and 1 warning.
@@ -267,7 +284,7 @@ Found 0 errors, 1 broken convention, and 1 warning.
 
 **`ace-weaver new <slug> --demo` builds a project that renders without real footage.** It is an ordinary `ace-weaver new` project, named and placed by the same rule, with placeholder media and a ready scene file added.
 
-- **Clips** — 15 clips in `clips/`, one group of each layout in the order `1`, `2h`, `2v`, `3a`, `3b`, `4`, labeled with the sport's shot types in turn, such as `1-1-backhand.mp4`. Each is portrait 1080×1920 at 30 fps, 5 s long, a dark color with its number and label on screen, and a quiet 440 Hz tone.
+- **Clips** — 15 clips in `clips/`, one group of each layout in the order `1`, `2h`, `2v`, `3a`, `3b`, `4`, labeled with the sport's shot types in turn, such as `1-1-mc-fill-backhand.mp4`. Each is portrait 1080×1920 at 30 fps, 5 s long, a dark color with its number and label on screen, and a quiet 440 Hz tone.
 - **Background** — `backgrounds/background.mp4`, dark gray with a running timecode in the top margin, as long as the deliverable.
 - **Bed** — `audio/bed.wav`, a soft A-minor chord of sine tones, 30 s at 44.1 kHz, 24-bit stereo. The Kit loops it.
 - **Scene File and Deliverable** — `scenes/scenes.json`, built by the same code as `ace-weaver scenes` with `bed` and `background` filled, and the thin deliverable file and `Root.tsx` that `ace-weaver compositions` writes. The demo measures nothing, because it knows every clip's length.
@@ -312,15 +329,17 @@ Each font in `data/fonts/` keeps its own license, in the file beside it. `ace-we
 ### The Label Pattern
 
 ```
-<n>-<layout>[-<anchor>]-<shot-types>.mp4
+<n>-<layout>-<anchor>-<fit>-<shot-types>.mp4
 ```
 
+- **Every Section Is Required, in a Fixed Place** — So no word is ever read as two kinds, and a name states every choice made for the clip.
 - **`<n>`** — The clip number `ace-weaver enumerate` gave, in shooting order.
-- **`<layout>`** — The tile layout for the clip. Required.
-- **`<anchor>`** — The part of the clip the tile keeps in view. Optional, per "Anchor Codes" below.
+- **`<layout>`** — The tile layout for the clip.
+- **`<anchor>`** — The part of the clip the tile keeps in view, per "Anchor Codes" below. `mc` is the middle.
+- **`<fit>`** — `fill` or `whole`, per "Tile Fits" below. `fill` is the usual one.
 - **`<shot-types>`** — One or more shot types joined by hyphens, the first being the primary shot type: `serve`, `lob-volley`, `drop-shot-volley`. A clip name holds shot types only, never a note such as `alex`.
 
-Examples: `1-3ah-mc-serve.mp4`, `2-3av-lc-serve.mp4`, `3-1-uc-rally.mp4`, `4-2h-forehand.mp4`.
+Examples: `1-3ah-mc-fill-serve.mp4`, `2-3av-lc-fill-serve.mp4`, `3-1-uc-fill-rally.mp4`, `4-1-mc-whole-forehand.mp4`.
 
 ### Layout Tokens
 
@@ -340,23 +359,25 @@ Examples: `1-3ah-mc-serve.mp4`, `2-3av-lc-serve.mp4`, `3-1-uc-rally.mp4`, `4-2h-
 
 ### The Parser Rule
 
-- **The Section After the Layout Token Is an Anchor Only When the Section Is One of the 25 Codes** — Otherwise the anchor is `mc`, and the section starts the shot types.
-  - `3-1-rally.mp4` — Anchor `mc`, shot type `rally`.
-  - `3-1-uc-rally.mp4` — Anchor `uc`, shot type `rally`.
-- **No Shot Type Collides With a Code** — Every shot type in `settings.json` is checked by `check_lists.mjs` against the 25 codes.
-- **Every Word After the Anchor Is a Shot Type** — The known shot types are the sport's list in `settings.json`, the universal list, and the project's `extra_shot_types`.
-- **The Shot Type With the Most Hyphen Parts Wins** — At each position, `ace-weaver` tries the known shot types with the most hyphen parts first, then fewer. `4-2h-drop-shot-volley.mp4` gives `drop-shot`, then `volley`.
-- **A Word No List Holds Is a New Shot Type** — Such as `moonball` in `3-1-moonball.mp4`, which `ace-weaver scenes` offers to `settings.json`. See "A Value No List Holds" below. A new hyphenated shot type, such as `smash-out`, is added by editing `settings.json` by hand, because the offer takes one word at a time.
-- **A Typo Arrives the Same Way** — `3-1-raly.mp4` and the anchor typo `3-1-mcc-rally.mp4` give the new words `raly` and `mcc`. A word one letter from a known shot type is named in the offer, such as "Did you mean `rally`?", so answer `n` and rename the clip.
+- **The Third Section Is the Anchor, and the Fourth Is the Fit** — Each must be a known value, so a name that leaves one out stops `ace-weaver scenes`.
+  - `3-1-mc-fill-rally.mp4` — Anchor `mc`, fit `fill`, shot type `rally`.
+  - `3-1-uc-whole-rally.mp4` — Anchor `uc`, fit `whole`, shot type `rally`.
+- **The Place in the Name Sets the Kind, Never the Spelling** — A shot type spelled like a code or a fit is still a shot type, because it sits after the fit. `check_lists.mjs` also keeps the 25 codes out of `settings.json`. No listed shot type then reads as an anchor.
+- **Every Word After the Fit Is a Shot Type** — The known shot types are the sport's list in `settings.json`, the universal list, and the project's `extra_shot_types`.
+- **The Shot Type With the Most Hyphen Parts Wins** — At each position, `ace-weaver` tries the known shot types with the most hyphen parts first, then fewer. `4-2h-mc-fill-drop-shot-volley.mp4` gives `drop-shot`, then `volley`.
+- **A Word No List Holds Is a New Shot Type** — Such as `moonball` in `3-1-mc-fill-moonball.mp4`, which `ace-weaver scenes` offers to `settings.json`. See "A Value No List Holds" below. A new hyphenated shot type, such as `smash-out`, is added by editing `settings.json` by hand, because the offer takes one word at a time.
+- **A Shot Type Typo Arrives the Same Way** — `3-1-mc-fill-raly.mp4` gives the new word `raly`. A word one letter from a known shot type is named in the offer, such as "Did you mean `rally`?", so answer `n` and rename the clip.
+- **An Anchor or Fit Typo Stops the Run** — `3-1-mcc-fill-rally.mp4` and `3-1-mc-fil-rally.mp4` name the wrong section and the values it takes.
 - **A Wrong Code That Is Still a Code Isn't Caught** — `ml` typed for `mc` is a valid name, and only the test render shows the wrong crop.
 
 ### Bad Names Stop `ace-weaver scenes`
 
 `ace-weaver scenes` stops, and doesn't write a scene file, on any of these:
 
-- **A Missing or Unknown Layout Token** — `5-rally.mp4`, `5-2x-rally.mp4`.
+- **A Missing or Unknown Layout Token** — `5-rally.mp4`, `5-2x-mc-fill-rally.mp4`.
+- **A Missing or Unknown Anchor or Fit** — `3-1-rally.mp4`, `3-1-mc-rally.mp4`, `3-1-mc-crop-rally.mp4`.
 - **A Wrong `h` and `v` Mix in a 3-Tile Group** — Two `3ah` clips in one `3a` scene, since a `3a` scene has one full-width tile.
-- **A New Shot Type That Isn't Lowercase Letters Only** — `3-1-d1nk.mp4`, because every listed shot type is lowercase letters and hyphens.
+- **A New Shot Type That Isn't Lowercase Letters Only** — `3-1-mc-fill-d1nk.mp4`, because every listed shot type is lowercase letters and hyphens.
 - **A New Shot Type Without a Keyboard** — See "A Value No List Holds" below.
 
 `ace-weaver scenes` lists every bad name in one message before stopping, so one run shows every fix needed.
@@ -400,8 +421,31 @@ Examples: `1-3ah-mc-serve.mp4`, `2-3av-lc-serve.mp4`, `3-1-uc-rally.mp4`, `4-2h-
 - **The Row Is the Vertical Position, the Column the Horizontal** — `lc` is `"50% 75%"` as an `object-position`: centered, with the lower part of the clip in view.
 - **Fifteen Codes Have Two Letters, Ten Have Three** — The `nl` and `nr` columns carry two letters.
 - **`ll` and `lr` Read Oddly** — `ll` is lower-left, and `lr` is lower-right.
-- **The Default Is `mc`** — Middle-center, for a clip name without a code.
+- **`mc` Is the Usual Code** — Middle-center. Every clip name carries a code, so `mc` is written out like any other.
 - **The Kit Holds the Same Grid** — `ANCHOR_ROWS`, `ANCHOR_COLUMNS`, and `DEFAULT_ANCHOR` in `ProjectKit.tsx`.
+
+## Tile Fits
+
+**The fit sets whether a clip is cropped to its tile, or the tile takes the clip's shape.**
+
+```
+fill: the tile keeps its slot,           whole: the tile takes the clip's
+the clip is cropped by the anchor        own shape, centered in the slot
+
+┌──────────────────────┐                 ┌──────────────────────┐
+│██████████████████████│                 │   background shows   │
+│██████ clip ██████████│                 ├──────────────────────┤
+│██████████████████████│                 │      whole clip      │
+│██████████████████████│                 ├──────────────────────┤
+│██████████████████████│                 │   background shows   │
+└──────────────────────┘                 └──────────────────────┘
+```
+
+- **`fill`** — The usual fit. The clip covers its tile, and the anchor picks the part that stays in view.
+- **`whole`** — For a clip whose shape differs from its tile, such as a 4:5 phone clip in layout `1`. The tile becomes the largest box with the clip's shape that fits its slot, so nothing is cropped and the border follows the clip's edges.
+- **The Kit Measures Each `whole` Clip** — `calculateMetadata` reads the clip's width and height from the file, after the file's rotation tag. The scene file stores no size.
+- **Works in Every Layout** — A `whole` tile in a `2h` or `4` slot shrinks inside that slot, so the gutters between tiles grow.
+- **The List Is in `allowed_values.json`** — `tile_fits`, beside the layouts and the anchor grid.
 
 ## The Scene File
 
@@ -424,7 +468,8 @@ Examples: `1-3ah-mc-serve.mp4`, `2-3av-lc-serve.mp4`, `3-1-uc-rally.mp4`, `4-2h-
   "session_type": "group-session",
   "fps": 30,
   "sign_off_text": "your name",
-  "extra_shot_types": []
+  "extra_shot_types": [],
+  "ace_weaver": { "created_with": "0.2.0", "updated_with": "0.2.0" }
 }
 ```
 
@@ -435,7 +480,9 @@ Examples: `1-3ah-mc-serve.mp4`, `2-3av-lc-serve.mp4`, `3-1-uc-rally.mp4`, `4-2h-
 - **`--sport`, `--venue`, and `--session-type` Set the Split** — The three flags work alike: each sets where its part sits in the slug, and its value needn't be listed. For example, `ace-weaver new beach-tennis-harbor-group-session --sport=beach-tennis --venue=harbor`.
 - **`sign_off_text` Is Drawn Beside the Logo at the End** — `ace-weaver new` copies it from `settings.json`, so a later change there affects only new projects. Edit it in `project.json` for one project.
 - **`extra_shot_types` Holds This Project's Own Shot Types** — Always present, empty at first. A shot type kept out of `settings.json` goes here, so later runs accept the shot type without asking.
-- **An Older `project.json` Is Refused** — A file without every key above stops every command, which names each missing key.
+- **`ace_weaver` Records the Tool's Version** — `created_with` is the version of `ace-weaver new` that made the project, and never changes. `updated_with` is the version that last brought the project up to date, which `ace-weaver fix` sets. A project made before the stamp existed gets `created_with: null`, meaning "not recorded".
+- **`ace-weaver check` Reads the Stamp** — A project without it is an error, fixed by `ace-weaver fix`. A project whose `updated_with` is newer than the running `ace-weaver` is a warning, because its files may use something this version doesn't know.
+- **An Older `project.json` Is Refused** — A file without every key above, apart from `ace_weaver`, stops every command, which names each missing key.
 
 ### A Value No List Holds
 
@@ -443,7 +490,7 @@ Examples: `1-3ah-mc-serve.mp4`, `2-3av-lc-serve.mp4`, `3-1-uc-rally.mp4`, `4-2h-
 
 ```
 $ ace-weaver scenes
-`moonball` isn't a known tennis shot type (clip `1-1-moonball.mp4`). Add `moonball` to `settings.json`? [Y/n]
+`moonball` isn't a known tennis shot type (clip `1-1-mc-fill-moonball.mp4`). Add `moonball` to `settings.json`? [Y/n]
 ```
 
 - **`settings.json` Is the Source of Truth** — `ace-weaver` finds it in the settings folder, so the offer works from a project folder on any drive.
@@ -467,11 +514,11 @@ $ ace-weaver scenes
 
 - **`ace-weaver scenes` Measures Every Clip** — So the file `ace-weaver scenes` writes is render-ready, and no frame field is ever `null`.
 - **`ace-weaver render` Measures Every Clip Again** — Before each render, at the current rate, then rewrites `clip_frames`, each scene's start and end, and `total_frames`. Clips can move between scenes, a clip can be re-exported with a new length, and the rate can change, so the stored frame numbers aren't trusted.
-- **Every Other Field Stays** — The layout, the tiles, the anchors, and the title keep what the file says.
+- **Every Other Field Stays** — The layout, the tiles, the anchors, the fits, and the title keep what the file says.
 
 ### Allowed Values
 
-- **The Kit Checks `anchor` and `layout`** — `calculateMetadata` stops on an anchor outside the 25 codes or a layout outside the seven tokens, with a message naming the scene, the tile, and the value, such as `scenes/scenes_video_1.json: scene 3 tile 2 has anchor "center", not one of the 25 codes`.
+- **The Kit Checks `anchor`, `fit`, and `layout`** — `calculateMetadata` stops on an anchor outside the 25 codes, a fit other than `fill` and `whole`, or a layout outside the seven tokens, with a message naming the scene, the tile, and the value, such as `scenes/scenes_video_1.json: scene 3 tile 2 has anchor "center", not one of the 25 codes`.
 - **Why** — A person or a chat edits the file after `ace-weaver scenes`, and a wrong value found after the final render costs a night.
 - **The Lists Live in `templates/remotion/src/allowed_values.json`** — The Kit imports the file, `ace-weaver scenes` reads it, and a test checks that `data/scene-prompt.txt` names every value.
 - **Each Project Has Its Own Frozen Copy** — `ace-weaver new` copies the file with the rest of `remotion/`. A later change to the template reaches new projects only.
@@ -519,14 +566,15 @@ Per Scene:
 
 Per Tile:
 
-| Key                      | Type             | `ace-weaver scenes` Writes                                                       | `null`? |
-| ------------------------ | ---------------- | -------------------------------------------------------------------------------- | ------- |
-| `tile_index`             | Whole number     | 1 and up, in the layout's tile order                                             | No      |
-| `clip_path`              | Path             | Relative to `public/`, such as `clips/2-3a-lc-serve.mp4`                         | No      |
-| `anchor`                 | Anchor code      | The code in the clip name, or `mc`                                               | No      |
-| `clip_frames`            | Whole number     | The clip's measured length in frames, at the project's frame rate                | No      |
-| `placeholder`            | Boolean          | `true` on a tile that repeats a clip to fill an empty slot                       | No      |
-| `layout_override_reason` | String or `null` | `null`; holds a reason when the tile's layout differs from the clip name's token | Yes     |
+| Key                      | Type              | `ace-weaver scenes` Writes                                                       | `null`? |
+| ------------------------ | ----------------- | -------------------------------------------------------------------------------- | ------- |
+| `tile_index`             | Whole number      | 1 and up, in the layout's tile order                                             | No      |
+| `clip_path`              | Path              | Relative to `public/`, such as `clips/2-3a-lc-fill-serve.mp4`                    | No      |
+| `anchor`                 | Anchor code       | The code in the clip name                                                        | No      |
+| `fit`                    | `fill` or `whole` | The fit in the clip name                                                         | No      |
+| `clip_frames`            | Whole number      | The clip's measured length in frames, at the project's frame rate                | No      |
+| `placeholder`            | Boolean           | `true` on a tile that repeats a clip to fill an empty slot                       | No      |
+| `layout_override_reason` | String or `null`  | `null`; holds a reason when the tile's layout differs from the clip name's token | Yes     |
 
 - **A Placeholder Repeats the Group's Last Clip, Muted** — A placeholder fills a slot no labeled clip was given. The test render shows placeholder tiles, and a final render refuses them.
 - **There Are No Speed Fields** — Every clip plays at normal speed.
@@ -585,15 +633,15 @@ A 9-frame slide, with scene 2 running from frame 450 to 750 and its clip 300 fra
 The names as typed:
 
 ```
-clips/1-3A-serve.mp4
-clips/2-3A-lc-serve.mp4
-clips/3-1-rally.mp4
-clips/4-3a-forehand.mp4
-clips/5-3a-uc-forehand.mp4
-clips/6-2h-rally.mp4
+clips/1-3A-mc-fill-serve.mp4
+clips/2-3A-lc-fill-serve.mp4
+clips/3-1-mc-fill-rally.mp4
+clips/4-3a-mc-fill-forehand.mp4
+clips/5-3a-uc-fill-forehand.mp4
+clips/6-2h-mc-fill-rally.mp4
 ```
 
-- **`ace-weaver scenes` Lowercases the Names First** — `1-3A-serve.mp4` becomes `1-3a-serve.mp4` on disk, so `3A` and `3a` are the same token.
+- **`ace-weaver scenes` Lowercases the Names First** — `1-3A-mc-fill-serve.mp4` becomes `1-3a-mc-fill-serve.mp4` on disk, so `3A` and `3a` are the same token.
 - **Grouping Is by Consecutive Tokens Only** — Clips 1 and 2 form one `3a` scene, and clips 4 and 5 form another, because clip 3 breaks the run.
 - **Each `3a` Pair Gets One Placeholder** — The third tile repeats the pair's second clip, muted.
 - **Scene Lengths** — Scene 1 runs 300 frames, from clip 2. Scene 3 runs 270 frames, from clip 4.
@@ -626,24 +674,27 @@ clips/6-2h-rally.mp4
       "tiles": [
         {
           "tile_index": 1,
-          "clip_path": "clips/1-3a-serve.mp4",
+          "clip_path": "clips/1-3a-mc-fill-serve.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 240,
           "placeholder": false,
           "layout_override_reason": null
         },
         {
           "tile_index": 2,
-          "clip_path": "clips/2-3a-lc-serve.mp4",
+          "clip_path": "clips/2-3a-lc-fill-serve.mp4",
           "anchor": "lc",
+          "fit": "fill",
           "clip_frames": 300,
           "placeholder": false,
           "layout_override_reason": null
         },
         {
           "tile_index": 3,
-          "clip_path": "clips/2-3a-lc-serve.mp4",
+          "clip_path": "clips/2-3a-lc-fill-serve.mp4",
           "anchor": "lc",
+          "fit": "fill",
           "clip_frames": 300,
           "placeholder": true,
           "layout_override_reason": null
@@ -660,8 +711,9 @@ clips/6-2h-rally.mp4
       "tiles": [
         {
           "tile_index": 1,
-          "clip_path": "clips/3-1-rally.mp4",
+          "clip_path": "clips/3-1-mc-fill-rally.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 450,
           "placeholder": false,
           "layout_override_reason": null
@@ -678,24 +730,27 @@ clips/6-2h-rally.mp4
       "tiles": [
         {
           "tile_index": 1,
-          "clip_path": "clips/4-3a-forehand.mp4",
+          "clip_path": "clips/4-3a-mc-fill-forehand.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 270,
           "placeholder": false,
           "layout_override_reason": null
         },
         {
           "tile_index": 2,
-          "clip_path": "clips/5-3a-uc-forehand.mp4",
+          "clip_path": "clips/5-3a-uc-fill-forehand.mp4",
           "anchor": "uc",
+          "fit": "fill",
           "clip_frames": 210,
           "placeholder": false,
           "layout_override_reason": null
         },
         {
           "tile_index": 3,
-          "clip_path": "clips/5-3a-uc-forehand.mp4",
+          "clip_path": "clips/5-3a-uc-fill-forehand.mp4",
           "anchor": "uc",
+          "fit": "fill",
           "clip_frames": 210,
           "placeholder": true,
           "layout_override_reason": null
@@ -712,16 +767,18 @@ clips/6-2h-rally.mp4
       "tiles": [
         {
           "tile_index": 1,
-          "clip_path": "clips/6-2h-rally.mp4",
+          "clip_path": "clips/6-2h-mc-fill-rally.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 330,
           "placeholder": false,
           "layout_override_reason": null
         },
         {
           "tile_index": 2,
-          "clip_path": "clips/6-2h-rally.mp4",
+          "clip_path": "clips/6-2h-mc-fill-rally.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 330,
           "placeholder": true,
           "layout_override_reason": null
@@ -746,12 +803,12 @@ clips/6-2h-rally.mp4
 The names as typed:
 
 ```
-clips/1-3A-serve.mp4
-clips/2-3B-lc-serve.mp4
-clips/3-1-rally.mp4
-clips/4-3a-forehand.mp4
-clips/5-3B-uc-forehand.mp4
-clips/6-2h-rally.mp4
+clips/1-3A-mc-fill-serve.mp4
+clips/2-3B-lc-fill-serve.mp4
+clips/3-1-mc-fill-rally.mp4
+clips/4-3a-mc-fill-forehand.mp4
+clips/5-3B-uc-fill-forehand.mp4
+clips/6-2h-mc-fill-rally.mp4
 ```
 
 - **Every Multi-Tile Scene Holds One Real Clip** — The token run is `3a`, `3b`, `1`, `3a`, `3b`, `2h`, so no clip has a neighbor with the same token.
@@ -787,24 +844,27 @@ clips/6-2h-rally.mp4
       "tiles": [
         {
           "tile_index": 1,
-          "clip_path": "clips/1-3a-serve.mp4",
+          "clip_path": "clips/1-3a-mc-fill-serve.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 240,
           "placeholder": false,
           "layout_override_reason": null
         },
         {
           "tile_index": 2,
-          "clip_path": "clips/1-3a-serve.mp4",
+          "clip_path": "clips/1-3a-mc-fill-serve.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 240,
           "placeholder": true,
           "layout_override_reason": null
         },
         {
           "tile_index": 3,
-          "clip_path": "clips/1-3a-serve.mp4",
+          "clip_path": "clips/1-3a-mc-fill-serve.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 240,
           "placeholder": true,
           "layout_override_reason": null
@@ -821,24 +881,27 @@ clips/6-2h-rally.mp4
       "tiles": [
         {
           "tile_index": 1,
-          "clip_path": "clips/2-3b-lc-serve.mp4",
+          "clip_path": "clips/2-3b-lc-fill-serve.mp4",
           "anchor": "lc",
+          "fit": "fill",
           "clip_frames": 300,
           "placeholder": false,
           "layout_override_reason": null
         },
         {
           "tile_index": 2,
-          "clip_path": "clips/2-3b-lc-serve.mp4",
+          "clip_path": "clips/2-3b-lc-fill-serve.mp4",
           "anchor": "lc",
+          "fit": "fill",
           "clip_frames": 300,
           "placeholder": true,
           "layout_override_reason": null
         },
         {
           "tile_index": 3,
-          "clip_path": "clips/2-3b-lc-serve.mp4",
+          "clip_path": "clips/2-3b-lc-fill-serve.mp4",
           "anchor": "lc",
+          "fit": "fill",
           "clip_frames": 300,
           "placeholder": true,
           "layout_override_reason": null
@@ -855,8 +918,9 @@ clips/6-2h-rally.mp4
       "tiles": [
         {
           "tile_index": 1,
-          "clip_path": "clips/3-1-rally.mp4",
+          "clip_path": "clips/3-1-mc-fill-rally.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 450,
           "placeholder": false,
           "layout_override_reason": null
@@ -873,24 +937,27 @@ clips/6-2h-rally.mp4
       "tiles": [
         {
           "tile_index": 1,
-          "clip_path": "clips/4-3a-forehand.mp4",
+          "clip_path": "clips/4-3a-mc-fill-forehand.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 270,
           "placeholder": false,
           "layout_override_reason": null
         },
         {
           "tile_index": 2,
-          "clip_path": "clips/4-3a-forehand.mp4",
+          "clip_path": "clips/4-3a-mc-fill-forehand.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 270,
           "placeholder": true,
           "layout_override_reason": null
         },
         {
           "tile_index": 3,
-          "clip_path": "clips/4-3a-forehand.mp4",
+          "clip_path": "clips/4-3a-mc-fill-forehand.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 270,
           "placeholder": true,
           "layout_override_reason": null
@@ -907,24 +974,27 @@ clips/6-2h-rally.mp4
       "tiles": [
         {
           "tile_index": 1,
-          "clip_path": "clips/5-3b-uc-forehand.mp4",
+          "clip_path": "clips/5-3b-uc-fill-forehand.mp4",
           "anchor": "uc",
+          "fit": "fill",
           "clip_frames": 210,
           "placeholder": false,
           "layout_override_reason": null
         },
         {
           "tile_index": 2,
-          "clip_path": "clips/5-3b-uc-forehand.mp4",
+          "clip_path": "clips/5-3b-uc-fill-forehand.mp4",
           "anchor": "uc",
+          "fit": "fill",
           "clip_frames": 210,
           "placeholder": true,
           "layout_override_reason": null
         },
         {
           "tile_index": 3,
-          "clip_path": "clips/5-3b-uc-forehand.mp4",
+          "clip_path": "clips/5-3b-uc-fill-forehand.mp4",
           "anchor": "uc",
+          "fit": "fill",
           "clip_frames": 210,
           "placeholder": true,
           "layout_override_reason": null
@@ -941,16 +1011,18 @@ clips/6-2h-rally.mp4
       "tiles": [
         {
           "tile_index": 1,
-          "clip_path": "clips/6-2h-rally.mp4",
+          "clip_path": "clips/6-2h-mc-fill-rally.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 330,
           "placeholder": false,
           "layout_override_reason": null
         },
         {
           "tile_index": 2,
-          "clip_path": "clips/6-2h-rally.mp4",
+          "clip_path": "clips/6-2h-mc-fill-rally.mp4",
           "anchor": "mc",
+          "fit": "fill",
           "clip_frames": 330,
           "placeholder": true,
           "layout_override_reason": null

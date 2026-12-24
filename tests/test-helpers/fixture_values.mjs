@@ -182,15 +182,15 @@ export const LISTS = freeze({
 const secondShotType = "serve";
 
 export const CLIPS = freeze({
-  standard: "1-1-rally.mp4",
-  second: `2-1-${secondShotType}.mp4`,
+  standard: "1-1-mc-fill-rally.mp4",
+  second: `2-1-mc-fill-${secondShotType}.mp4`,
   secondShotType,
 
   // Standard Clip With a Capital, Which Lowercases to `CLIPS.standard`
-  capitalized: "1-1-Rally.mp4",
+  capitalized: "1-1-mc-fill-Rally.mp4",
 
   // Clip That Shares the Standard Clip's Number 1 Under Another Name
-  sameNumber: "1-2h-serve.mp4",
+  sameNumber: "1-2h-mc-fill-serve.mp4",
 
   // Clips `ace-weaver enumerate` Numbered but Nobody Labeled Yet
   unlabeled: "1-.mp4",
@@ -329,123 +329,166 @@ export const KEPT = freeze({
   oneDigitDayText: "2000-01-05",
 
   // Labeled Folder Listed Out of Number Order, With One `.mov` Clip
-  labeledFolder: ["10-1-rally.mp4", "2-2h-serve.mp4", "1-3ah-mc-lob.mov"],
+  labeledFolder: [
+    "10-1-mc-fill-rally.mp4",
+    "2-2h-mc-fill-serve.mp4",
+    "1-3ah-mc-fill-lob.mov",
+  ],
 
   // Clip names the parser reads, each with the parts it must return. Each
-  // name is the case it tests: an anchor, a slot, a multi-part shot type,
-  // a shot type no list holds, and a word that only looks like an anchor.
+  // name is the case it tests: an anchor, a slot, a multi-part shot type, a
+  // shot type no list holds, both fits, and a shot type spelled like a fit,
+  // which its place makes a shot type.
   parsedClips: [
     {
-      name: "3-1-rally.mp4",
+      name: "3-1-mc-fill-rally.mp4",
       number: 3,
       layout: "1",
       slot: null,
       anchor: "mc",
+      fit: "fill",
       shotTypes: ["rally"],
     },
     {
-      name: "3-1-uc-rally.mp4",
+      name: "3-1-uc-fill-rally.mp4",
       number: 3,
       layout: "1",
       slot: null,
       anchor: "uc",
+      fit: "fill",
       shotTypes: ["rally"],
     },
     {
-      name: "1-3ah-mc-serve.mp4",
+      name: "1-3ah-mc-fill-serve.mp4",
       number: 1,
       layout: "3a",
       slot: "h",
       anchor: "mc",
+      fit: "fill",
       shotTypes: ["serve"],
     },
     {
-      name: "2-3bv-lnl-serve-on-the-left.mov",
+      name: "2-3bv-lnl-fill-serve-on-the-left.mov",
       number: 2,
       layout: "3b",
       slot: "v",
       anchor: "lnl",
+      fit: "fill",
       shotTypes: ["serve", "on", "the", "left"],
     },
     {
-      name: `4-2h-drop-shot-${UNLISTED.secondShotType}.mp4`,
+      name: `4-2h-mc-fill-drop-shot-${UNLISTED.secondShotType}.mp4`,
       number: 4,
       layout: "2h",
       slot: null,
       anchor: "mc",
+      fit: "fill",
       shotTypes: ["drop-shot", UNLISTED.secondShotType],
     },
     {
-      name: "5-4-b-roll.mp4",
+      name: "5-4-mc-fill-b-roll.mp4",
       number: 5,
       layout: "4",
       slot: null,
       anchor: "mc",
+      fit: "fill",
       shotTypes: ["b-roll"],
     },
     {
-      name: "6-2v-half-volley.mp4",
+      name: "6-2v-mc-fill-half-volley.mp4",
       number: 6,
       layout: "2v",
       slot: null,
       anchor: "mc",
+      fit: "fill",
       shotTypes: ["half-volley"],
     },
     {
-      name: `4-2h-drop-shot-volley-${UNLISTED.secondShotType}.mp4`,
+      name: `4-2h-mc-fill-drop-shot-volley-${UNLISTED.secondShotType}.mp4`,
       number: 4,
       layout: "2h",
       slot: null,
       anchor: "mc",
+      fit: "fill",
       shotTypes: ["drop-shot", "volley", UNLISTED.secondShotType],
     },
     {
-      name: "3-1-lob-volley.mp4",
+      name: "3-1-mc-fill-lob-volley.mp4",
       number: 3,
       layout: "1",
       slot: null,
       anchor: "mc",
+      fit: "fill",
       shotTypes: ["lob", "volley"],
     },
     {
-      name: `3-1-${UNLISTED.shotType}-${UNLISTED.secondShotType}.mp4`,
+      name: `3-1-mc-fill-${UNLISTED.shotType}-${UNLISTED.secondShotType}.mp4`,
       number: 3,
       layout: "1",
       slot: null,
       anchor: "mc",
+      fit: "fill",
       shotTypes: [UNLISTED.shotType, UNLISTED.secondShotType],
     },
     {
-      name: "3-1-dink.mp4",
+      name: "3-1-mc-fill-dink.mp4",
       number: 3,
       layout: "1",
       slot: null,
       anchor: "mc",
+      fit: "fill",
       shotTypes: ["dink"],
     },
     {
-      name: "3-1-mcc-rally.mp4",
-      number: 3,
+      name: "7-1-mc-whole-serve.mp4",
+      number: 7,
       layout: "1",
       slot: null,
       anchor: "mc",
-      shotTypes: ["mcc", "rally"],
+      fit: "whole",
+      shotTypes: ["serve"],
+    },
+    {
+      name: "8-2h-lc-whole-whole.mp4",
+      number: 8,
+      layout: "2h",
+      slot: null,
+      anchor: "lc",
+      fit: "whole",
+      shotTypes: ["whole"],
     },
   ],
+
+  // Clip names written before the anchor and the fit were mandatory, each
+  // with the name `ace-weaver fix` gives it, and names it leaves alone.
+  migratedNames: [
+    { from: "3-1-rally.mp4", to: "3-1-mc-fill-rally.mp4" },
+    { from: "2-2h-lc-rally.mp4", to: "2-2h-lc-fill-rally.mp4" },
+    { from: "4-1-mcc-rally.mp4", to: "4-1-mc-fill-mcc-rally.mp4" },
+    { from: "3-1-rally-last.png", to: "3-1-mc-fill-rally-last.png" },
+  ],
+  keptNames: ["1-1-mc-fill-rally.mp4", "5-1-uc-whole-serve.mp4", "1-.mp4"],
+
+  // Versions in the Order Older to Newer, Each Part Compared as a Number
+  versionOrder: ["0.1.0", "0.2.0", "0.10.0", "1.0.0"],
 
   // Clip Names the Parser Must Refuse, One per Reason
   badClipNames: {
     noNumber: "rally.mp4",
     noLayout: "3-.mp4",
     shotTypeAsLayout: "5-rally.mp4",
-    unknownLayout: "5-2x-rally.mp4",
-    doubledSlot: "5-2hh-rally.mp4",
+    unknownLayout: "5-2x-mc-fill-rally.mp4",
+    doubledSlot: "5-2hh-mc-fill-rally.mp4",
     signOffAsLayout: "5-sign-off-rally.mp4",
-    noShotType: "3-1.mp4",
+    noAnchor: "3-1-rally.mp4",
+    lookalikeAnchor: "3-1-mcc-fill-rally.mp4",
+    noFit: "3-1-mc-rally.mp4",
+    unknownFit: "3-1-mc-crop-rally.mp4",
     anchorOnly: "3-1-uc.mp4",
-    digitInShotType: "3-1-d1nk.mp4",
-    digitWord: "3-1-serve-2nd.mp4",
-    capitalLayout: "1-3A-serve.mp4",
+    noShotType: "3-1-mc-fill.mp4",
+    digitInShotType: "3-1-mc-fill-d1nk.mp4",
+    digitWord: "3-1-mc-fill-serve-2nd.mp4",
+    capitalLayout: "1-3A-mc-fill-serve.mp4",
   },
 
   // The longest-first split needs shot types of one, two, and three parts.

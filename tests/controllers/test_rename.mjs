@@ -171,7 +171,7 @@ describe("runRename", () => {
           !LISTS.shotTypes.sports[SECOND.sport].includes(type),
       );
       fs.writeFileSync(
-        path.join(project, "public", "clips", `1-1-${lacking}.mp4`),
+        path.join(project, "public", "clips", `1-1-mc-fill-${lacking}.mp4`),
         "",
       );
       fs.writeFileSync(
@@ -184,7 +184,7 @@ describe("runRename", () => {
         { dryRun: true },
       );
       const problem = PROBLEM.unlistedShotTypes([lacking], SECOND.sport);
-      const clip = `public/clips/1-1-${lacking}.mp4`;
+      const clip = `public/clips/1-1-mc-fill-${lacking}.mp4`;
       assert.deepEqual(
         lines.filter((line) => line.startsWith("Warning:")),
         [WARNING.shown(WARNING.fromFinding(clip, problem))],

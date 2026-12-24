@@ -2,6 +2,7 @@
 // are found from this file's own place, so `ace-weaver` works from any folder.
 
 import { fileURLToPath } from "node:url";
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -11,6 +12,16 @@ export const ACE_WEAVER_ROOT = path.resolve(
 );
 
 export const ACE_WEAVER_FILE = path.join(ACE_WEAVER_ROOT, "ace_weaver.mjs");
+
+/**
+ * Return the running `ace-weaver`'s version, such as `0.2.0`, from its own
+ * `package.json`, the one place the version is written.
+ */
+export function aceWeaverVersion() {
+  const file = path.join(ACE_WEAVER_ROOT, "package.json");
+
+  return JSON.parse(fs.readFileSync(file, "utf8")).version;
+}
 export const DATA_DIR = path.join(ACE_WEAVER_ROOT, "data");
 export const FONT_DIR = path.join(DATA_DIR, "fonts");
 export const TEMPLATE_DIR = path.join(ACE_WEAVER_ROOT, "templates", "remotion");

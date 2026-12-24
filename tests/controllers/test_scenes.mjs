@@ -211,8 +211,8 @@ describe("runScenes", () => {
 describe("runScenes with a shot type no list holds", () => {
   // Name That Doesn't Shadow the Imported `CLIPS`, Which `measure` Reads
   const NEW_SHOT_CLIPS = [
-    `1-1-${UNLISTED.shotType}-${UNLISTED.secondShotType}.mp4`,
-    `2-1-${UNLISTED.shotType}.mp4`,
+    `1-1-mc-fill-${UNLISTED.shotType}-${UNLISTED.secondShotType}.mp4`,
+    `2-1-mc-fill-${UNLISTED.shotType}.mp4`,
     `3-${CLIPS.standard.slice(2)}`,
   ];
   const setUp = (clips = NEW_SHOT_CLIPS) =>
@@ -249,13 +249,13 @@ describe("runScenes with a shot type no list holds", () => {
       assert.match(
         questions[0],
         says(
-          `\`${UNLISTED.shotType}\` isn't ${QUESTION.aShotType(STANDARD.sport, `1-1-${UNLISTED.shotType}-${UNLISTED.secondShotType}.mp4`)}. Add \`${UNLISTED.shotType}\` to `,
+          `\`${UNLISTED.shotType}\` isn't ${QUESTION.aShotType(STANDARD.sport, `1-1-mc-fill-${UNLISTED.shotType}-${UNLISTED.secondShotType}.mp4`)}. Add \`${UNLISTED.shotType}\` to `,
         ),
       );
       assert.match(
         questions[1],
         says(
-          `\`${UNLISTED.secondShotType}\` isn't ${QUESTION.aShotType(STANDARD.sport, `1-1-${UNLISTED.shotType}-${UNLISTED.secondShotType}.mp4`)}. Add \`${UNLISTED.secondShotType}\` to `,
+          `\`${UNLISTED.secondShotType}\` isn't ${QUESTION.aShotType(STANDARD.sport, `1-1-mc-fill-${UNLISTED.shotType}-${UNLISTED.secondShotType}.mp4`)}. Add \`${UNLISTED.secondShotType}\` to `,
         ),
       );
     },
@@ -310,14 +310,18 @@ describe("runScenes with a shot type no list holds", () => {
     () => {
       const files = tempSettings();
       const before = fs.readFileSync(files.settingsFile, "utf8");
-      const project = setUp([...NEW_SHOT_CLIPS, `4-1-${UNLISTED.typo}.mp4`]);
+      const project = setUp([
+        ...NEW_SHOT_CLIPS,
+        `4-1-mc-fill-${UNLISTED.typo}.mp4`,
+      ]);
       const noKeyboard =
         /No keyboard is attached to ask about a new shot type, so nothing was changed/;
-      const newClip = `1-1-${UNLISTED.shotType}-${UNLISTED.secondShotType}.mp4`;
+      const newClip =
+        `1-1-mc-fill-${UNLISTED.shotType}-${UNLISTED.secondShotType}.mp4`;
       const newShot = says(`\`${newClip}\` has \`${UNLISTED.shotType}\``);
       const typoLine = says(
         PROBLEM.unknownShotTypeLine(
-          `4-1-${UNLISTED.typo}.mp4`,
+          `4-1-mc-fill-${UNLISTED.typo}.mp4`,
           UNLISTED.typo,
           QUESTION.aShotType(STANDARD.sport),
           QUESTION.didYouMean(UNLISTED.typoOf),
@@ -342,11 +346,14 @@ describe("runScenes with a shot type no list holds", () => {
     LIMIT,
     () => {
       const { questions, ask } = asker(false);
-      scenes(setUp([`1-1-${UNLISTED.typo}.mp4`]), { ...tempSettings(), ask });
+      scenes(setUp([`1-1-mc-fill-${UNLISTED.typo}.mp4`]), {
+        ...tempSettings(),
+        ask,
+      });
       assert.match(
         questions[0],
         says(
-          `isn't ${QUESTION.aShotType(STANDARD.sport, `1-1-${UNLISTED.typo}.mp4`)}.${QUESTION.didYouMean(UNLISTED.typoOf)} Add \`${UNLISTED.typo}\``,
+          `isn't ${QUESTION.aShotType(STANDARD.sport, `1-1-mc-fill-${UNLISTED.typo}.mp4`)}.${QUESTION.didYouMean(UNLISTED.typoOf)} Add \`${UNLISTED.typo}\``,
         ),
       );
     },
@@ -395,8 +402,8 @@ describe("runScenes with a shot type no list holds", () => {
 
 test("a group of clips that can't fit saves no new shot type", LIMIT, () => {
   const project = fakeProject({
-    [`1-3ah-${UNLISTED.shotType}.mp4`]: "",
-    [`2-3ah-${CLIPS.secondShotType}.mp4`]: "",
+    [`1-3ah-mc-fill-${UNLISTED.shotType}.mp4`]: "",
+    [`2-3ah-mc-fill-${CLIPS.secondShotType}.mp4`]: "",
   });
   const files = tempSettings();
   const before = snapshot(project);

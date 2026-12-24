@@ -122,6 +122,7 @@ function run(extra = {}) {
       timeline: null,
       backgroundFrames: null,
       bedFrames: null,
+      clipAspects: null,
       signOffText: null,
       ...extra,
     },
@@ -144,8 +145,9 @@ function scene(index, start, end) {
     tiles: [
       {
         tile_index: 1,
-        clip_path: `clips/${index}-1-mc-${KEPT.timeline.shotType}.mp4`,
+        clip_path: `clips/${index}-1-mc-fill-${KEPT.timeline.shotType}.mp4`,
         anchor: "mc",
+        fit: "fill",
         clip_frames: end - start,
         placeholder: false,
         layout_override_reason: null,
@@ -363,6 +365,10 @@ describe("allowed_values.json", () => {
     assert.equal(kit.ANCHOR_CODES.length, 25);
     assert.ok(kit.ANCHOR_CODES.includes(kit.DEFAULT_ANCHOR));
   });
+
+  test("lists the two fits of TileFit", () => {
+    assert.deepEqual([...kit.TILE_FITS], ["fill", "whole"]);
+  });
 });
 
 describe("calculateMetadata on allowed values", () => {
@@ -371,6 +377,15 @@ describe("calculateMetadata on allowed values", () => {
     await rejectsWith(
       new RegExp(
         `scene 1 tile 1 has anchor "${KEPT.badAnchor}", not one of the 25 codes`,
+      ),
+    );
+  });
+
+  test("stops on a fit outside fill and whole", TIME_LIMIT, async () => {
+    serve(withFirstTile({ fit: KEPT.badFit }));
+    await rejectsWith(
+      new RegExp(
+        `scene 1 tile 1 has fit "${KEPT.badFit}", not one of fill, whole`,
       ),
     );
   });
@@ -462,6 +477,119 @@ describe("getTileRect", () => {
       /layout 2h has no tile 3; it holds 2/,
     );
     assert.throws(() => kit.getTileRect("1", 0), /layout 1 has no tile 0/);
+  });
+});
+
+describe("calculateMetadata on whole tiles", () => {
+  const { wide } = KEPT.wholeClips;
+  const sized = (size) => async (options) =>
+    options.fields.dimensions
+      ? { dimensions: { width: size.width, height: size.height } }
+      : { durationInSeconds: KEPT.mediaSeconds };
+
+  test("measures no clip when every tile is fill", TIME_LIMIT, async () => {
+    serve(timeline());
+    assert.deepEqual((await run()).props.clipAspects, {});
+  });
+
+  test(
+    "measures a whole tile's clip, once for every tile showing it",
+    TIME_LIMIT,
+    async () => {
+      const scenes = timeline().scenes;
+      scenes[0].tiles[0].fit = "whole";
+      scenes[1].tiles[0].fit = "whole";
+      scenes[1].tiles[0].clip_path = scenes[0].tiles[0].clip_path;
+      serve(timeline({ scenes }));
+      const asked = [];
+      globalThis.parseMediaStub = async (options) => {
+        if (options.fields.dimensions) {
+          asked.push(options.src);
+        }
+
+        return sized(wide)(options);
+      };
+      const { clipAspects } = (await run()).props;
+      assert.deepEqual(clipAspects, {
+        [scenes[0].tiles[0].clip_path]: wide.width / wide.height,
+      });
+      assert.equal(asked.length, 1);
+    },
+  );
+
+  test(
+    "stops on a whole tile's clip with no picture size",
+    TIME_LIMIT,
+    async () => {
+      serve(withFirstTile({ fit: "whole" }));
+      globalThis.parseMediaStub = async (options) =>
+        options.fields.dimensions
+          ? { dimensions: null }
+          : { durationInSeconds: KEPT.mediaSeconds };
+      await rejectsWith(
+        /clip clips\/1-1-mc-fill-rally\.mp4 has no picture size/,
+      );
+    },
+  );
+});
+
+describe("fitRect", () => {
+  const safeArea = () => kit.getTileRect("1", 1);
+
+  test("keeps the slot's width for a clip wider than the slot", () => {
+    const { wide } = KEPT.wholeClips;
+    assert.deepEqual(
+      kit.fitRect(safeArea(), wide.width / wide.height),
+      wide.box,
+    );
+  });
+
+  test("keeps the slot's height for a clip taller than the slot", () => {
+    const { tall } = KEPT.wholeClips;
+    assert.deepEqual(
+      kit.fitRect(safeArea(), tall.width / tall.height),
+      tall.box,
+    );
+  });
+
+  test("returns the slot unchanged for a clip of the slot's own shape", () => {
+    const slot = safeArea();
+    assert.deepEqual(kit.fitRect(slot, slot.w / slot.h), slot);
+  });
+
+  test("fits inside a half of 2h as well as the full safe area", () => {
+    const { inHalf } = KEPT.wholeClips;
+    assert.deepEqual(
+      kit.fitRect(kit.getTileRect("2h", 1), inHalf.width / inHalf.height),
+      inHalf.box,
+    );
+  });
+});
+
+describe("tileRect", () => {
+  const tile = (fit) => ({ ...timeline().scenes[0].tiles[0], fit });
+  const { wide } = KEPT.wholeClips;
+
+  test("gives a fill tile its slot", () => {
+    assert.deepEqual(
+      kit.tileRect("1", tile("fill"), null),
+      kit.getTileRect("1", 1),
+    );
+  });
+
+  test("gives a whole tile the clip's own shape in its slot", () => {
+    const whole = tile("whole");
+    assert.deepEqual(
+      kit.tileRect("1", whole, { [whole.clip_path]: wide.width / wide.height }),
+      wide.box,
+    );
+  });
+
+  test("throws on a whole tile with no measured aspect", () => {
+    assert.throws(
+      () => kit.tileRect("1", tile("whole"), {}),
+      /has fit whole but no measured aspect/,
+    );
   });
 });
 
@@ -1930,7 +2058,10 @@ describe("preview label", () => {
         TOTAL,
         STANDARD.fps,
       );
-      assert.equal(first, `Scene 2 — 1 — 2-1-mc-${KEPT.timeline.shotType}.mp4`);
+      assert.equal(
+        first,
+        `Scene 2 — 1 — 2-1-mc-fill-${KEPT.timeline.shotType}.mp4`,
+      );
       assert.equal(
         second,
         `frame ${frame} / ${TOTAL} (scene-local 1 / ${TITLE_END - HOOK_END}, ${(frame / STANDARD.fps).toFixed(2)}s)`,

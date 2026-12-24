@@ -33,6 +33,7 @@ export function demoPlan({
   const context = {
     layouts: allowed.layouts,
     anchors: anchorCodes(allowed),
+    fits: allowed.tile_fits,
     known: [...own, ...catalog.universal],
   };
   const names = demoClipNames(own.length > 0 ? own : catalog.universal);

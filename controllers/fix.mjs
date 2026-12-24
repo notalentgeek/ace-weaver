@@ -5,6 +5,16 @@
 
 import { AceWeaverError } from "../errors.mjs";
 import {
+  aceWeaverVersion,
+  shownPath,
+  TEMPLATE_DIR,
+} from "../adapters/ace_weaver_paths.mjs";
+import {
+  allowedValuesFile,
+  readAllowedValues,
+} from "../adapters/project/allowed_values.mjs";
+import { anchorCodes } from "../core/clip_name.mjs";
+import {
   discrepancyTable,
   nameChanges,
   oldNamePattern,
@@ -21,11 +31,13 @@ import {
   searchText,
   writeText,
 } from "../adapters/file_system.mjs";
+import { inPublic, PROJECT_FILE, publicPath } from "../project_paths.mjs";
+import { jsonText, readJson } from "../adapters/json_file.mjs";
+import { MIGRATION, QUESTION, RESULT } from "../strings.mjs";
 import { noKeyboard } from "../adapters/terminal.mjs";
 import { offerToLists } from "./list_offer.mjs";
-import { PROJECT_FILE } from "../project_paths.mjs";
+import { planMigration } from "../core/migrate.mjs";
 import { projectProblems, unlistedNameParts } from "../core/project_name.mjs";
-import { QUESTION, RESULT } from "../strings.mjs";
 import { readKnownLists } from "./known_lists.mjs";
 import { readProject, writeProject } from "../adapters/project/project.mjs";
 import {
@@ -35,7 +47,6 @@ import {
   writeScene,
 } from "../adapters/project/scene.mjs";
 import { SETTINGS_FILE } from "../adapters/settings.mjs";
-import { shownPath, TEMPLATE_DIR } from "../adapters/ace_weaver_paths.mjs";
 import { thinFileText } from "../core/composition.mjs";
 import path from "node:path";
 
@@ -55,6 +66,7 @@ export function runFix({
   ask = noKeyboard,
   confirm = () => ({ yes: false, keyboard: false }),
   rename,
+  version = aceWeaverVersion(),
 }) {
   // `ace-weaver rename` passes the settings it will write, the table rows for
   // `project.json`, its warnings, and its own retry command; `project.json` is
@@ -88,7 +100,11 @@ export function runFix({
   const lines = [];
 
   lines.push(...(rename?.warnings ?? []));
-  const changes = [...(rename?.rows ?? []), ...planFix(projectPath, settings)];
+  const changes = [
+    ...migrationChanges(projectPath, settings, version),
+    ...(rename?.rows ?? []),
+    ...planFix(projectPath, settings),
+  ];
   if (changes.length === 0) {
     lines.push(...offerLists(), RESULT.noDiscrepancies(PROJECT_FILE));
 
@@ -130,6 +146,7 @@ export function runFix({
   if (rename !== undefined && rename.rows.length > 0) {
     writeProject(projectPath, rename.settings);
   }
+  applyMigration(projectPath, changes);
   const finalPath = applyFix(projectPath, changes);
   lines.push(RESULT.fixed(changes.length));
   if (finalPath !== projectPath) {
@@ -150,6 +167,92 @@ export function runFix({
   }
 
   return { changes, lines, applied: true, leftovers, projectPath: finalPath };
+}
+
+/**
+ * Return the changes that bring a project made by an older `ace-weaver` up to
+ * date, as table rows: clip names, scene files, `allowed_values.json`, and the
+ * version stamp. They come first, because the scene files they rewrite are
+ * read again by the name changes.
+ */
+function migrationChanges(projectPath, settings, version) {
+  const template = readAllowedValues(TEMPLATE_DIR);
+  const allowedFile = allowedValuesFile(path.join(projectPath, "remotion"));
+  const clipsPath = publicPath(projectPath, "clips");
+  const plan = planMigration({
+    allowed: readJson(allowedFile),
+    anchors: anchorCodes(template),
+    clipNames: exists(clipsPath) ? listNames(clipsPath) : [],
+    fits: template.tile_fits,
+    scenes: sceneFiles(projectPath).map((scenePath) => ({
+      scenePath,
+      timeline: readScene(projectPath, scenePath),
+    })),
+    settings,
+    version,
+  });
+  const changes = plan.renames.map(({ from, to }) => ({
+    kind: "clip",
+    place: inPublic("clips/"),
+    before: from,
+    after: to,
+  }));
+  for (const { scenePath, timeline } of plan.scenes) {
+    changes.push({
+      kind: "tiles",
+      place: inPublic(scenePath),
+      before: MIGRATION.oldTiles,
+      after: MIGRATION.newTiles,
+      scenePath,
+      timeline,
+    });
+  }
+  if (plan.allowed !== null) {
+    changes.push({
+      kind: "allowed",
+      place: path.relative(projectPath, allowedFile),
+      before: MIGRATION.noFits,
+      after: JSON.stringify(plan.allowed.tile_fits),
+      file: allowedFile,
+      allowed: plan.allowed,
+    });
+  }
+  if (plan.settings !== null) {
+    changes.push({
+      kind: "stamp",
+      place: PROJECT_FILE,
+      before: JSON.stringify(settings.ace_weaver ?? null),
+      after: JSON.stringify(plan.settings.ace_weaver),
+      stamp: plan.settings.ace_weaver,
+    });
+  }
+
+  return changes;
+}
+
+/**
+ * Apply the changes `migrationChanges` planned. The stamp is set on the
+ * `project.json` on disk at this moment, so a rename written just before it
+ * keeps its values.
+ */
+function applyMigration(projectPath, changes) {
+  for (const change of changes) {
+    if (change.kind === "clip") {
+      move(
+        publicPath(projectPath, "clips", change.before),
+        publicPath(projectPath, "clips", change.after),
+      );
+    } else if (change.kind === "tiles") {
+      writeScene(projectPath, change.scenePath, change.timeline);
+    } else if (change.kind === "allowed") {
+      writeText(change.file, jsonText(change.allowed));
+    } else if (change.kind === "stamp") {
+      writeProject(projectPath, {
+        ...readProject(projectPath),
+        ace_weaver: change.stamp,
+      });
+    }
+  }
 }
 
 /**
@@ -213,6 +316,9 @@ function assertTargetsFree(projectPath, changes) {
     }
     if (change.kind === "folder") {
       target = path.join(path.dirname(projectPath), change.after);
+    }
+    if (change.kind === "clip") {
+      target = publicPath(projectPath, "clips", change.after);
     }
     if (target !== null && exists(target)) {
       taken.push(target);

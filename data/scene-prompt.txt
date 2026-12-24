@@ -3,7 +3,7 @@ is a scene file. Rearrange its scenes into a better video.
 
 You can't see the clips. Judge them by file name and length only, and ask me
 when a name isn't enough. A clip name reads
-<number>-<layout>[-<anchor>]-<shot types>.
+<number>-<layout>-<anchor>-<fit>-<shot types>.
 
 First, reply with a short plan: how many videos, what each one is about, its
 length in seconds, and its scenes in order. Say why wherever you change a
@@ -26,6 +26,11 @@ ANCHORS (which part of a clip stays in view when it is cropped)
 - One row letter, then the column: rows t, u, m, l, b from top to bottom, and
   columns l, nl, c, nr, r from left to right. The middle is mc.
 - Keep the anchor a clip has, unless you can say why another is better.
+
+FITS (each tile's "fit")
+- fill: the clip is cropped to fill its tile, and the anchor decides the crop.
+- whole: the tile shrinks to the clip's own shape, so nothing is cropped.
+- Keep the fit a clip has. It comes from the clip's name.
 
 ORDER
 1. Scene 1 is the hook: the most striking clip, in layout 1.

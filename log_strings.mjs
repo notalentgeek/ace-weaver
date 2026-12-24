@@ -97,6 +97,7 @@ export const ERROR = Object.freeze({
   badSignOffText: (file) => `\`${file}\` has a \`sign_off_text\` that isn't text or is empty. Fix it by hand.`,
   badWipRoots: (file) => `\`${file}\` has no \`wip_roots\` list of folders. Fix it by hand.`,
   folderMissing: (folderName, folder) => `${folderName} \`${folder}\` doesn't exist.`,
+  fitsMissing: (file) => `\`${file}\` has no \`tile_fits\` list, so an older \`ace-weaver\` made the project. Run \`ace-weaver fix\` to bring it up to date.`,
   listMissing: (file, name) => `\`${file}\` has no \`${name}\` list.`,
   notAFolder: (folderName, folder) => `${folderName} \`${folder}\` isn't a folder.`,
   sportsMissing: (file) => `\`${file}\` has no \`sports\`.`,
@@ -183,7 +184,7 @@ export const FIX = Object.freeze({
   installPackages: "Run `npm ci --no-bin-links` in `remotion/`.",
   moveOut: "Move it out of `public/clips/`.",
   renameOrRunScenes: "Rename the clip, or run `ace-weaver scenes`, which offers the shot type to the list.",
-  renameToPattern: "Rename the clip to <n>-<layout>[-<anchor>]-<shot-types>.<ext>. `ace-weaver enumerate` prints the pattern.",
+  renameToPattern: "Rename the clip to <n>-<layout>-<anchor>-<fit>-<shot-types>.<ext>. `ace-weaver enumerate` prints the pattern.",
   renumber: "Renumber one of them by hand.",
   runFix: "Run `ace-weaver fix`.",
   runFixToOffer: "Run `ace-weaver fix`, which offers it to its list.",
@@ -200,6 +201,7 @@ export const FIX = Object.freeze({
   edit: (file) => `Edit \`${file}\`.`,
   renderMedia: (kind, folder) => `Render the ${kind} into \`${folder}/\`, or fix the path.`,
   runTests: (command) => `Run \`${command}\` in \`remotion/\` to see them.`,
+  updateAceWeaver: (version) => `Update \`ace-weaver\` to ${version} or later.`,
 });
 
 // These are lines of the render log. The status word comes first and stays as
@@ -235,6 +237,8 @@ export const PROBLEM = Object.freeze({
   noLastFrame: (file) => `has no \`${file}\``,
   repeatedNumber: (number, other) => `has the number ${number}, like \`${other}\``,
   sameCleanName: (clean, other) => `becomes \`${clean}\`, the same as \`${other}\``,
+  unknownAnchor: (token) => `has \`${token ?? ""}\` where the anchor goes, which isn't one of the 25 anchor codes`,
+  unknownFit: (token, fits) => `has \`${token ?? ""}\` where the fit goes, which isn't ${fits.map((fit) => `\`${fit}\``).join(" or ")}`,
   unknownLayout: (token) => `has the layout token \`${token}\`, which isn't a layout`,
   unknownShotTypeLine: (clip, value, what, hint) => `\`${clip}\` has \`${value}\`, which isn't ${what}.${hint}`,
   unlistedShotTypes: (shotTypes, sport) => `has the shot type ${quoted(shotTypes)}, which \`${sport}\` doesn't list`,
@@ -255,7 +259,9 @@ export const PROBLEM = Object.freeze({
   unreadable: (reason) => `can't be read: ${reason}`,
 
   // `project.json`
+  noStamp: "has no `ace_weaver` version stamp, so an older `ace-weaver` made the project",
   keysMissing: (keys) => `has no ${quoted(keys)}`,
+  newerStamp: (updated, running) => `was last brought up to date by \`ace-weaver\` ${updated}, newer than the running ${running}`,
   unlistedPart: (kind, value) => `has the ${kind} \`${value}\`, which no list holds`,
 
   // Rule of `project.json`, as a Full Sentence, and the Same Inside a Finding

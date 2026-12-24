@@ -170,7 +170,7 @@ describe("runCheck clips", () => {
       .map((p) => path.basename(p))
       .sort(new Intl.Collator(undefined, { numeric: true }).compare);
     const shot = LISTS.shotTypes.universal.at(-1);
-    const twin = `${first.split("-")[0]}-1-${shot}-${shot}.mp4`;
+    const twin = `${first.split("-")[0]}-1-mc-fill-${shot}-${shot}.mp4`;
     fs.writeFileSync(path.join(project, "public", "clips", twin), "");
     fs.writeFileSync(
       path.join(project, "public", "clips", lastFrameName(twin)),
@@ -220,7 +220,7 @@ describe("runCheck clips", () => {
             t.includes("-") &&
             !LISTS.shotTypes.sports[STANDARD.sport].includes(t),
         );
-      const name = `${NEXT_CLIP}-1-${foreign}.mp4`;
+      const name = `${NEXT_CLIP}-1-mc-fill-${foreign}.mp4`;
       fs.writeFileSync(path.join(project, "public", "clips", name), "");
       fs.writeFileSync(
         path.join(project, "public", "clips", lastFrameName(name)),
@@ -244,7 +244,7 @@ describe("runCheck clips", () => {
         (t) =>
           t.includes("-") && !LISTS.shotTypes.sports[SECOND.sport].includes(t),
       );
-      const name = `${NEXT_CLIP}-1-${lacking}.mp4`;
+      const name = `${NEXT_CLIP}-1-mc-fill-${lacking}.mp4`;
       fs.writeFileSync(path.join(project, "public", "clips", name), "");
       fs.writeFileSync(
         path.join(project, "public", "clips", lastFrameName(name)),
@@ -477,7 +477,7 @@ describe("clipShotTypeFindings", () => {
         (t) => !LISTS.shotTypes.sports[SECOND.sport].includes(t),
       );
       fs.writeFileSync(
-        path.join(project, "public", "clips", `9-1-${lacking}.mp4`),
+        path.join(project, "public", "clips", `9-1-mc-fill-${lacking}.mp4`),
         "",
       );
       const readWith = [
@@ -488,7 +488,7 @@ describe("clipShotTypeFindings", () => {
       const found = clipShotTypeFindings(project, readWith, settings, catalog);
       assert.deepEqual(
         found.map((f) => f.place),
-        [`public/clips/9-1-${lacking}.mp4`],
+        [`public/clips/9-1-mc-fill-${lacking}.mp4`],
       );
       assert.deepEqual(
         clipShotTypeFindings(tempDir(), readWith, settings, catalog),

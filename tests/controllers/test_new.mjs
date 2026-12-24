@@ -111,6 +111,7 @@ describe("runNew", () => {
         const copied = [];
         const { plan } = runNew({
           ...tempSettings(),
+          version: STANDARD.version,
           slug: DERIVED.slug,
           root: tempDir(),
           dryRun,
@@ -131,6 +132,7 @@ describe("runNew", () => {
         () =>
           runNew({
             ...tempSettings(),
+            version: STANDARD.version,
             ...DEMO,
             root: tempDir(),
             dryRun: false,
@@ -155,6 +157,7 @@ describe("runNew", () => {
       );
       const { plan } = runNew({
         ...tempSettings(),
+        version: STANDARD.version,
         slug: DERIVED.slug,
         root,
         dryRun: false,
@@ -191,7 +194,7 @@ describe("runNew", () => {
           path.join(plan.projectPath, "public", "project.json"),
           "utf8",
         ),
-        `{\n  "index": ${SECOND.index + 1},\n  "date": "${STANDARD.date}",\n  "sport": "${STANDARD.sport}",\n  "venue": "${STANDARD.venue}",\n  "session_type": "${STANDARD.sessionType}",\n  "fps": ${STANDARD.fps},\n  "sign_off_text": "${STANDARD.signOffText}",\n  "extra_shot_types": []\n}\n`,
+        `{\n  "index": ${SECOND.index + 1},\n  "date": "${STANDARD.date}",\n  "sport": "${STANDARD.sport}",\n  "venue": "${STANDARD.venue}",\n  "session_type": "${STANDARD.sessionType}",\n  "fps": ${STANDARD.fps},\n  "sign_off_text": "${STANDARD.signOffText}",\n  "extra_shot_types": [],\n  "ace_weaver": {\n    "created_with": "${STANDARD.version}",\n    "updated_with": "${STANDARD.version}"\n  }\n}\n`,
       );
     },
   );
@@ -244,6 +247,7 @@ describe("runNew", () => {
       );
       const { plan } = runNew({
         ...tempSettings(),
+        version: STANDARD.version,
         slug: DERIVED.slug,
         root,
         index: String(STANDARD.index),
@@ -348,6 +352,7 @@ describe("runNew", () => {
     const before = tree(root);
     const { lines } = runNew({
       ...tempSettings(),
+      version: STANDARD.version,
       slug: DERIVED.slug,
       root,
       dryRun: true,
@@ -374,6 +379,7 @@ describe("runNew", () => {
       () =>
         runNew({
           ...tempSettings(),
+          version: STANDARD.version,
           slug: DERIVED.slug,
           root: path.join(parent, PATHS.absent),
           dryRun: false,
@@ -395,6 +401,7 @@ describe("runNew", () => {
         () =>
           runNew({
             ...tempSettings(),
+            version: STANDARD.version,
             slug: DERIVED.slug,
             root,
             index: String(STANDARD.index),

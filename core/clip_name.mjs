@@ -129,11 +129,12 @@ export function cleanClipName(name) {
 /**
  * Parse one sanitized clip name, or return the problem as a string.
  *
- * The name is `<n>-<layout>[-<anchor>]-<shot-types>.<ext>`. The section after
- * the layout is an anchor only when it is one of the 25 codes. Everything after
+ * The name is `<n>-<layout>-<anchor>-<fit>-<shot-types>.<ext>`, and every
+ * section sits in a fixed place, so no word is ever read as two kinds. The
+ * anchor is one of the 25 codes, and the fit one of `fits`. Everything after
  * is shot types, split by `splitShotTypes()`.
  */
-export function parseClipName(name, { anchors, known, layouts }) {
+export function parseClipName(name, { anchors, fits, known, layouts }) {
   const parts = splitName(name).stem.split("-");
   if (!/^\d+$/.test(parts[0])) {
     return PROBLEM.noClipNumber;
@@ -146,11 +147,12 @@ export function parseClipName(name, { anchors, known, layouts }) {
   if (!layouts.includes(layout) || layout === "sign-off") {
     return PROBLEM.unknownLayout(token);
   }
-  let rest = parts.slice(2);
-  let anchor = "mc";
-  if (anchors.includes(rest[0])) {
-    anchor = rest[0];
-    rest = rest.slice(1);
+  const [anchor, fit, ...rest] = parts.slice(2);
+  if (!anchors.includes(anchor)) {
+    return PROBLEM.unknownAnchor(anchor);
+  }
+  if (!fits.includes(fit)) {
+    return PROBLEM.unknownFit(fit, fits);
   }
   if (rest.join("") === "") {
     return PROBLEM.noShotType;
@@ -161,7 +163,7 @@ export function parseClipName(name, { anchors, known, layouts }) {
   }
   const slot = /^3[ab][hv]$/.test(token) ? token.at(-1) : null;
 
-  return { number: Number(parts[0]), layout, slot, anchor, shotTypes };
+  return { number: Number(parts[0]), layout, slot, anchor, fit, shotTypes };
 }
 
 /**
@@ -275,17 +277,18 @@ export function demoClipNames(known) {
     Array.from({ length: TILE_COUNTS[layout] }, () => {
       n += 1;
 
-      return `${n}-${layout}-${known[(n - 1) % known.length]}.mp4`;
+      return `${n}-${layout}-mc-fill-${known[(n - 1) % known.length]}.mp4`;
     }),
   );
 }
 
 /**
  * Return the layout and the shot type of a demo clip name. The name isn't
- * checked, because `ace-weaver` wrote it as `<n>-<layout>-<shot>.mp4`.
+ * checked, because `ace-weaver` wrote it as
+ * `<n>-<layout>-<anchor>-<fit>-<shot>.mp4`.
  */
 export function parseClipNameLoose(name) {
-  const [, layout, ...shotParts] = splitName(name).stem.split("-");
+  const [, layout, , , ...shotParts] = splitName(name).stem.split("-");
 
   return { layout, shotType: shotParts.join("-") };
 }

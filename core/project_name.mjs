@@ -66,6 +66,7 @@ export function planNew({
   siblings,
   signOffText,
   slug,
+  version,
 }) {
   const resolvedIndex = index ?? nextIndex(siblings);
   const folderName = folderNameFor({
@@ -120,6 +121,7 @@ export function planNew({
       date: date.iso,
       ...name,
       signOffText,
+      version,
     }),
   });
 
@@ -145,7 +147,15 @@ export function folderNameFor({ date, index, siblings, slug }) {
 }
 
 /** Return the text of a new `project.json`. */
-function projectJson({ index, date, sport, venue, sessionType, signOffText }) {
+function projectJson({
+  index,
+  date,
+  sport,
+  venue,
+  sessionType,
+  signOffText,
+  version,
+}) {
   const settings = {
     index,
     date,
@@ -155,6 +165,7 @@ function projectJson({ index, date, sport, venue, sessionType, signOffText }) {
     fps: DEFAULT_FPS,
     sign_off_text: signOffText,
     extra_shot_types: [],
+    ace_weaver: { created_with: version, updated_with: version },
   };
 
   return `${JSON.stringify(settings, null, 2)}\n`;

@@ -102,6 +102,7 @@ export const STANDARD = freeze({
   sessionType: "group-session",
   fps: 30,
   signOffText: "alex",
+  version: "0.2.0",
 });
 
 /** Value of Each Kind a Test Uses for a Second, Different Case */
@@ -113,6 +114,7 @@ export const SECOND = freeze({
   venue: "south-court",
   fps: 60,
   signOffText: "sam",
+  version: "9.0.0",
 });
 
 /** Title `ace-weaver` Derives From `STANDARD` */
@@ -159,9 +161,32 @@ export const KEPT = freeze({
   background: { seconds: 70.99, frames: 2129 },
   bed: { seconds: 29.9999, frames: 900 },
 
-  // Anchor in Words and a Layout in Capitals, Which the Kit Refuses
+  // Values the Kit Refuses: An Anchor in Words, a Layout in Capitals, and a
+  // CSS Fit Name
   badAnchor: "center",
   badLayout: "2H",
+  badFit: "contain",
+
+  // Clip sizes for `whole` tiles, each with the box it gets in its slot at
+  // the spec values. The 4:5 clip is as wide as the safe area, the 9:21 clip
+  // as tall, and in a `2h` half the 4:5 clip is as tall as the half.
+  wholeClips: {
+    wide: {
+      width: 720,
+      height: 900,
+      box: { x: 24, y: 315, w: 1032, h: 1290 },
+    },
+    tall: {
+      width: 9,
+      height: 21,
+      box: { x: 193, y: 150, w: 694, h: 1620 },
+    },
+    inHalf: {
+      width: 720,
+      height: 900,
+      box: { x: 221, y: 150, w: 638, h: 798 },
+    },
+  },
 
   // Border Inputs: A Scene and Tile With the Seed They Give, Times and Seeds
   // That Only Need to Differ, and a Wide and a Tall Tile Size
@@ -187,8 +212,14 @@ export const KEPT = freeze({
   // Clip Paths and the `-last.png` Beside Each: An Anchor in the Name, a `.mov`
   // Clip, and a Dot in a Folder Name
   lastFramePaths: [
-    { clip: "clips/2-3a-lc-serve.mp4", png: "clips/2-3a-lc-serve-last.png" },
-    { clip: "clips/1-1-rally.mov", png: "clips/1-1-rally-last.png" },
+    {
+      clip: "clips/2-3a-lc-fill-serve.mp4",
+      png: "clips/2-3a-lc-fill-serve-last.png",
+    },
+    {
+      clip: "clips/1-1-mc-fill-rally.mov",
+      png: "clips/1-1-mc-fill-rally-last.png",
+    },
     { clip: "clips/a.b/1-.mp4", png: "clips/a.b/1--last.png" },
   ],
 

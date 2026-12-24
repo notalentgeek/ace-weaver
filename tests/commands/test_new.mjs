@@ -179,7 +179,9 @@ describe("newCommand", () => {
         assert.equal(result.status, 0, result.stderr);
         assert.match(
           result.stdout,
-          new RegExp(escape(`clips/1-1-${LISTS.shotTypes.universal[0]}.mp4`)),
+          new RegExp(
+            escape(`clips/1-1-mc-fill-${LISTS.shotTypes.universal[0]}.mp4`),
+          ),
         );
       },
     );

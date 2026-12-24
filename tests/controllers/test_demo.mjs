@@ -51,6 +51,7 @@ describe("runNew with --demo", () => {
       const { calls, encode } = fakeEncode();
       const { plan, demoPlan } = runNew({
         ...tempSettings(),
+        version: STANDARD.version,
         ...DEMO,
         root,
         dryRun: false,
@@ -104,6 +105,7 @@ describe("runNew with --demo", () => {
     const { calls, encode } = fakeEncode();
     const { lines } = runNew({
       ...tempSettings(),
+      version: STANDARD.version,
       ...DEMO,
       root,
       dryRun: true,
@@ -125,7 +127,7 @@ describe("runNew with --demo", () => {
         project,
         "public",
         "clips",
-        `1-1-${LISTS.shotTypes.sports[STANDARD.sport][0]}.mp4`,
+        `1-1-mc-fill-${LISTS.shotTypes.sports[STANDARD.sport][0]}.mp4`,
       ),
       CONTENT.second,
     );
@@ -135,6 +137,7 @@ describe("runNew with --demo", () => {
       () =>
         runNew({
           ...tempSettings(),
+          version: STANDARD.version,
           ...DEMO,
           root,
           index: String(STANDARD.index),
@@ -143,7 +146,7 @@ describe("runNew with --demo", () => {
           fontDir: fakeFonts(),
           encode,
         }),
-      /would overwrite[\s\S]*clips\/1-1-backhand\.mp4/,
+      /would overwrite[\s\S]*clips\/1-1-mc-fill-backhand\.mp4/,
     );
     assert.deepEqual(tree(root), before);
     assert.equal(calls.length, 0);
@@ -154,6 +157,7 @@ describe("runNew with --demo", () => {
       () =>
         runNew({
           ...tempSettings(),
+          version: STANDARD.version,
           ...DEMO,
           root,
           dryRun: false,
@@ -195,6 +199,7 @@ describe("writeDemo", () => {
       const { calls, encode } = fakeEncode();
       const { demoPlan, plan } = runNew({
         ...tempSettings(),
+        version: STANDARD.version,
         ...DEMO,
         root,
         dryRun: true,
@@ -204,6 +209,7 @@ describe("writeDemo", () => {
       const project = plan.projectPath;
       runNew({
         ...tempSettings(),
+        version: STANDARD.version,
         ...DEMO,
         root,
         dryRun: false,

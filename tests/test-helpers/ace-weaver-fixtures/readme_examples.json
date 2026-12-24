@@ -1,12 +1,12 @@
 {
   "A": {
     "names": [
-      "1-3A-serve.mp4",
-      "2-3A-lc-serve.mp4",
-      "3-1-rally.mp4",
-      "4-3a-forehand.mp4",
-      "5-3a-uc-forehand.mp4",
-      "6-2h-rally.mp4"
+      "1-3A-mc-fill-serve.mp4",
+      "2-3A-lc-fill-serve.mp4",
+      "3-1-mc-fill-rally.mp4",
+      "4-3a-mc-fill-forehand.mp4",
+      "5-3a-uc-fill-forehand.mp4",
+      "6-2h-mc-fill-rally.mp4"
     ],
     "file": {
       "comp_id": "TennisNorthCourt20000101",
@@ -35,24 +35,27 @@
           "tiles": [
             {
               "tile_index": 1,
-              "clip_path": "clips/1-3a-serve.mp4",
+              "clip_path": "clips/1-3a-mc-fill-serve.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 240,
               "placeholder": false,
               "layout_override_reason": null
             },
             {
               "tile_index": 2,
-              "clip_path": "clips/2-3a-lc-serve.mp4",
+              "clip_path": "clips/2-3a-lc-fill-serve.mp4",
               "anchor": "lc",
+              "fit": "fill",
               "clip_frames": 300,
               "placeholder": false,
               "layout_override_reason": null
             },
             {
               "tile_index": 3,
-              "clip_path": "clips/2-3a-lc-serve.mp4",
+              "clip_path": "clips/2-3a-lc-fill-serve.mp4",
               "anchor": "lc",
+              "fit": "fill",
               "clip_frames": 300,
               "placeholder": true,
               "layout_override_reason": null
@@ -69,8 +72,9 @@
           "tiles": [
             {
               "tile_index": 1,
-              "clip_path": "clips/3-1-rally.mp4",
+              "clip_path": "clips/3-1-mc-fill-rally.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 450,
               "placeholder": false,
               "layout_override_reason": null
@@ -87,24 +91,27 @@
           "tiles": [
             {
               "tile_index": 1,
-              "clip_path": "clips/4-3a-forehand.mp4",
+              "clip_path": "clips/4-3a-mc-fill-forehand.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 270,
               "placeholder": false,
               "layout_override_reason": null
             },
             {
               "tile_index": 2,
-              "clip_path": "clips/5-3a-uc-forehand.mp4",
+              "clip_path": "clips/5-3a-uc-fill-forehand.mp4",
               "anchor": "uc",
+              "fit": "fill",
               "clip_frames": 210,
               "placeholder": false,
               "layout_override_reason": null
             },
             {
               "tile_index": 3,
-              "clip_path": "clips/5-3a-uc-forehand.mp4",
+              "clip_path": "clips/5-3a-uc-fill-forehand.mp4",
               "anchor": "uc",
+              "fit": "fill",
               "clip_frames": 210,
               "placeholder": true,
               "layout_override_reason": null
@@ -121,16 +128,18 @@
           "tiles": [
             {
               "tile_index": 1,
-              "clip_path": "clips/6-2h-rally.mp4",
+              "clip_path": "clips/6-2h-mc-fill-rally.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 330,
               "placeholder": false,
               "layout_override_reason": null
             },
             {
               "tile_index": 2,
-              "clip_path": "clips/6-2h-rally.mp4",
+              "clip_path": "clips/6-2h-mc-fill-rally.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 330,
               "placeholder": true,
               "layout_override_reason": null
@@ -151,12 +160,12 @@
   },
   "B": {
     "names": [
-      "1-3A-serve.mp4",
-      "2-3B-lc-serve.mp4",
-      "3-1-rally.mp4",
-      "4-3a-forehand.mp4",
-      "5-3B-uc-forehand.mp4",
-      "6-2h-rally.mp4"
+      "1-3A-mc-fill-serve.mp4",
+      "2-3B-lc-fill-serve.mp4",
+      "3-1-mc-fill-rally.mp4",
+      "4-3a-mc-fill-forehand.mp4",
+      "5-3B-uc-fill-forehand.mp4",
+      "6-2h-mc-fill-rally.mp4"
     ],
     "file": {
       "comp_id": "TennisNorthCourt20000101",
@@ -185,24 +194,27 @@
           "tiles": [
             {
               "tile_index": 1,
-              "clip_path": "clips/1-3a-serve.mp4",
+              "clip_path": "clips/1-3a-mc-fill-serve.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 240,
               "placeholder": false,
               "layout_override_reason": null
             },
             {
               "tile_index": 2,
-              "clip_path": "clips/1-3a-serve.mp4",
+              "clip_path": "clips/1-3a-mc-fill-serve.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 240,
               "placeholder": true,
               "layout_override_reason": null
             },
             {
               "tile_index": 3,
-              "clip_path": "clips/1-3a-serve.mp4",
+              "clip_path": "clips/1-3a-mc-fill-serve.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 240,
               "placeholder": true,
               "layout_override_reason": null
@@ -219,24 +231,27 @@
           "tiles": [
             {
               "tile_index": 1,
-              "clip_path": "clips/2-3b-lc-serve.mp4",
+              "clip_path": "clips/2-3b-lc-fill-serve.mp4",
               "anchor": "lc",
+              "fit": "fill",
               "clip_frames": 300,
               "placeholder": false,
               "layout_override_reason": null
             },
             {
               "tile_index": 2,
-              "clip_path": "clips/2-3b-lc-serve.mp4",
+              "clip_path": "clips/2-3b-lc-fill-serve.mp4",
               "anchor": "lc",
+              "fit": "fill",
               "clip_frames": 300,
               "placeholder": true,
               "layout_override_reason": null
             },
             {
               "tile_index": 3,
-              "clip_path": "clips/2-3b-lc-serve.mp4",
+              "clip_path": "clips/2-3b-lc-fill-serve.mp4",
               "anchor": "lc",
+              "fit": "fill",
               "clip_frames": 300,
               "placeholder": true,
               "layout_override_reason": null
@@ -253,8 +268,9 @@
           "tiles": [
             {
               "tile_index": 1,
-              "clip_path": "clips/3-1-rally.mp4",
+              "clip_path": "clips/3-1-mc-fill-rally.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 450,
               "placeholder": false,
               "layout_override_reason": null
@@ -271,24 +287,27 @@
           "tiles": [
             {
               "tile_index": 1,
-              "clip_path": "clips/4-3a-forehand.mp4",
+              "clip_path": "clips/4-3a-mc-fill-forehand.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 270,
               "placeholder": false,
               "layout_override_reason": null
             },
             {
               "tile_index": 2,
-              "clip_path": "clips/4-3a-forehand.mp4",
+              "clip_path": "clips/4-3a-mc-fill-forehand.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 270,
               "placeholder": true,
               "layout_override_reason": null
             },
             {
               "tile_index": 3,
-              "clip_path": "clips/4-3a-forehand.mp4",
+              "clip_path": "clips/4-3a-mc-fill-forehand.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 270,
               "placeholder": true,
               "layout_override_reason": null
@@ -305,24 +324,27 @@
           "tiles": [
             {
               "tile_index": 1,
-              "clip_path": "clips/5-3b-uc-forehand.mp4",
+              "clip_path": "clips/5-3b-uc-fill-forehand.mp4",
               "anchor": "uc",
+              "fit": "fill",
               "clip_frames": 210,
               "placeholder": false,
               "layout_override_reason": null
             },
             {
               "tile_index": 2,
-              "clip_path": "clips/5-3b-uc-forehand.mp4",
+              "clip_path": "clips/5-3b-uc-fill-forehand.mp4",
               "anchor": "uc",
+              "fit": "fill",
               "clip_frames": 210,
               "placeholder": true,
               "layout_override_reason": null
             },
             {
               "tile_index": 3,
-              "clip_path": "clips/5-3b-uc-forehand.mp4",
+              "clip_path": "clips/5-3b-uc-fill-forehand.mp4",
               "anchor": "uc",
+              "fit": "fill",
               "clip_frames": 210,
               "placeholder": true,
               "layout_override_reason": null
@@ -339,16 +361,18 @@
           "tiles": [
             {
               "tile_index": 1,
-              "clip_path": "clips/6-2h-rally.mp4",
+              "clip_path": "clips/6-2h-mc-fill-rally.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 330,
               "placeholder": false,
               "layout_override_reason": null
             },
             {
               "tile_index": 2,
-              "clip_path": "clips/6-2h-rally.mp4",
+              "clip_path": "clips/6-2h-mc-fill-rally.mp4",
               "anchor": "mc",
+              "fit": "fill",
               "clip_frames": 330,
               "placeholder": true,
               "layout_override_reason": null

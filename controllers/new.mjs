@@ -2,6 +2,14 @@
 
 import { AceWeaverError, UsageError } from "../errors.mjs";
 import {
+  aceWeaverVersion,
+  FONT_DIR,
+  MONOGRAM_EXAMPLE_FILE,
+  MONOGRAM_FILE,
+  shownPath,
+  TEMPLATE_DIR,
+} from "../adapters/ace_weaver_paths.mjs";
+import {
   applyStep,
   assertDirectory,
   exists,
@@ -21,13 +29,6 @@ import {
 import { ERROR, WARNING } from "../log_strings.mjs";
 import { FFMPEG, inPublic, publicPath } from "../project_paths.mjs";
 import { FOLDER, QUESTION, RESULT } from "../strings.mjs";
-import {
-  FONT_DIR,
-  MONOGRAM_EXAMPLE_FILE,
-  MONOGRAM_FILE,
-  shownPath,
-  TEMPLATE_DIR,
-} from "../adapters/ace_weaver_paths.mjs";
 import { localDate } from "../helpers/date.mjs";
 import { noKeyboard } from "../adapters/terminal.mjs";
 import { offerToLists } from "./list_offer.mjs";
@@ -71,6 +72,7 @@ export function runNew({
   settingsFile = SETTINGS_FILE,
   choose = () => ({ answer: undefined, keyboard: false }),
   isFolder = isFolderOnDisk,
+  version = aceWeaverVersion(),
 }) {
   const lists = readKnownLists(settingsFile);
 
@@ -132,6 +134,7 @@ export function runNew({
     existing,
     name,
     signOffText: readSettings(settingsFile).sign_off_text,
+    version,
   });
 
   const demoPlan = demo

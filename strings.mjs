@@ -51,13 +51,14 @@ export const GUIDE = Object.freeze({
   ].join("\n"),
   labels: ({ known, sport, tokens }) => [
     "Label each clip by renaming it to:",
-    "  <n>-<layout>[-<anchor>]-<shot-types>.<ext>",
+    "  <n>-<layout>-<anchor>-<fit>-<shot-types>.<ext>",
     `  Layout      ${tokens.join(", ")}`,
-    "  Anchor      Optional. One of the 25 codes, such as uc or lc; mc when left out.",
+    "  Anchor      One of the 25 codes, such as mc, uc, or lc. mc is the middle.",
+    "  Fit         fill crops the clip to fill its tile; whole keeps the clip's shape.",
     "  Shot Types  One or more, joined by hyphens. The first is the primary one.",
     `              A new word is offered to the list. Known Shot Types${sport ? ` for ${sport}` : ""}:`,
     `              ${known.join(", ")}`,
-    "Example: 1-3ah-mc-serve.mp4",
+    "Example: 1-3ah-mc-fill-serve.mp4",
   ].join("\n"),
   slug: ({ example, sports, venues, sessionTypes }) => [
     `A slug is <sport>-<venue>-<session-type>${example ? `, such as ${example}` : ""}.`,
@@ -66,6 +67,14 @@ export const GUIDE = Object.freeze({
     `  Session Types: ${listOrNone(sessionTypes)}`,
     "For a sport, venue, or session type no list holds, add --sport=<sport>, --venue=<venue>, or --session-type=<type>.",
   ].join("\n"),
+});
+
+// Cells of the table `ace-weaver fix` prints when it brings an older project up
+// to date.
+export const MIGRATION = Object.freeze({
+  newTiles: 'Full Clip Names, Each Tile With a "fit"',
+  noFits: "No `tile_fits` List",
+  oldTiles: "Short Clip Names, or a Tile Without a Fit",
 });
 
 export const QUESTION = Object.freeze({

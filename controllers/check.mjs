@@ -2,6 +2,7 @@
 // and changes nothing. Where another command already detects a problem, the
 // check uses that command's detector, so a rule lives in one function.
 
+import { aceWeaverVersion } from "../adapters/ace_weaver_paths.mjs";
 import {
   allowedValuesFile,
   readAllowedValues,
@@ -59,6 +60,7 @@ export function runCheck({
   sceneSchemaFile = SCENE_SCHEMA_FILE,
   settingsFile = SETTINGS_FILE,
   typeCheck = runTypeCheck,
+  version = aceWeaverVersion(),
   videoExtensionsFile = VIDEO_EXTENSIONS_FILE,
 }) {
   const catalog = readShotTypes(settingsFile);
@@ -66,6 +68,7 @@ export function runCheck({
   const { findings, settings } = checkProjectFile(
     projectPath,
     readKnownLists(settingsFile),
+    version,
   );
   if (settings === null) {
     return findings;
@@ -87,7 +90,7 @@ export function runCheck({
  * Check `project.json`. Returns the findings and the settings, or `null` for
  * the settings when the file can't be read, since every later group needs them.
  */
-function checkProjectFile(projectPath, lists) {
+function checkProjectFile(projectPath, lists, version) {
   let settings;
   try {
     settings = JSON.parse(readText(publicPath(projectPath, PROJECT_FILE)));
@@ -104,7 +107,7 @@ function checkProjectFile(projectPath, lists) {
       ],
     };
   }
-  const findings = settingsFindings(settings, lists);
+  const findings = settingsFindings(settings, lists, version);
 
   return {
     settings: findings.some((f) => f.level === "error") ? null : settings,

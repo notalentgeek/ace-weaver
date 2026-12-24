@@ -1,5 +1,6 @@
 {
   "anchor_rows": { "t": "0%", "u": "25%", "m": "50%", "l": "75%", "b": "100%" },
   "anchor_columns": { "l": "0%", "nl": "25%", "c": "50%", "nr": "75%", "r": "100%" },
-  "layouts": ["1", "2h", "2v", "3a", "3b", "4", "sign-off"]
+  "layouts": ["1", "2h", "2v", "3a", "3b", "4", "sign-off"],
+  "tile_fits": ["fill", "whole"]
 }

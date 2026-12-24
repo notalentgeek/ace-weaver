@@ -3,6 +3,7 @@
 
 import {
   ACE_WEAVER_ROOT,
+  aceWeaverVersion,
   shownPath,
   userCacheDir,
   userConfigDir,
@@ -134,5 +135,11 @@ describe("userCacheDir", () => {
       userCacheDir({ env: {}, home: CONFIG.windowsHome, platform: "win32" }),
       `${CONFIG.windowsHome}\\AppData\\Local\\ace-weaver\\cache`,
     );
+  });
+});
+
+describe("aceWeaverVersion", () => {
+  test("gives the version in MAJOR.MINOR.PATCH form", LIMIT, () => {
+    assert.match(aceWeaverVersion(), /^\d+\.\d+\.\d+$/);
   });
 });

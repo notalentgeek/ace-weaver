@@ -294,6 +294,10 @@ export const SETTINGS = Object.freeze({
   fps: STANDARD.fps,
   sign_off_text: STANDARD.signOffText,
   extra_shot_types: [],
+  ace_weaver: {
+    created_with: STANDARD.version,
+    updated_with: STANDARD.version,
+  },
 });
 
 /**

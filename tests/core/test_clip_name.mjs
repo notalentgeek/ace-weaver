@@ -37,6 +37,7 @@ const allowedValues = JSON.parse(fs.readFileSync(ALLOWED_VALUES, "utf8"));
 const CONTEXT = {
   layouts: allowedValues.layouts,
   anchors: anchorCodes(allowedValues),
+  fits: allowedValues.tile_fits,
   known: [
     ...LISTS.shotTypes.sports[STANDARD.sport],
     ...LISTS.shotTypes.universal,
@@ -145,7 +146,8 @@ describe("labelInstructions", () => {
           `Known Shot Types for ${STANDARD.sport}:\n              ${known.join(", ")}\n`,
         ),
       );
-      assert.match(text, /<n>-<layout>\[-<anchor>\]-<shot-types>\.<ext>/);
+      assert.match(text, /<n>-<layout>-<anchor>-<fit>-<shot-types>\.<ext>/);
+      assert.match(text, /Fit {9}fill crops/);
     },
   );
 });
@@ -157,8 +159,11 @@ describe("parseClipName", () => {
     );
   }
 
-  // Token After the Number, and the Last Word Before the Extension
-  const token = (name) => stemOf(name).split("-")[1];
+  // Section at a Given Place of the Name, and the Last Word Before the
+  // Extension
+  const section = (name, place) => stemOf(name).split("-")[place];
+  const token = (name) => section(name, 1);
+  const FITS = allowedValues.tile_fits;
   const lastWord = (name) => stemOf(name).split("-").at(-1);
   const BAD = KEPT.badClipNames;
   const bad = [
@@ -174,8 +179,18 @@ describe("parseClipName", () => {
       BAD.signOffAsLayout,
       says(PROBLEM.unknownLayout(token(BAD.signOffAsLayout))),
     ],
+    [BAD.noAnchor, says(PROBLEM.unknownAnchor(section(BAD.noAnchor, 2)))],
+    [
+      BAD.lookalikeAnchor,
+      says(PROBLEM.unknownAnchor(section(BAD.lookalikeAnchor, 2))),
+    ],
+    [BAD.noFit, says(PROBLEM.unknownFit(section(BAD.noFit, 3), FITS))],
+    [
+      BAD.unknownFit,
+      says(PROBLEM.unknownFit(section(BAD.unknownFit, 3), FITS)),
+    ],
+    [BAD.anchorOnly, says(PROBLEM.unknownFit(undefined, FITS))],
     [BAD.noShotType, says(PROBLEM.noShotType)],
-    [BAD.anchorOnly, says(PROBLEM.noShotType)],
     [
       BAD.digitInShotType,
       says(PROBLEM.badShotType(lastWord(BAD.digitInShotType))),
@@ -237,10 +252,10 @@ describe("demoClipNames", () => {
   );
   test("labels the clips with the shot types in turn", LIMIT, () => {
     assert.deepEqual(names.slice(0, 4), [
-      `1-1-${a}.mp4`,
-      `2-2h-${b}.mp4`,
-      `3-2h-${c}.mp4`,
-      `4-2v-${a}.mp4`,
+      `1-1-mc-fill-${a}.mp4`,
+      `2-2h-mc-fill-${b}.mp4`,
+      `3-2h-mc-fill-${c}.mp4`,
+      `4-2v-mc-fill-${a}.mp4`,
     ]);
   });
 });
@@ -281,7 +296,10 @@ describe("parseClipNames", () => {
 
 describe("cleanClipName", () => {
   test("gives a kebab-case stem and a lowercase extension", LIMIT, () => {
-    assert.equal(cleanClipName("1-1 Drop_Shot.MOV"), "1-1-drop-shot.mov");
+    assert.equal(
+      cleanClipName("1-1-mc-fill Drop_Shot.MOV"),
+      "1-1-mc-fill-drop-shot.mov",
+    );
     assert.equal(cleanClipName(CLIPS.standard), CLIPS.standard);
   });
 });
@@ -369,7 +387,7 @@ describe("lastFramePath", () => {
 
 describe("parseClipNameLoose", () => {
   test("returns the layout and the whole shot type", LIMIT, () => {
-    assert.deepEqual(parseClipNameLoose("4-2v-drop-shot.mp4"), {
+    assert.deepEqual(parseClipNameLoose("4-2v-mc-fill-drop-shot.mp4"), {
       layout: "2v",
       shotType: "drop-shot",
     });

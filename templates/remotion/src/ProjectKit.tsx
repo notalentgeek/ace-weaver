@@ -179,6 +179,7 @@ export const BED_VOLUME = kitValues.BED_VOLUME;
 // value not chosen yet.
 
 export const SCENE_LAYOUTS = allowedValues.layouts as readonly SceneLayout[];
+export const TILE_FITS = allowedValues.tile_fits as readonly TileFit[];
 
 // Path Relative to `public/`, Like Every Path the Kit Loads
 export const PROJECT_PATH = "project.json";
@@ -201,6 +202,11 @@ const TILE_KEYS = ["placeholder", "layout_override_reason"] as const;
 // `layouts` in `allowed_values.json`; the Kit test compares the two.
 export type SceneLayout = "1" | "2h" | "2v" | "3a" | "3b" | "4" | "sign-off";
 
+// `fill` crops the clip to fill its tile. `whole` shrinks the tile to the
+// clip's own shape, centered in its slot, so the background shows around it.
+// Must match `tile_fits` in `allowed_values.json`, which the Kit test checks.
+export type TileFit = "fill" | "whole";
+
 // One of the 25 Anchor Codes, Such as `mc` or `lnl`
 export type AnchorCode =
   `${keyof typeof ANCHOR_ROWS}${keyof typeof ANCHOR_COLUMNS}`;
@@ -215,6 +221,7 @@ export type TileData = {
   // Path Relative to `public/`, Such as `clips/2-3ah-lc-serve.mp4`
   clip_path: string;
   anchor: AnchorCode;
+  fit: TileFit;
 
   // The clip's length in frames at the project's fps, written by
   // `ace-weaver render`. The tile shows its last-frame PNG from this
@@ -290,6 +297,12 @@ export type KitProps = {
 
   // Bed's Length in Whole Frames, Worked Out the Same Way
   bedFrames: number | null;
+
+  // Width divided by height of every clip a `whole` tile shows, keyed by
+  // `clip_path`. Filled by `calculateMetadata`, and absent until it has run.
+  // Optional, so one `Root.tsx` suits this Kit and a Kit older than the fit,
+  // which `ace-weaver fix` leaves in a project it brings up to date.
+  clipAspects?: Record<string, number> | null;
 
   // Text beside the monogram, from `project.json`; `null` until it is read.
   signOffText: string | null;
@@ -465,6 +478,12 @@ export const calculateMetadata: CalculateMetadataFunction<KitProps> = async ({
           `${where} has anchor ${JSON.stringify(tile.anchor)}, not one of the ${ANCHOR_CODES.length} codes`,
         );
       }
+      if (!TILE_FITS.includes(tile.fit)) {
+        failScene(
+          scenePath,
+          `${where} has fit ${JSON.stringify(tile.fit)}, not one of ${TILE_FITS.join(", ")}`,
+        );
+      }
       if (!Number.isInteger(tile.clip_frames) || tile.clip_frames < 1) {
         failScene(
           scenePath,
@@ -534,6 +553,24 @@ export const calculateMetadata: CalculateMetadataFunction<KitProps> = async ({
     );
   }
 
+  // Measured after the checks, so every `fit` is already a known value. Each
+  // clip is read once, however many tiles show it.
+  const wholeClips = new Set(
+    timeline.scenes.flatMap((scene) =>
+      scene.tiles
+        .filter((tile) => tile.fit === "whole")
+        .map((tile) => tile.clip_path),
+    ),
+  );
+  const clipAspects: Record<string, number> = {};
+  for (const clipPath of wholeClips) {
+    clipAspects[clipPath] = await measureAspect(
+      scenePath,
+      clipPath,
+      abortSignal,
+    );
+  }
+
   return {
     durationInFrames: expectedStart,
     fps,
@@ -542,6 +579,7 @@ export const calculateMetadata: CalculateMetadataFunction<KitProps> = async ({
       timeline: { ...timeline, background, bed },
       backgroundFrames,
       bedFrames,
+      clipAspects,
       signOffText,
     },
   };
@@ -657,6 +695,41 @@ async function measureSeconds(
   }
 
   return seconds;
+}
+
+/**
+ * Return a clip's width divided by its height, as the clip shows on screen. A
+ * file that can't be loaded or carries no size stops the render with its path.
+ *
+ * `width` and `height` come after the file's rotation tag is applied;
+ * `parseMedia` reports the size before rotation separately, as
+ * `unrotatedWidth` and `unrotatedHeight`.
+ */
+async function measureAspect(
+  scenePath: string,
+  clipPath: string,
+  signal: AbortSignal,
+): Promise<number> {
+  const controller = mediaParserController();
+  const abort = () => controller.abort();
+  signal.addEventListener("abort", abort);
+  let dimensions: { width: number; height: number } | null;
+  try {
+    ({ dimensions } = await parseMedia({
+      src: staticFile(clipPath),
+      fields: { dimensions: true },
+      controller,
+    }));
+  } catch {
+    return failScene(scenePath, `clip ${clipPath} could not be loaded`);
+  } finally {
+    signal.removeEventListener("abort", abort);
+  }
+  if (dimensions === null || dimensions.width <= 0 || dimensions.height <= 0) {
+    return failScene(scenePath, `clip ${clipPath} has no picture size`);
+  }
+
+  return dimensions.width / dimensions.height;
 }
 
 /**
@@ -1477,6 +1550,48 @@ export function getTileRect(layout: TileLayout, tileIndex: number): TileRect {
   }
 }
 
+/**
+ * Return the largest box with the clip's `aspect`, width divided by height,
+ * that fits inside `slot`, centered in it. A clip wider than the slot keeps the
+ * slot's width, and a taller one keeps its height. The sizes are whole pixels.
+ */
+export function fitRect(slot: TileRect, aspect: number): TileRect {
+  const height = Math.min(slot.w / aspect, slot.h);
+  const w = Math.round(height * aspect);
+  const h = Math.round(height);
+
+  return {
+    x: slot.x + (slot.w - w) / 2,
+    y: slot.y + (slot.h - h) / 2,
+    w,
+    h,
+  };
+}
+
+/**
+ * Return the box a tile is drawn in: its slot for `fill`, and the clip's own
+ * shape inside the slot for `whole`. A `whole` tile without a measured aspect
+ * throws, because drawing it as `fill` would crop the clip without a word.
+ */
+export function tileRect(
+  layout: TileLayout,
+  tile: TileData,
+  clipAspects: KitProps["clipAspects"],
+): TileRect {
+  const slot = getTileRect(layout, tile.tile_index);
+  if (tile.fit === "fill") {
+    return slot;
+  }
+  const aspect = clipAspects?.[tile.clip_path];
+  if (aspect === undefined) {
+    throw new Error(
+      `${tile.clip_path} has fit whole but no measured aspect; give the composition the Kit's calculateMetadata.`,
+    );
+  }
+
+  return fitRect(slot, aspect);
+}
+
 // ------------------------------------------------------------
 // ADHD Border
 // ------------------------------------------------------------
@@ -1744,6 +1859,7 @@ type SceneViewProps = {
   index: number;
   frame: number;
   fps: number;
+  clipAspects: KitProps["clipAspects"];
 };
 
 export function Deliverable(props: KitProps) {
@@ -1770,6 +1886,7 @@ export function Deliverable(props: KitProps) {
           index={index}
           frame={frame}
           fps={fps}
+          clipAspects={props.clipAspects}
         />
       ))}
       {props.preview && (
@@ -1834,7 +1951,13 @@ export function isSceneOnScreen(
   );
 }
 
-function SceneView({ scenes, index, frame, fps }: SceneViewProps) {
+function SceneView({
+  scenes,
+  index,
+  frame,
+  fps,
+  clipAspects,
+}: SceneViewProps) {
   const scene = scenes[index];
 
   // `isSceneOnScreen` already excluded the sign-off.
@@ -1851,7 +1974,7 @@ function SceneView({ scenes, index, frame, fps }: SceneViewProps) {
         <Tile
           key={tile.tile_index}
           tile={tile}
-          rect={getTileRect(layout, tile.tile_index)}
+          rect={tileRect(layout, tile, clipAspects)}
           seed={borderSeed(scene.scene_index, tile.tile_index)}
           firstFrame={firstFrame}
           onScreenFrames={onScreenFrames}

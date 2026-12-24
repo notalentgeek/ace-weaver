@@ -8,6 +8,7 @@ import {
   lastFrameName,
   parseClipName,
 } from "./clip_name.mjs";
+import { compareVersions } from "./migrate.mjs";
 import {
   DELIVERABLE_CEILING_SECONDS,
   DELIVERABLE_WARNING_SECONDS,
@@ -26,8 +27,11 @@ import path from "node:path";
 // Settings
 // ------------------------------------------------------------
 
-/** Check the values of `project.json`, and name each part no list holds. */
-export function settingsFindings(settings, lists) {
+/**
+ * Check the values of `project.json`, and name each part no list holds.
+ * `version` is the running `ace-weaver`'s, which the stamp is compared with.
+ */
+export function settingsFindings(settings, lists, version) {
   const missing = PROJECT_KEYS.filter((key) => !(key in settings));
   if (missing.length > 0) {
     return [
@@ -76,20 +80,39 @@ export function settingsFindings(settings, lists) {
   if (findings.length > 0) {
     return findings;
   }
+  const stamp = settings.ace_weaver;
+  if (stamp === undefined) {
+    return [finding("error", PROJECT_FILE, PROBLEM.noStamp, FIX.runFix)];
+  }
+  const stampFindings =
+    typeof stamp.updated_with === "string" &&
+    compareVersions(stamp.updated_with, version) > 0
+      ? [
+          finding(
+            "warning",
+            PROJECT_FILE,
+            PROBLEM.newerStamp(stamp.updated_with, version),
+            FIX.updateAceWeaver(stamp.updated_with),
+          ),
+        ]
+      : [];
   const name = {
     sport: settings.sport,
     venue: settings.venue,
     sessionType: settings.session_type,
   };
 
-  return unlistedNameParts(name, lists).map(({ kind, value }) =>
-    finding(
-      "warning",
-      PROJECT_FILE,
-      PROBLEM.unlistedPart(kind, value),
-      FIX.runFixToOffer,
+  return [
+    ...stampFindings,
+    ...unlistedNameParts(name, lists).map(({ kind, value }) =>
+      finding(
+        "warning",
+        PROJECT_FILE,
+        PROBLEM.unlistedPart(kind, value),
+        FIX.runFixToOffer,
+      ),
     ),
-  );
+  ];
 }
 
 // ------------------------------------------------------------
@@ -109,6 +132,7 @@ export function clipFindings(
   const context = {
     layouts: allowed.layouts,
     anchors: anchorCodes(allowed),
+    fits: allowed.tile_fits,
     known,
   };
   const names = [...files].sort(NUMBERED_ORDER.compare);
@@ -184,6 +208,7 @@ export function shotTypeFindings(
   const context = {
     layouts: allowed.layouts,
     anchors: anchorCodes(allowed),
+    fits: allowed.tile_fits,
     known: readWith,
   };
   const findings = [];

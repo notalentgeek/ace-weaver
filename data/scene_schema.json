@@ -307,6 +307,7 @@
         "tile_index",
         "clip_path",
         "anchor",
+        "fit",
         "clip_frames",
         "placeholder",
         "layout_override_reason"
@@ -320,7 +321,7 @@
         },
         "clip_path": {
           "type": "string",
-          "description": "Relative to the project folder, such as clips/2-3a-lc-serve.mp4."
+          "description": "Relative to the project folder, such as clips/2-3a-lc-fill-serve.mp4."
         },
         "anchor": {
           "type": "string",
@@ -352,6 +353,14 @@
             "br"
           ],
           "description": "Row letter then column letters, such as mc or lnl."
+        },
+        "fit": {
+          "type": "string",
+          "enum": [
+            "fill",
+            "whole"
+          ],
+          "description": "fill crops the clip to fill its tile; whole shrinks the tile to the clip's own shape, centered in its slot."
         },
         "clip_frames": {
           "type": "integer",

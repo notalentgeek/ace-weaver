@@ -141,6 +141,7 @@ describe("planNew", () => {
     date,
     name,
     signOffText: STANDARD.signOffText,
+    version: STANDARD.version,
   };
 
   test(
@@ -255,7 +256,7 @@ describe("planNew", () => {
     });
   });
   test(
-    "project.json holds the five name parts, then fps 30, the sign-off text, and empty extra shot types, in that order",
+    "project.json holds the five name parts, then fps 30, the sign-off text, empty extra shot types, and the version stamp, in that order",
     LIMIT,
     () => {
       const plan = planNew({
@@ -274,9 +275,12 @@ describe("planNew", () => {
         fps: STANDARD.fps,
         sign_off_text: STANDARD.signOffText,
         extra_shot_types: [],
+        ace_weaver: {
+          created_with: STANDARD.version,
+          updated_with: STANDARD.version,
+        },
       });
-      assert.deepEqual(Object.keys(settings), [...PROJECT_KEYS]);
-      assert.deepEqual(Object.keys(settings), PROJECT_KEYS);
+      assert.deepEqual(Object.keys(settings), [...PROJECT_KEYS, "ace_weaver"]);
     },
   );
   test(

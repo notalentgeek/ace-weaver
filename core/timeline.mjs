@@ -77,6 +77,7 @@ export function buildTimeline({ clips, compId, fps, title }) {
         tile_index: j + 1,
         clip_path: t.path,
         anchor: t.anchor,
+        fit: t.fit,
         clip_frames: t.frames,
         placeholder: t.placeholder,
         layout_override_reason: null,
