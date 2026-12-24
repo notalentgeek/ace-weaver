@@ -8,6 +8,10 @@ Usage:
                  [--date=<YYYY-MM-DD>] [--dry-run]
   ace-weaver enumerate [--dry-run]
   ace-weaver scenes [--force] [--dry-run]
+  ace-weaver background <sketch-folder> [--seconds=<s>] [--name=<stem>]
+                        [--dry-run]
+  ace-weaver bed <recipe.scd> [--name=<stem>] [--allow-crackle] [--no-fold]
+                 [--dry-run]
   ace-weaver fps [<n> | auto] [--dry-run]
   ace-weaver extract-last-frame [--dry-run]
   ace-weaver compositions [--dry-run]
@@ -61,7 +65,28 @@ Commands:
              scenes, add the sign-off, and write scenes/scenes.json. Any bad
              name stops it before any change, listing every bad name. Then
              print a prompt to copy into a chat, such as Claude or ChatGPT,
-             which arranges the scenes.
+             which arranges the scenes. --dry-run writes nothing and still
+             prints the prompt.
+  background Render the Processing sketch in <sketch-folder> to
+             backgrounds/<stem>.mp4 at 30 fps, never overwriting an earlier
+             file: a taken name gets _v2, then _v3. The length is the
+             longest deliverable rounded up to a whole 10 s, or --seconds.
+             The stem is the sketch folder's name, or --name. The sketch
+             must hold <folder name>.pde and read RENDER_FRAMES,
+             RENDER_OUTPUT, and RENDER_FPS. Needs processing and xvfb-run
+             on the machine; the frames are stitched with the project's
+             FFmpeg.
+  bed        Render the SuperCollider recipe <recipe.scd> in Docker, in
+             render/bed-check/<recipe>/, then fold its 35 s into a seamless
+             30 s bed in audio/<stem>.wav: the last 5 s are added onto the
+             first 5 s, and the length and the join are checked. A failed
+             check writes no bed. The recipe's recordNRT path must be
+             rendered/<recipe>.wav. A recipe whose \crackle doesn't set amp
+             0.0 is refused, unless --allow-crackle. --no-fold copies the
+             render as it is. The stem is the recipe's name, or --name, and
+             a taken name gets _v2, then _v3. Writes render/bed-check/
+             <recipe>/<recipe>_x3.wav, three loops to listen to once. The
+             first run builds the ace-weaver-supercollider image.
   fps        Alone, print the target frame rate of
              every deliverable. With <n>, set it to a whole number of 30 or
              more. With auto, set it to the lowest clip rate, rounded to the
@@ -266,6 +291,8 @@ Requirements:
 
 import { ACE_WEAVER_FILE } from "./adapters/ace_weaver_paths.mjs";
 import { AceWeaverError, UsageError } from "./errors.mjs";
+import { backgroundCommand } from "./commands/background.mjs";
+import { bedCommand } from "./commands/bed.mjs";
 import { checkCommand } from "./commands/check.mjs";
 import { cleanCommand } from "./commands/clean.mjs";
 import { compositionsCommand } from "./commands/compositions.mjs";
@@ -294,6 +321,8 @@ import fs from "node:fs";
 // A route checks its options, calls a controller, prints the result, and
 // returns the exit status.
 const ROUTES = Object.freeze({
+  background: backgroundCommand,
+  bed: bedCommand,
   check: checkCommand,
   clean: cleanCommand,
   compositions: compositionsCommand,

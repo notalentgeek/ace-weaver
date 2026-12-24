@@ -27,6 +27,22 @@ const notAProject = (folder, file) => `\`${folder}\` isn't an \`ace-weaver\` pro
 const takes = (command, actions, value) => `\`${command}\` takes ${actions}, not ${value}.`;
 
 export const ERROR = Object.freeze({
+  // Backgrounds and Beds
+  bedNoChunks: "The render has no `fmt` or no `data` chunk.",
+  bedNotWav: "The render isn't a WAV file.",
+  noFrames: "The sketch wrote no frames. It must read `RENDER_FRAMES` and `RENDER_OUTPUT`.",
+  bedBits: (bits) => `The render has ${bits}-bit samples, and only 16, 24, or 32 are read.`,
+  bedClick: (join, percent, limit) => `The join is a click: a step of ${join} from the last sample to the first, over the bed's ${percent}th-percentile step of ${limit}.`,
+  bedClips: (sample) => `The fold clips at sample ${sample}, because the start and the ringing tail add up past full scale. Lower the recipe's master level.`,
+  bedLength: (have, expected) => `The bed has ${have} samples, not ${expected}.`,
+  bedLoud: (file) => `\`${file}\` has a \`\\crackle\` without amp 0.0. Set its amp to 0.0, or pass \`--allow-crackle\` for a bed that is never normalized.`,
+  bedNoRender: (file, expected) => `The render wrote no file at \`${file}\`. Make the recipe's \`recordNRT\` path \`${expected}\`.`,
+  bedNotPcm: (tag) => `The render isn't integer PCM, because its format tag is ${tag}.`,
+  bedRate: (rate, expected) => `The render is ${rate} Hz, and a bed is ${expected} Hz.`,
+  bedTooShort: (have, need) => `The render has ${have} samples, and the fold needs ${need}: the loop plus its ringing tail.`,
+  noRecipe: (file) => missing(file),
+  noSketch: (folder, name) => `\`${folder}\` has no \`${name}\`. Processing needs a \`.pde\` named after its folder.`,
+
   // Clips and Scene Files
   noLabeledClip: "No labeled clip is in `public/clips/`.",
   noSceneFile: "`public/scenes/` has no scene file. Run `ace-weaver scenes` first.",
@@ -45,15 +61,18 @@ export const ERROR = Object.freeze({
   noCommand: "No command was given. Run `ace-weaver help` for the commands.",
   noWizardAction: `Choose ${ORDER_ACTIONS}.`,
   unknownRenderAction: "`render` takes `stop`, `status`, or nothing. Run `ace-weaver render` inside the project folder.",
+  backgroundTakesOne: (count) => takes("background", "one sketch folder", counted(count, "argument")),
   badDate: (value) => mustBe("--date", "a real day as YYYY-MM-DD", value),
   badFrameRate: (lowest, value) => mustBe("fps", `a whole number of ${lowest} or more, or \`auto\``, value),
   badIndex: (value) => mustBe("--index", "a whole number from 1", value),
   badRenderNumber: (name, lowest, value) => mustBe(`--${name}`, `a whole number of ${lowest} or more`, value),
   badSceneNumbers: (value) => mustBe("--scenes", "scene numbers such as 4,7,11", value),
+  badSeconds: (value) => mustBe("--seconds", "a number of seconds above 0", value),
   badVideoNumbers: (value) => mustBe("--videos", "deliverable numbers such as 1,3,5", value),
   badWipRootNumber: (count, value) => (count === 0
     ? "No WIP root is set, so there is no number to choose. Run `ace-weaver config wip-roots add <folder>` first."
     : `The WIP root must be a number from 0 to ${count - 1}, not \`${value}\`.`),
+  bedTakesOne: (count) => takes("bed", "one recipe file", counted(count, "argument")),
   fpsTakesOne: (count) => takes("fps", "one value, a whole number or `auto`", count),
   needsProjectFolder: (command) => `\`${command}\` needs a project folder.`,
   newTakesOneSlug: (count) => takes("new", "one slug", `${count} arguments`),
@@ -127,10 +146,13 @@ export const ERROR = Object.freeze({
 
   // Outside Programs
   badProbeRate: (rate) => `ffprobe gave the frame rate \`${rate}\`, which isn't a fraction.`,
+  dockerFailed: (target, reason) => `Docker failed on \`${target}\`: ${sentence(reason)}`,
   ffmpegFailed: (target, reason) => `FFmpeg failed on \`${target}\`: ${sentence(reason)}`,
   noProbeJson: (clip) => `ffprobe gave no JSON for \`${clip}\`.`,
   packagesMissing: (file, folder) => `${missing(file)} Run \`npm ci --no-bin-links\` in \`${folder}\` first.`,
   probeFailed: (clip, reason) => `ffprobe failed on \`${clip}\`: ${sentence(reason)}`,
+  processingFailed: (target, reason) => `Processing failed on \`${target}\`: ${sentence(reason)}`,
+  supercolliderFailed: (target, reason) => `SuperCollider failed on \`${target}\`: ${sentence(reason)}`,
 
   // Project
   renameNeedsAPart: "`rename` needs at least one of `--index`, `--date`, `--sport`, `--venue`, and `--session-type`.",

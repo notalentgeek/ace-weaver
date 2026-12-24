@@ -104,6 +104,16 @@ export const RESULT = Object.freeze({
   dryRunNew: (folder) => `${DRY_RUN} Run without \`--dry-run\` to create \`${folder}\`.\n`,
   dryRunScenes: (count, seconds) => `${DRY_RUN} The scene file would hold ${counted(count, "body scene")}, ${seconds} s.\n`,
 
+  // `ace-weaver background` and `ace-weaver bed`
+  backgroundDone: (output) => `Wrote \`${output}\`.`,
+  backgroundPlan: (sketch, seconds, fps, output) => `Rendering \`${sketch}\` for ${seconds} s at ${fps} fps into \`${output}\`.`,
+  bedCopied: (output) => `Wrote \`${output}\`, copied as rendered, with no fold and no checks.`,
+  bedDone: (output, listen) => `Wrote \`${output}\`. Play \`${listen}\` once: three loops, 90 s, so every join is heard.`,
+  bedJoin: (join, percent, limit) => `Join: a step of ${join}, inside the bed's ${percent}th-percentile step of ${limit}.`,
+  bedLength: (samples, seconds, rate) => `Length: ${samples} samples, ${seconds} s at ${rate} Hz.`,
+  bedPlan: (recipe, work, output) => `Rendering \`${recipe}\` in \`${work}\`, folded into \`${output}\`.`,
+  frameCount: (count) => `The sketch wrote ${counted(count, "frame")}.`,
+
   // `ace-weaver check`
   noProblems: "No problems were found.",
   finding: (level, place, problem) => `${capitalize(level)}: \`${place}\` ${sentence(problem)}`,

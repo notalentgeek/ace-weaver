@@ -20,6 +20,38 @@ export const LOUDNESS_TARGET_LUFS = -14;
 export const TRUE_PEAK_LIMIT_DBTP = -2.5;
 
 // ------------------------------------------------------------
+// Background and Bed
+// ------------------------------------------------------------
+
+// Remotion plays a video by time, not by frame number, so a 30 fps background
+// suits a project at any frame rate.
+export const BACKGROUND_FPS = 30;
+
+// A background is rendered to the longest deliverable rounded up to a whole
+// 10 s, so it never ends before the composition does.
+export const BACKGROUND_STEP_SECONDS = 10;
+
+// A bed recipe renders the 30 s loop plus 5 s for its reverb and echo to ring
+// out. 30 s is 900 frames at 30 fps and 1,323,000 samples at 44.1 kHz, so a
+// loop ends on a frame and on a sample.
+export const BED_LOOP_SECONDS = 30;
+export const BED_SAMPLE_RATE = 44100;
+export const BED_TAIL_SECONDS = 5;
+
+// The join may be no larger than this percentile of the bed's own
+// sample-to-sample steps. A click is a step far outside the music's usual
+// range, and a smooth join sits inside it.
+export const BED_JOIN_PERCENTILE = 0.999;
+
+export const SUPERCOLLIDER_IMAGE = "ace-weaver-supercollider";
+
+// A 180 s background is 5,400 frames, which Processing draws in well under an
+// hour. The first `docker build` of the SuperCollider image downloads it.
+export const PROCESSING_TIMEOUT_SECONDS = 3600;
+export const SUPERCOLLIDER_TIMEOUT_SECONDS = 600;
+export const DOCKER_BUILD_TIMEOUT_SECONDS = 1800;
+
+// ------------------------------------------------------------
 // Demo Media
 // ------------------------------------------------------------
 

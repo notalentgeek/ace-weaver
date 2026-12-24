@@ -22,6 +22,7 @@ import {
   makeTempFolder,
   move,
   projectTestFiles,
+  readBytes,
   readCompositionTemplates,
   readText,
   remove,
@@ -32,6 +33,7 @@ import {
   searchText,
   symlinksUnder,
   takeRenderLock,
+  writeBytes,
   writeText,
 } from "../../adapters/file_system.mjs";
 import {
@@ -225,6 +227,24 @@ describe("writeText", () => {
     fs.mkdirSync(`${file}.part`);
     assert.throws(() => writeText(file, ""));
     assert.equal(fs.readFileSync(file, "utf8"), CONTENT.standard);
+  });
+});
+
+describe("writeBytes", () => {
+  test("replaces the bytes and leaves no second file", LIMIT, () => {
+    const dir = tempDir();
+    const file = path.join(dir, PROJECT_FILE);
+    writeBytes(file, Buffer.from(CONTENT.standard));
+    assert.equal(fs.readFileSync(file, "utf8"), CONTENT.standard);
+    assert.deepEqual(fs.readdirSync(dir), [PROJECT_FILE]);
+  });
+});
+
+describe("readBytes", () => {
+  test("returns the file's bytes as they are", LIMIT, () => {
+    const file = path.join(tempDir(), PROJECT_FILE);
+    fs.writeFileSync(file, CONTENT.standard);
+    assert.deepEqual(readBytes(file), Buffer.from(CONTENT.standard));
   });
 });
 

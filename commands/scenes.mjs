@@ -34,8 +34,11 @@ export function scenesCommand({
     stdout.write(RESULT.dryRunScenes(body, seconds));
   } else {
     stdout.write(RESULT.wroteScenes(scenePath, body, seconds));
-    stdout.write(GUIDE.arrangeScenes(prompt));
   }
+
+  // The dry run prints the prompt too, so the `/draft-composition` Skill can
+  // read its rules without writing the scene file.
+  stdout.write(GUIDE.arrangeScenes(prompt));
 
   return 0;
 }

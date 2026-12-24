@@ -68,4 +68,22 @@ describe("scenesCommand", () => {
       assert.ok(prompt.endsWith(last));
     },
   );
+  test(
+    "a dry run prints the prompt too, and writes no scene file",
+    LIMIT,
+    () => {
+      const project = fakeProject({ [CLIPS.standard]: "" }, DERIVED.folderName);
+      const result = run(["scenes", "--dry-run"], {
+        cwd: project,
+        measure: () => CLIPS.frames,
+      });
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, / START: /);
+      assert.match(result.stdout, / END: /);
+      assert.equal(
+        fs.existsSync(path.join(project, "public", "scenes", "scenes.json")),
+        false,
+      );
+    },
+  );
 });

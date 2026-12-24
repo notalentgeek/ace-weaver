@@ -3,7 +3,12 @@
 
 import { describe, test } from "node:test";
 import { ERROR, says } from "../test-helpers/wording.mjs";
-import { KEPT, SPEC, STANDARD } from "../test-helpers/fixture_values.mjs";
+import {
+  KEPT,
+  MEDIA,
+  SPEC,
+  STANDARD,
+} from "../test-helpers/fixture_values.mjs";
 import { LIMIT, SETTINGS_DEFAULT } from "../test-helpers/tools.mjs";
 import {
   parseCommandLine,
@@ -12,6 +17,7 @@ import {
   parseIndex,
   parseRootNumber,
   parseScenesOption,
+  parseSeconds,
   parseVideosOption,
   refuseArguments,
   renderPassOn,
@@ -202,5 +208,21 @@ describe("renderPassOn", () => {
     assert.deepEqual(renderPassOn({ tries: "1", "dry-run": false }), [
       "--tries=1",
     ]);
+  });
+});
+
+describe("parseSeconds", () => {
+  test("is null when --seconds isn't given", LIMIT, () =>
+    assert.equal(parseSeconds(undefined), null),
+  );
+  test("accepts a number above 0, whole or not", LIMIT, () => {
+    for (const text of MEDIA.goodSecondsTexts) {
+      assert.equal(parseSeconds(text), Number(text));
+    }
+  });
+  test("refuses zero, a negative, text, and an exponent", LIMIT, () => {
+    for (const text of MEDIA.badSecondsTexts) {
+      assert.throws(() => parseSeconds(text), says(ERROR.badSeconds), text);
+    }
   });
 });

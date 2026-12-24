@@ -182,6 +182,45 @@ export function lastFrameArgs(clip, png, wholeClip = false) {
 }
 
 // ------------------------------------------------------------
+// Background Frames
+// ------------------------------------------------------------
+
+/**
+ * Return FFmpeg's arguments that stitch the numbered PNG frames a sketch wrote
+ * into an mp4 at `fps`. `yuv420p` keeps the file playable everywhere.
+ */
+export function stitchFramesArgs({ folder, fps, output }) {
+  return [
+    "-v",
+    "error",
+    "-y",
+    "-framerate",
+    String(fps),
+    "-start_number",
+    "1",
+    "-i",
+    path.join(folder, "frame_%04d.png"),
+    "-c:v",
+    "libx264",
+    "-pix_fmt",
+    "yuv420p",
+    "-r",
+    String(fps),
+    output,
+  ];
+}
+
+/** Stitch a sketch's frames with the project's FFmpeg, or throw. */
+export function stitchFrames(projectPath, args) {
+  const result = runProgram(path.join(projectPath, FFMPEG), args, {
+    timeoutSeconds: FINISH_TIMEOUT_SECONDS,
+  });
+  if (result.status !== 0) {
+    throw new AceWeaverError(ERROR.ffmpegFailed(args.at(-1), result.reason));
+  }
+}
+
+// ------------------------------------------------------------
 // Finish Passes
 // ------------------------------------------------------------
 

@@ -80,6 +80,18 @@ export function publicPath(projectPath, ...parts) {
 // Render Folder
 // ------------------------------------------------------------
 
+// `ace-weaver background` draws a sketch's frames here, and deletes them once
+// they are stitched.
+export const BACKGROUND_FRAMES_FOLDER = path.join(
+  "render",
+  "_background_frames",
+);
+
+// `ace-weaver bed` renders a recipe here, outside `public/`, because Remotion
+// copies all of `public/` on every render. The raw render and the listening
+// file stay until `/wrap-video` deletes the folder.
+export const BED_CHECK_FOLDER = path.join("render", "bed-check");
+
 export const PREVIEW_FOLDER = path.join("render", "test_preview");
 
 // The lock keeps a second render of one project from starting.

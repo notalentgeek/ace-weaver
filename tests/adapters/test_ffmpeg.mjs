@@ -23,12 +23,15 @@ import {
   probeClip,
   selfTestAudioArgs,
   selfTestBatchArgs,
+  stitchFrames,
+  stitchFramesArgs,
 } from "../../adapters/ffmpeg.mjs";
 import { clipFrames } from "../../core/timeline.mjs";
 import {
   CLIPS,
   CONTENT,
   KEPT,
+  MEDIA,
   PATHS,
   RENDER,
   SCRATCH,
@@ -653,4 +656,39 @@ describe("countFrames", { ...NEEDS_PACKAGES }, () => {
       assert.equal(countFrames(project, PATHS.absent), null);
     },
   );
+});
+
+describe("stitchFramesArgs", () => {
+  test(
+    "reads the numbered frames at the rate and writes yuv420p",
+    LIMIT,
+    () => {
+      const args = stitchFramesArgs({
+        folder: MEDIA.framesFolder,
+        fps: SPEC.BACKGROUND_FPS,
+        output: MEDIA.output,
+      });
+      assert.ok(args.includes(path.join(MEDIA.framesFolder, "frame_%04d.png")));
+      assert.deepEqual(
+        args.slice(args.indexOf("-framerate"), args.indexOf("-framerate") + 2),
+        ["-framerate", String(SPEC.BACKGROUND_FPS)],
+      );
+      assert.ok(args.includes("yuv420p"));
+      assert.equal(args.at(-1), MEDIA.output);
+    },
+  );
+});
+
+describe("stitchFrames", () => {
+  test("a failed stitch is an error naming the output", LIMIT, () => {
+    const project = tempDir();
+    const ffmpeg = path.join(project, FFMPEG);
+    fs.mkdirSync(path.dirname(ffmpeg), { recursive: true });
+    fs.writeFileSync(ffmpeg, "#!/bin/sh\nexit 1\n");
+    fs.chmodSync(ffmpeg, 0o755);
+    assert.throws(
+      () => stitchFrames(project, ["-y", MEDIA.output]),
+      AceWeaverError,
+    );
+  });
 });

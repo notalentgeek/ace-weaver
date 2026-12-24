@@ -198,6 +198,29 @@ export function tempDir() {
 }
 
 /**
+ * Run `body` with a fake program `name` first on `PATH`. The fake records its
+ * arguments, one per line, in the returned `argsFile`, then exits with
+ * `status`. `PATH` is restored afterwards.
+ */
+export function withFakeProgram(name, status, body) {
+  const dir = tempDir();
+  const argsFile = path.join(dir, "args.txt");
+  const program = path.join(dir, name);
+  fs.writeFileSync(
+    program,
+    `#!/bin/sh\nprintf '%s\\n' "$@" > '${argsFile}'\nexit ${status}\n`,
+  );
+  fs.chmodSync(program, 0o755);
+  const saved = process.env.PATH;
+  process.env.PATH = `${dir}${path.delimiter}${saved}`;
+  try {
+    return body(argsFile);
+  } finally {
+    process.env.PATH = saved;
+  }
+}
+
+/**
  * Write the invented `LISTS` as a temporary `settings.json`, and return it as
  * the override a command takes. No test reads the real settings.
  */

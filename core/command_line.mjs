@@ -19,6 +19,8 @@ import { UsageError } from "../errors.mjs";
 // Usage block in the header of `ace_weaver.mjs` lists the same options, and a
 // test compares the two. An error message prints the options in this order.
 export const COMMAND_OPTIONS = Object.freeze({
+  background: ["seconds", "name", "dry-run"],
+  bed: ["name", "allow-crackle", "no-fold", "dry-run"],
   check: [],
   clean: ["yes", "dry-run"],
   compositions: ["dry-run"],
@@ -67,6 +69,7 @@ const INDEX_PATTERN = /^[1-9]\d*$/;
 
 // Every Option of the Command Line, With Its Type for `parseArgs()`
 export const OPTION_TYPES = Object.freeze({
+  "allow-crackle": { type: "boolean" },
   concurrency: { type: "string" },
   date: { type: "string" },
   demo: { type: "boolean" },
@@ -77,9 +80,12 @@ export const OPTION_TYPES = Object.freeze({
   help: { type: "boolean" },
   "in-unit": { type: "boolean" },
   index: { type: "string" },
+  name: { type: "string" },
+  "no-fold": { type: "boolean" },
   retries: { type: "string" },
   root: { type: "string" },
   scenes: { type: "string" },
+  seconds: { type: "string" },
   "session-type": { type: "string" },
   sport: { type: "string" },
   tries: { type: "string" },
@@ -121,10 +127,12 @@ export function parseCommandLine(argv) {
   }
   const [command, ...positionals] = parsed.positionals;
   const options = {
+    "allow-crackle": false,
     "dry-run": false,
     demo: false,
     force: false,
     help: false,
+    "no-fold": false,
     yes: false,
     ...parsed.values,
   };
@@ -220,6 +228,21 @@ export function parseRootNumber(text, roots) {
  */
 export function parseScenesOption(text) {
   return numberList(text, ERROR.badSceneNumbers);
+}
+
+/**
+ * Turn `--seconds` text into a number above 0, or return `null` when it isn't
+ * given. Raises `UsageError` on any other text.
+ */
+export function parseSeconds(text) {
+  if (text === undefined) {
+    return null;
+  }
+  if (!/^\d+(\.\d+)?$/.test(text) || Number(text) === 0) {
+    throw new UsageError(ERROR.badSeconds(text));
+  }
+
+  return Number(text);
 }
 
 /**

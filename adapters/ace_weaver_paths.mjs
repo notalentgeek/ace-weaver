@@ -22,8 +22,15 @@ export function aceWeaverVersion() {
 
   return JSON.parse(fs.readFileSync(file, "utf8")).version;
 }
+
 export const DATA_DIR = path.join(ACE_WEAVER_ROOT, "data");
 export const FONT_DIR = path.join(DATA_DIR, "fonts");
+
+// The recipe of the Docker image `ace-weaver bed` renders a recipe in.
+export const SUPERCOLLIDER_IMAGE_DIR = path.join(
+  DATA_DIR,
+  "supercollider-image",
+);
 export const TEMPLATE_DIR = path.join(ACE_WEAVER_ROOT, "templates", "remotion");
 
 export const TEMPLATE_ALLOWED_VALUES_FILE = path.join(

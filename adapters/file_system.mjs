@@ -54,6 +54,11 @@ export function isFolderOnDisk(target) {
   return fs.existsSync(target) && fs.statSync(target).isDirectory();
 }
 
+/** Return the bytes of a file, such as a WAV render. */
+export function readBytes(file) {
+  return fs.readFileSync(file);
+}
+
 /**
  * Return the text of the two template files that each project's `Root.tsx` and
  * thin files are written from, as `{ root, thin }`.
@@ -73,14 +78,19 @@ export function readText(file) {
 }
 
 /**
- * Write `text` to a file, replacing what it held. The text goes to a second
+ * Write `bytes` to a file, replacing what it held. The bytes go to a second
  * file that then takes the name, so a run cut off half-way leaves the old file
  * whole instead of half a new one.
  */
-export function writeText(file, text) {
+export function writeBytes(file, bytes) {
   const part = `${file}.part`;
-  fs.writeFileSync(part, text);
+  fs.writeFileSync(part, bytes);
   fs.renameSync(part, file);
+}
+
+/** Write `text` to a file the same way as `writeBytes()`. */
+export function writeText(file, text) {
+  writeBytes(file, text);
 }
 
 // ------------------------------------------------------------

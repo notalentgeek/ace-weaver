@@ -61,6 +61,16 @@ export const SPEC = freeze({
   MEMORY_MAX: "5G",
   CPU_WEIGHT: 20,
   OFFTHREAD_CACHE_BYTES: 134217728,
+  BACKGROUND_FPS: 30,
+  BACKGROUND_STEP_SECONDS: 10,
+  BED_LOOP_SECONDS: 30,
+  BED_SAMPLE_RATE: 44100,
+  BED_TAIL_SECONDS: 5,
+  BED_JOIN_PERCENTILE: 0.999,
+  SUPERCOLLIDER_IMAGE: "ace-weaver-supercollider",
+  PROCESSING_TIMEOUT_SECONDS: 3600,
+  SUPERCOLLIDER_TIMEOUT_SECONDS: 600,
+  DOCKER_BUILD_TIMEOUT_SECONDS: 1800,
 });
 
 const slug = `${STANDARD.sport}-${STANDARD.venue}-${STANDARD.sessionType}`;
@@ -746,6 +756,44 @@ export const RENDER = freeze({
   envHome: "/home/alex",
   node: "/usr/bin/node",
   aceWeaverPath: "/ace-weaver/ace_weaver.mjs",
+});
+
+// Invented background and bed inputs. `deliverableSeconds` rounds up to
+// `backgroundSeconds`, the next whole 10 s.
+export const MEDIA = freeze({
+  folder: "/project/public/audio",
+  workFolder: "/work",
+  framesFolder: "/work/frames",
+  buildFolder: "/work/build",
+  sketchFolder: "/sketches",
+  recipeFolder: "/recipes",
+  imageFolder: "/image",
+  output: "/out/background.mp4",
+  otherName: "full",
+  user: "7:7",
+  badSeconds: "0",
+  goodSecondsTexts: ["150", "7.5"],
+  badSecondsTexts: ["0", "-5", "ten", "1e3", ""],
+  files: { raw: "raw.wav", bed: "bed.wav", listen: "x3.wav" },
+  stem: "dusk",
+  extension: ".wav",
+  sketch: "paper_dots_ripple_portrait",
+  deliverableSeconds: [74.1, 146.3],
+  backgroundSeconds: 150,
+  wholeSeconds: [80],
+  frameNames: ["frame_0001.png", "frame_0002.png", "notes.txt"],
+
+  // A quiet tone. 441 Hz has whole cycles in 30 s (13,230); the broken tone
+  // has a quarter cycle left over, so it ends at its peak and jumps back to
+  // zero at the join.
+  tone: { amplitude: 100_000, wholeHz: 441, brokenHz: 441 + 0.25 / 30 },
+  recipes: {
+    none: "SynthDef(\\pad, { Out.ar(0, SinOsc.ar(220)) }).add;",
+    silentAfter:
+      "SynthDef(\\crackle, { |amp = 0.0| Out.ar(0, Dust2.ar(9) * amp) }).add;",
+    silentBefore: "var amp = 0.0; // for \\crackle",
+    loud: "SynthDef(\\crackle, { |amp = 0.4| Out.ar(0, Dust2.ar(9) * amp) }).add;",
+  },
 });
 
 /** Freeze `value` and everything inside it. */
