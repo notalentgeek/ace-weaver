@@ -10,12 +10,12 @@ import assert from "node:assert/strict";
 describe("scenePrompt", () => {
   test("fills every blank", LIMIT, () => {
     const filled = scenePrompt(
-      "{{CEILING_SECONDS}} {{SIGN_OFF_SECONDS}} {{FPS}} {{SCENE_FILE}}",
+      "{{CEILING_SECONDS}} {{SIGN_OFF_SECONDS}} {{WARNING_SECONDS}} {{FPS}} {{SCENE_FILE}}",
       { fps: STANDARD.fps, sceneText: CONTENT.standard },
     );
     assert.equal(
       filled,
-      `${SPEC.DELIVERABLE_CEILING_SECONDS} ${SPEC.SIGN_OFF_SECONDS} ${STANDARD.fps} ${CONTENT.standard.trimEnd()}`,
+      `${SPEC.DELIVERABLE_CEILING_SECONDS} ${SPEC.SIGN_OFF_SECONDS} ${SPEC.DELIVERABLE_WARNING_SECONDS} ${STANDARD.fps} ${CONTENT.standard.trimEnd()}`,
     );
   });
   test("copies a dollar sign as it is", LIMIT, () => {

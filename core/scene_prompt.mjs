@@ -1,6 +1,10 @@
 // Fills the prompt that asks a chat to arrange the scenes of a project.
 
-import { DELIVERABLE_CEILING_SECONDS, SIGN_OFF_SECONDS } from "../values.mjs";
+import {
+  DELIVERABLE_CEILING_SECONDS,
+  DELIVERABLE_WARNING_SECONDS,
+  SIGN_OFF_SECONDS,
+} from "../values.mjs";
 
 /**
  * Return the prompt with every `{{NAME}}` filled. `sceneText` is the text of
@@ -12,6 +16,7 @@ export function scenePrompt(template, { fps, sceneText }) {
     FPS: fps,
     SCENE_FILE: sceneText.trimEnd(),
     SIGN_OFF_SECONDS,
+    WARNING_SECONDS: DELIVERABLE_WARNING_SECONDS,
   };
 
   // A function, because `$` in a replacement text has a meaning of its own.

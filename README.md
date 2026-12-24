@@ -612,7 +612,8 @@ A 9-frame slide, with scene 2 running from frame 450 to 750 and its clip 300 fra
 - **What the Chat Can't Do** — See the clips. It judges them by name and length, so `ace-weaver preview` is where a person checks the result.
 - **What the Chat Sees** — The clip names, the clip lengths, the sport, the venue, and the date.
 - **Afterwards** — Save the files in `scenes/`, then run `ace-weaver retime`, `ace-weaver fix`, `ace-weaver compositions`, `ace-weaver check`, and `ace-weaver preview`. `ace-weaver retime` works out the frame numbers, and `ace-weaver check` finds a wrong value.
-- **To Change the Rules** — Edit `data/scene-prompt.txt`.
+- **Two Parts** — Part A holds the rules for a good video. Part B holds what the chat replies, then the frame rate and the scene file.
+- **To Change the Rules** — Edit Part A of `data/scene-prompt.txt`.
 
 ## Examples A and B
 

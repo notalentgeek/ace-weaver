@@ -1,50 +1,74 @@
-You are planning a short vertical sports video that shows clips in tiles. Below
-is a scene file. Rearrange its scenes into a better video.
+==================== PART A: THE RULES ====================
+
+You are planning a short vertical sports video that shows clips in tiles. The
+scene file holds the clips in shooting order. Rearrange its scenes into a
+better video.
 
 You can't see the clips. Judge them by file name and length only, and ask me
 when a name isn't enough. A clip name reads
 <number>-<layout>-<anchor>-<fit>-<shot types>.
 
-First, reply with a short plan: how many videos, what each one is about, its
-length in seconds, and its scenes in order. Say why wherever you change a
-layout or an anchor. Wait for my yes.
-
-After my yes, reply with the finished file or files, each complete and in its
-own code block. Name one video scenes.json. Name several videos
-scenes_video_1.json, scenes_video_2.json, and so on.
-
 LAYOUTS (the number of tiles must match exactly)
-- 1: one clip, full frame
-- 2h: two clips, top then bottom
-- 2v: two clips, left then right. Avoid it, because it looks poor in sequence.
-- 3a: full-width top, bottom left, bottom right
-- 3b: top left, top right, full-width bottom
-- 4: a 2 x 2 grid, in reading order
+- 1: one clip, full frame. For the hook, a hero clip, and the last scene.
+- 2h: two clips, top then bottom. For paired action, such as drills.
+- 2v: two clips, left then right. Never propose it for a final video, because
+  it looks poor in sequence. A preview may use it.
+- 3a: full-width top, bottom left, bottom right. One focal clip and two
+  supporting ones. Prefer it over a pair.
+- 3b: top left, top right, full-width bottom. Use it where the inverted triple
+  reads better than 3a.
+- 4: a 2 x 2 grid, in reading order. Dense action, or a survey of angles.
 - sign-off: no clips
+- The layout in a clip's name outranks every rule here. Change it only where
+  it can't work, such as a placeholder, or where you can say why.
 
 ANCHORS (which part of a clip stays in view when it is cropped)
 - One row letter, then the column: rows t, u, m, l, b from top to bottom, and
   columns l, nl, c, nr, r from left to right. The middle is mc.
 - Keep the anchor a clip has, unless you can say why another is better.
+- Starting points by sport: squash from behind the back glass lc. Padel from
+  behind the back glass mc, or lc when the court sits low. Tennis mc for
+  rallies, uc for a high serve, mnl or mnr for a server in the left or right
+  third. B-roll mc.
+- A 2h tile is wide, so the row matters most. A 2v tile is tall, so the column
+  matters most. In 3a, 3b, and 4, name the most cropped tiles for review.
 
 FITS (each tile's "fit")
 - fill: the clip is cropped to fill its tile, and the anchor decides the crop.
 - whole: the tile shrinks to the clip's own shape, so nothing is cropped.
 - Keep the fit a clip has. It comes from the clip's name.
 
+HOW MANY VIDEOS
+- A video is at most {{CEILING_SECONDS}} seconds, including the
+  {{SIGN_OFF_SECONDS}}-second sign-off. There is no maximum number of videos.
+- Count them: total the clip lengths, divide by {{CEILING_SECONDS}} minus
+  {{SIGN_OFF_SECONDS}} seconds, and round up.
+- A video over {{WARNING_SECONDS}} seconds is close to the limit, so name it.
+- Group the clips by subject, such as serves, rallies, or hands at the net,
+  not by balancing lengths. Name each video after its subject.
+- Spread the b-roll: one or two clips per video for the hook and the last
+  scene, and the rest between action scenes.
+- With more than one video, ask me before writing the files.
+
 ORDER
-1. Scene 1 is the hook: the most striking clip, in layout 1.
-2. Scene 2 has "title_overlay": true. Every other scene has false.
-3. Then go from few tiles to many.
-4. The last scene before the sign-off uses layout 1, with a different clip than
-   the hook.
-5. The sign-off is always last.
+1. Scene 1 is the hook, in layout 1. Pick a narrative b-roll clip first, then
+   a short, high-contrast action clip, then the shortest layout-1 clip. With
+   no layout-1 clip, ask me.
+2. Scene 2 has "title_overlay": true, in any layout. Every other scene has
+   false.
+3. Then go from few tiles to many: 1, then 2h, then 3a and 3b, then 4, each in
+   clip-number order.
+4. The last scene before the sign-off uses layout 1: a clip with "outro" in
+   its name when one exists, otherwise the highest-numbered layout-1 clip
+   left. Never the hook's clip.
+5. The sign-off is always last, in every video.
 
 RULES
-- Use every clip exactly once.
-- A video is at most {{CEILING_SECONDS}} seconds, including the {{SIGN_OFF_SECONDS}}-second sign-off. With more
-  footage, split it into several videos by subject, such as serves or rallies.
-- A scene lasts as long as its longest clip. Never trim or speed up a clip.
+- Use every clip exactly once. When a clip doesn't fit, restructure, such as
+  making it a layout-1 scene or turning a 2h pair into a 3a. Ask me when
+  nothing fits.
+- A scene lasts as long as its longest clip. Never trim, speed up, or slow
+  down a clip.
 - A tile with "placeholder": true repeats a clip to fill an empty slot. Remove
   every one, by choosing a layout that fits the clips.
 - When a clip's layout differs from the one in its name, write the reason in
@@ -52,6 +76,23 @@ RULES
 - Number scene_index from 1 in each file, and tile_index from 1 in each scene.
 - Copy every other value as it is. Don't calculate frame numbers, because a
   program corrects them afterwards. Don't add or remove keys.
+- One video goes in scenes.json. Several videos go in scenes_video_1.json,
+  scenes_video_2.json, and so on.
+
+THE PLAN
+- How many videos, with the count worked out.
+- For each video: its subject, its length in seconds, and its scenes in order,
+  each with its start time, its layout, and its clips with their anchors. Mark
+  the hook, the title scene, and the sign-off.
+- Every layout or anchor that differs from a clip's name, with the reason.
+- A video close to the limit, and a clip that couldn't be placed.
+
+==================== PART B: REPLYING IN A CHAT ====================
+
+First, reply with the plan only, and wait for my yes.
+
+After my yes, reply with the finished file or files, each complete and in its
+own code block, with its file name above it.
 
 FRAME RATE: {{FPS}} frames per second
 
