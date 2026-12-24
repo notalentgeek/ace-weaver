@@ -63,6 +63,7 @@ export const COMMAND_OPTIONS = Object.freeze({
   ],
   retime: ["dry-run"],
   scenes: ["force", "dry-run"],
+  version: [],
 });
 
 const INDEX_PATTERN = /^[1-9]\d*$/;
@@ -90,6 +91,7 @@ export const OPTION_TYPES = Object.freeze({
   sport: { type: "string" },
   tries: { type: "string" },
   venue: { type: "string" },
+  version: { type: "boolean" },
   videos: { type: "string" },
   yes: { type: "boolean", short: "y" },
 });
@@ -133,11 +135,15 @@ export function parseCommandLine(argv) {
     force: false,
     help: false,
     "no-fold": false,
+    version: false,
     yes: false,
     ...parsed.values,
   };
   if (options.help) {
     return { command: "help", positionals: [], options };
+  }
+  if (options.version) {
+    return { command: "version", positionals: [], options };
   }
   if (command === undefined) {
     throw new UsageError(ERROR.noCommand);

@@ -92,7 +92,7 @@ function usageProblems(
       }
     }
   }
-  const used = new Set(["help", ...Object.values(commands).flat()]);
+  const used = new Set(["help", "version", ...Object.values(commands).flat()]);
   problems.push(
     ...Object.keys(types)
       .filter((flag) => !used.has(flag))
@@ -143,6 +143,16 @@ describe("main", () => {
     assert.match(result.stderr, /^Created .*settings\.json\.example/);
     assert.ok(fs.existsSync(settingsFile));
     assert.equal(run(["config", "venues"], { settingsFile }).stderr, "");
+  });
+  test("`version` and `--version` print the version and exit 0", LIMIT, () => {
+    const { version } = JSON.parse(
+      fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+    );
+    for (const argv of [["version"], ["--version"]]) {
+      const result = run(argv);
+      assert.equal(result.status, 0);
+      assert.equal(result.stdout, `${version}\n`);
+    }
   });
   test(
     "`help` prints the file header to standard output and exits 0",

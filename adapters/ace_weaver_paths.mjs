@@ -31,6 +31,7 @@ export const SUPERCOLLIDER_IMAGE_DIR = path.join(
   DATA_DIR,
   "supercollider-image",
 );
+
 // The Skills `ace-weaver new` copies into each project's `.claude/skills/`, so
 // Claude Code finds them when a session starts in the project folder.
 export const SKILLS_DIR = path.join(ACE_WEAVER_ROOT, ".claude", "skills");

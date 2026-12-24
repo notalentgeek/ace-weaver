@@ -141,6 +141,9 @@ describe("parseCommandLine", () => {
     assert.equal(options["dry-run"], true);
     assert.equal(options.force, false);
   });
+  test("--version turns any command line into version", LIMIT, () =>
+    assert.equal(parseCommandLine(["--version"]).command, "version"),
+  );
   test("--help turns any command into help", LIMIT, () => {
     assert.equal(parseCommandLine(["render", "--help"]).command, "help");
   });

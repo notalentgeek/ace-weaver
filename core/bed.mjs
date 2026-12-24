@@ -10,7 +10,10 @@ import path from "node:path";
  * under `name`, or the recipe's name, never overwriting an earlier bed.
  * `exists` answers whether a path is taken.
  *
- * bedPaths({ projectPath: "/p", recipe: "/r/dusk.scd", name: null }, () => false)
+ * bedPaths(
+ *   { projectPath: "/p", recipe: "/r/dusk.scd", name: null },
+ *   () => false,
+ * )
  * -> { stem: "dusk", work: "/p/render/bed-check/dusk",
  *      copy: "/p/render/bed-check/dusk/dusk.scd",
  *      raw: "/p/render/bed-check/dusk/rendered/dusk.wav",

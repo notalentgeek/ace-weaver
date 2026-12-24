@@ -19,6 +19,7 @@ This is a fixed table — don't add rows.
 
 - **What Counts as Breaking** — A clip name, a scene file, a `project.json`, a command, or a flag that worked before stops working without a change by hand or by `ace-weaver fix`.
 - **Why 0.y.z Still** — Semantic Versioning promises nothing before 1.0.0. 1.0.0 is for when the clip-name grammar, the scene schema, and the commands have shipped several projects without a breaking change.
+- **`ace-weaver version` Prints It** — `ace-weaver --version` does the same.
 - **0.2.0 Was Breaking** — Clip names gained the mandatory anchor and fit, and the scene file the required `fit` key. `ace-weaver fix` migrates a 0.1.0 project.
 
 ## Requirements

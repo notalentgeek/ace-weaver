@@ -36,6 +36,7 @@ Usage:
   ace-weaver config <list> [move <n|name> <to> | sort | order <name>...]
                     [--dry-run]
   ace-weaver help
+  ace-weaver version
 
 Every command but new, config, and help runs on the current folder, which must
 be a project folder ace-weaver new made: one holding public/project.json. The
@@ -206,6 +207,8 @@ Commands:
              <name>...` puts the names first in that order, the rest after them
              in their old order. A new value joins the end of its list.
   help       Print this text.
+  version    Print the version of ace-weaver, such as 0.2.0. --version does
+             the same.
 
 Arguments:
   <slug>  <sport>-<venue>-<session-type> in lowercase kebab-case, such as
@@ -290,7 +293,10 @@ Requirements:
   Node.js 22 or later, built-in modules only. Linux.
 */
 
-import { ACE_WEAVER_FILE } from "./adapters/ace_weaver_paths.mjs";
+import {
+  ACE_WEAVER_FILE,
+  aceWeaverVersion,
+} from "./adapters/ace_weaver_paths.mjs";
 import { AceWeaverError, UsageError } from "./errors.mjs";
 import { backgroundCommand } from "./commands/background.mjs";
 import { bedCommand } from "./commands/bed.mjs";
@@ -363,6 +369,11 @@ export function main(
     const { command, options, positionals } = parseCommandLine(argv);
     if (command === "help") {
       stdout.write(helpText());
+
+      return 0;
+    }
+    if (command === "version") {
+      stdout.write(`${aceWeaverVersion()}\n`);
 
       return 0;
     }

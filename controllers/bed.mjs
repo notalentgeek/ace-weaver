@@ -43,6 +43,7 @@ export function runBed({
   if (dryRun) {
     return [plan, RESULT.dryRun];
   }
+
   // `sclang` can't create `rendered/`, and it exits with 0 when it can't open
   // its output file, so the folder is made first.
   makeFolder(path.dirname(paths.raw));
@@ -86,7 +87,7 @@ export function prepareSupercolliderImage() {
   }
 }
 
-/** Fold the render into the bed and the listening file, and return the lines. */
+/** Fold the render into the bed and the listening file; return the lines. */
 export function foldRender(paths) {
   const { bed, listen, lines } = foldBed(readBytes(paths.raw));
   writeBytes(paths.output, bed);
