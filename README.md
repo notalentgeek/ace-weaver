@@ -27,6 +27,8 @@ This is a fixed table — don't add rows.
 - **Linux** — `ace-weaver` is developed and tested on Ubuntu only. It isn't tested on macOS or Windows yet. The code has paths for both, such as the settings folder, but a render there runs without a memory limit, and on Windows it may not run at all.
 - **About 600 MB per Project, and 600 MB Once** — For the packages of Remotion. The first project downloads them into `~/.cache/ace-weaver/`, and every project copies them from there. `ace-weaver clean` deletes a project's copy after delivery.
 - **Google Chrome** — Optional. Without it, Remotion downloads its own headless Chrome.
+- **Processing and `xvfb-run`** — Only for `ace-weaver background`, which runs a sketch headless with `processing cli`.
+- **Docker** — Only for `ace-weaver bed`, which renders a SuperCollider recipe in the `ace-weaver-supercollider` image it builds on first use.
 
 ## Getting Started
 
@@ -72,6 +74,7 @@ For your own videos, open `~/.config/ace-weaver/settings.json`, which the first 
 
 The code has four layers, and each layer calls only the next: `ace_weaver.mjs` → `commands/` → `controllers/` → `core/` and `adapters/`. Every layer may also call `helpers/`. `tests/test_import_rule.mjs` fails when a file breaks the order.
 
+- **`.claude/skills/`** — The Claude Code Skills for making a video with `ace-weaver`. `ace-weaver new` copies them into every project. See "The Skills" below.
 - **`ace_weaver.mjs`** — The entry point. It picks the route for a command. The file's header is the text `ace-weaver help` prints, and a test fails when the header's `Usage:` block and the parser disagree on a command or a flag.
 - **`commands/`** — The routes, one file per command. A route checks the options, calls a controller, and prints the result.
 - **`controllers/`** — The steps of each command, in order. A controller reads through an adapter, asks the core, and acts through an adapter.
@@ -79,7 +82,7 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
   - **`render_launch.mjs`** — How both start safely: the checks, the lock, the systemd unit, and the stop question.
   - **`render_batches.mjs`** — How batches are rendered: the skips, the retries, and the render log.
 - **`core/`** — The decisions. Plain values in, plain values out, and never a file or a program.
-- **`adapters/`** — Everything outside `ace-weaver`: files, FFmpeg, Remotion, systemd, the terminal, and `settings.json`.
+- **`adapters/`** — Everything outside `ace-weaver`: files, FFmpeg, Remotion, systemd, Processing, SuperCollider, Docker, the terminal, and `settings.json`.
   - **`adapters/program.mjs`** — The only file that starts a program, always with a time limit.
   - **`adapters/data/`** — One file per list in `data/`, which reads, checks, and writes it.
   - **`adapters/project/`** — One file per kind of file in a video project, which reads, checks, and writes it.
@@ -89,6 +92,7 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
   - **`sort_orders.mjs`** — The two sort orders.
 - **`data/`** — Every file the code reads that isn't code.
   - **`fonts/`** — The ten title fonts and Space Grotesk, one folder per family, each with its license. `ace-weaver new` copies them into every project.
+  - **`supercollider-image/Dockerfile`** — The recipe of the Docker image `ace-weaver bed` renders a recipe in.
   - **`project_files.json`** — What each project file is for, and what `ace-weaver render` does without it. Documentation only: no code reads the file.
   - **`scene-prompt.txt`** — The prompt `ace-weaver scenes` prints for a chat. Each `{{NAME}}` is a blank that `core/scene_prompt.mjs` fills.
   - **`scene_schema.json`** — The JSON Schema of the scene file, matching "Every Key" below, plus one tile-count rule per layout. `tests/core/test_schema.mjs` checks the example and both README examples against it, with a validator for only the keywords the schema uses.
@@ -227,24 +231,48 @@ ace-weaver config monogram ~/Pictures/my-logo.svg
 **The Files a Render Reads Live in `public/`**:
 
 - **Inside `public/`** — `audio/`, `backgrounds/`, `clips/`, `fonts/`, `scenes/`, `monogram.svg`, and `project.json`. In this README, `clips/`, `scenes/`, `fonts/`, and `project.json` mean the ones inside `public/`.
-- **Beside `public/`** — `raw/`, `remotion/`, `render/`, and `resolve/`.
+- **Beside `public/`** — `.claude/skills/`, `raw/`, `remotion/`, `render/`, and `resolve/`.
 - **Why** — Remotion copies its whole public folder to a temporary folder on every render call, so raw footage and finished renders stay outside it.
 - **Set Once, in `remotion/remotion.config.ts`** — `Config.setPublicDir("../public")`, so Remotion Studio and every render read the same folder without a `--public-dir` flag.
 - **Scene Files Name Media Relative to `public/`** — Such as `clips/1-1-mc-fill-rally.mp4`. **Each command takes only its own options**, so `ace-weaver scenes --sport=tennis` is a usage error that names `--force` and `--dry-run`, the two options `ace-weaver scenes` takes.
 
-1. **`ace-weaver new [<slug>]`** — Creates `<index>-<date>-<slug>/` in the WIP root chosen from `settings.json`, or in the folder `--root` names, with the project folders, a copy of `templates/remotion/` without `node_modules/`, a copy of `fonts/` with every license in `public/fonts/`, the sign-off logo in `public/monogram.svg`, and `public/project.json`. Then it copies Remotion and `ffmpeg-static` into the project's `remotion/node_modules/` from `~/.cache/ace-weaver/`, downloading them there first with `npm ci --no-bin-links` when they're missing. The slug is `<sport>-<venue>-<session-type>`. The index defaults to the highest sibling index plus 1, and the date to today; `--index` and `--date` set them by hand. See "The Project File" below for how the slug is split.
+1. **`ace-weaver new [<slug>]`** — Creates `<index>-<date>-<slug>/` in the WIP root chosen from `settings.json`, or in the folder `--root` names, with the project folders, a copy of `templates/remotion/` without `node_modules/`, a copy of the Skills in `.claude/skills/`, a copy of `fonts/` with every license in `public/fonts/`, the sign-off logo in `public/monogram.svg`, and `public/project.json`. Then it copies Remotion and `ffmpeg-static` into the project's `remotion/node_modules/` from `~/.cache/ace-weaver/`, downloading them there first with `npm ci --no-bin-links` when they're missing. The slug is `<sport>-<venue>-<session-type>`. The index defaults to the highest sibling index plus 1, and the date to today; `--index` and `--date` set them by hand. See "The Project File" below for how the slug is split.
 2. **Export the Clips** — Export the cut clips from a video editor, such as DaVinci Resolve, into the flat `clips/` folder.
 3. **`ace-weaver enumerate [--dry-run]`** — Sorts every video in `clips/` by its name in lowercase kebab-case, reading numbers as numbers, renames each to `<n>-.<ext>`, and prints the label pattern with the project's shot types. Labels already in the names are dropped, and a second run changes nothing.
 4. **Label Each Clip** — By filling in the name, per "Clip Names" below.
 5. **`ace-weaver scenes`** — Checks every name, lowercases the names on disk, measures every clip, and writes `scenes/scenes.json`. The sport, the venue, and the date in `project.json` build the composition id and the title. An existing `scenes.json` stops it unless `--force` is given, because the file may hold your own edits.
-6. **Arrange the Scenes** — Choose the opening clip and the order, split a long project into several deliverables, and replace the placeholder tiles. Edit the scene file by hand, or copy the prompt `ace-weaver scenes` prints into a chat, such as Claude or ChatGPT. See "Arranging Scenes in a Chat" below.
-7. **Add the Background and the Bed** — Save one background video in `backgrounds/` and one music file in `audio/` per deliverable. Then set `background` and `bed` in each scene file, such as `backgrounds/background.mp4` and `audio/bed.wav`. `ace-weaver scenes` leaves both `null`, and `ace-weaver render` refuses `null`.
+6. **Arrange the Scenes** — Choose the opening clip and the order, split a long project into several deliverables, and replace the placeholder tiles. Edit the scene file by hand, copy the prompt `ace-weaver scenes` prints into a chat, such as Claude or ChatGPT, or run the `/draft-composition` Skill in Claude Code. See "Arranging Scenes in a Chat" and "The Skills" below.
+7. **Add the Background and the Bed** — One background video in `backgrounds/` and one music file in `audio/` per deliverable. Then set `background` and `bed` in each scene file, such as `backgrounds/background.mp4` and `audio/bed.wav`. `ace-weaver scenes` leaves both `null`, and `ace-weaver render` refuses `null`. Any video and any wav work, and 2 commands make them from code:
+   - **`ace-weaver background <sketch-folder> [--seconds=<s>] [--name=<stem>] [--dry-run]`** — Renders a portrait Processing sketch to `backgrounds/<stem>.mp4` at 30 fps. The length is the longest deliverable rounded up to a whole 10 s, unless `--seconds` sets it. The sketch draws its frames under `render/`, the project's FFmpeg stitches them, and the frames are deleted. The sketch must hold `<folder name>.pde` and read `RENDER_FRAMES`, `RENDER_OUTPUT`, and `RENDER_FPS`. The starter in `.claude/skills/draft-background-visual/` shows how. Keep a sketch in `backgrounds/recipe/`, beside the video it makes.
+   - **`ace-weaver bed <recipe.scd> [--name=<stem>] [--allow-crackle] [--no-fold] [--dry-run]`** — Renders a SuperCollider recipe in Docker, in `render/bed-check/<recipe>/`, outside `public/`. The recipe renders 35 s: the 30 s loop plus 5 s of ringing. `ace-weaver bed` adds the last 5 s onto the first 5 s and cuts the file to exactly 30 s. Then it checks the length and the join, and writes `audio/<stem>.wav` only when both pass. The recipe's `recordNRT` path must be `rendered/<recipe>.wav`, and a recipe whose `\crackle` doesn't set amp 0.0 is refused unless `--allow-crackle`, because loudness normalization turns its ticks into clicks. `render/bed-check/<recipe>/<recipe>_x3.wav` holds 3 loops to listen to once. Keep a recipe in `audio/recipe/`.
+   - **Neither Overwrites** — A taken name gets `_v2`, then `_v3`, so 2 renders can be compared.
 8. **`ace-weaver preview`** — Renders only the scenes with several tiles, to check the crops before the long render. `ace-weaver check` reports every problem without rendering.
 9. **`ace-weaver render`** — Renders every deliverable into three files in `render/`: the plain one, `_normalized.mp4` with even loudness, and `_declicked.mp4`, the one to publish. Before each render it measures every clip again and extracts the `<stem>-last.png` of every clip a scene uses, the frame a tile holds after its clip ends. `ace-weaver extract-last-frame` runs that extraction by hand. It also rewrites the thin deliverable files and `Root.tsx` from the scene files, which `ace-weaver compositions` does by hand; a thin file no scene file names is listed and deleted only on a person's yes.
    - **`ace-weaver render --videos=1,3,5`** — Renders, checks, and finishes only the deliverables it names, in project order. One number works too, and a number the project doesn't have stops the command before anything renders. `ace-weaver preview` takes the same option. A problem in another deliverable doesn't stop the render, and the files of the others stay as they are.
    - **Run It Again After Any Change** — A batch is one 10 s part of a video. `ace-weaver render` keeps a finished batch only while nothing it shows or plays has changed, so an edited scene costs only its own batches, and a stopped render goes on where it ended. `_fingerprints.json` beside the batches holds what each one was made from.
    - **Exit Status** — 1 when a video isn't finished, in a terminal render. A render in a systemd unit runs on its own, so look at `ace-weaver render status`.
    - **The Free Space Is Checked First** — Remotion's temporary files for one batch go to `~/.cache/ace-weaver-render/<index>-<code>/`, on the local disk even when the project sits on an external drive. With less free than 27 MB per frame of a batch, 8.1 GB at 30 fps, `ace-weaver render` and `ace-weaver preview` warn, name both sizes, and ask whether to stop. The warning is also in the status file, so `ace-weaver render status` shows it.
+
+## The Skills
+
+**`.claude/skills/` holds the Claude Code Skills that make a video with `ace-weaver`, from labeled clips to an archived project.** Each Skill holds the instructions for the steps that need a judgement, such as the order of the scenes or the mood of a bed. Every mechanical step is an `ace-weaver` command the Skill runs.
+
+| Skill                       | Does                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------- |
+| `/build-video`              | Writes the scene file, plans the deliverables, builds the assets, renders the preview |
+| `/draft-composition`        | Plans the deliverables and their scenes, following Part A of `data/scene-prompt.txt`  |
+| `/draft-background-visual`  | Writes portrait Processing sketches, with a palette sampled from the clips            |
+| `/render-background-visual` | Renders a sketch with `ace-weaver background`                                         |
+| `/draft-background-sound`   | Writes a SuperCollider recipe for a seamless 30 s bed                                 |
+| `/render-background-sound`  | Renders a recipe with `ace-weaver bed`                                                |
+| `/wrap-video`               | Deletes the spare render tries and the logs, then archives the project                |
+
+This is a living-document table — add rows as new contexts are identified.
+
+- **Every Project Gets a Copy** — `ace-weaver new` copies `.claude/skills/` into the project's `.claude/skills/`, and nothing else into `.claude/`. A Skill file the project already has is kept, so a project's own edits survive, and the project keeps the Skills it was made with.
+- **Claude Code Finds Them by Folder** — A session started in the `ace-weaver` folder or in a project folder loads that folder's `.claude/skills/`.
+- **Only `.claude/skills/` Is Tracked** — Claude Code writes its own files in `.claude/` while it runs, such as `settings.local.json` and `worktrees/`. `.gitignore` ignores all of `.claude/` except `skills/`, so those never reach Git.
+- **The Starters Travel With Their Skills** — `draft-background-visual/paper_dots_ripple_portrait/` and `draft-background-sound/liquid_dnb_bed.scd` are complete examples a Skill copies from.
 
 ## Keeping Names in Sync
 
@@ -611,6 +639,7 @@ A 9-frame slide, with scene 2 running from frame 450 to 750 and its clip 300 fra
 - **What the Chat Does** — It proposes a plan first, then returns one finished file per video after a yes.
 - **What the Chat Can't Do** — See the clips. It judges them by name and length, so `ace-weaver preview` is where a person checks the result.
 - **What the Chat Sees** — The clip names, the clip lengths, the sport, the venue, and the date.
+- **A Dry Run Prints It Too** — `ace-weaver scenes --dry-run --force` writes nothing and still prints the prompt, which is how `/draft-composition` reads the rules.
 - **Afterwards** — Save the files in `scenes/`, then run `ace-weaver retime`, `ace-weaver fix`, `ace-weaver compositions`, `ace-weaver check`, and `ace-weaver preview`. `ace-weaver retime` works out the frame numbers, and `ace-weaver check` finds a wrong value.
 - **Two Parts** — Part A holds the rules for a good video. Part B holds what the chat replies, then the frame rate and the scene file.
 - **To Change the Rules** — Edit Part A of `data/scene-prompt.txt`.

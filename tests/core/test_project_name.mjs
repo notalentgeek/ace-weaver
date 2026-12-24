@@ -188,7 +188,7 @@ describe("planNew", () => {
     },
   );
   test(
-    "plans the project folder, four subfolders, public/ with five folders, the template, the fonts, the monogram, and project.json in that order",
+    "plans the project folder, four subfolders, public/ with five folders, the template, the Skills, the fonts, the monogram, and project.json in that order",
     LIMIT,
     () => {
       const plan = planNew({
@@ -213,6 +213,7 @@ describe("planNew", () => {
             false,
           ]),
           ["template", `${p}/remotion`, false],
+          ["skills", `${p}/.claude/skills`, false],
           ["fonts", `${p}/public/fonts`, false],
           ["monogram", `${p}/public/monogram.svg`, false],
           ["project-json", `${p}/public/project.json`, false],
@@ -251,6 +252,7 @@ describe("planNew", () => {
       resolve: false,
       scenes: true,
       remotion: true,
+      skills: false,
       "monogram.svg": false,
       "project.json": true,
     });

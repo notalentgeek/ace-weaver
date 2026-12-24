@@ -6,6 +6,7 @@ import { chooseRoot, chooseSlugParts, runNew } from "../../controllers/new.mjs";
 import {
   CONTENT,
   DERIVED,
+  FAKE_TEMPLATE,
   FILES,
   KEPT,
   LISTS,
@@ -20,6 +21,7 @@ import {
   DEMO,
   demoTemplate,
   fakeFonts,
+  fakeSkills,
   fakeTemplate,
   isFolder,
   LIMIT,
@@ -117,6 +119,7 @@ describe("runNew", () => {
           dryRun,
           templateDir: fakeTemplate(),
           fontDir: fakeFonts(),
+          skillsDir: fakeSkills(),
           now: NOW,
           packages: ({ projectPath }) => copied.push(projectPath),
         });
@@ -138,6 +141,7 @@ describe("runNew", () => {
             dryRun: false,
             templateDir: demoTemplate(),
             fontDir: fakeFonts(),
+            skillsDir: fakeSkills(),
             packages: () => {},
           }),
         (error) =>
@@ -163,6 +167,7 @@ describe("runNew", () => {
         dryRun: false,
         templateDir,
         fontDir: fakeFonts(),
+        skillsDir: fakeSkills(),
         now: NOW,
       });
       assert.equal(
@@ -170,6 +175,10 @@ describe("runNew", () => {
         `${SECOND.index + 1}-${STANDARD.date}-${DERIVED.slug}`,
       );
       assert.deepEqual(tree(plan.projectPath), [
+        ".claude/",
+        ".claude/skills/",
+        `.claude/skills/${FAKE_TEMPLATE.skill}/`,
+        `.claude/skills/${FAKE_TEMPLATE.skill}/SKILL.md`,
         "public/",
         "public/audio/",
         "public/backgrounds/",
@@ -210,6 +219,7 @@ describe("runNew", () => {
       dryRun: false,
       templateDir: fakeTemplate(),
       fontDir: fakeFonts(),
+      skillsDir: fakeSkills(),
       monogramFile,
       now: NOW,
     };
@@ -255,6 +265,7 @@ describe("runNew", () => {
         dryRun: false,
         templateDir,
         fontDir: fakeFonts(),
+        skillsDir: fakeSkills(),
         now: NOW,
       });
       assert.equal(plan.reuse, true);
@@ -323,6 +334,7 @@ describe("runNew", () => {
         dryRun: false,
         templateDir: fakeTemplate(),
         fontDir: fakeFonts(),
+        skillsDir: fakeSkills(),
         now: NOW,
         choose,
         ask: () => ({ yes: true, keyboard: true }),
@@ -358,10 +370,11 @@ describe("runNew", () => {
       dryRun: true,
       templateDir,
       fontDir: fakeFonts(),
+      skillsDir: fakeSkills(),
       now: NOW,
     });
     assert.deepEqual(tree(root), before);
-    assert.equal(lines.length, 14);
+    assert.equal(lines.length, 15);
     assert.ok(lines.every((line) => line.startsWith("Would ")));
   });
   test("a dry run against the real template changes nothing", LIMIT, () => {
@@ -385,6 +398,7 @@ describe("runNew", () => {
           dryRun: false,
           templateDir: fakeTemplate(),
           fontDir: fakeFonts(),
+          skillsDir: fakeSkills(),
           now: NOW,
         }),
       AceWeaverError,
@@ -408,6 +422,7 @@ describe("runNew", () => {
             dryRun: false,
             templateDir: fakeTemplate(),
             fontDir: fakeFonts(),
+            skillsDir: fakeSkills(),
             now: NOW,
           }),
         AceWeaverError,

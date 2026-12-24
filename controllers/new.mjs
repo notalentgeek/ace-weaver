@@ -7,6 +7,7 @@ import {
   MONOGRAM_EXAMPLE_FILE,
   MONOGRAM_FILE,
   shownPath,
+  SKILLS_DIR,
   TEMPLATE_DIR,
 } from "../adapters/ace_weaver_paths.mjs";
 import {
@@ -62,6 +63,7 @@ export function runNew({
   sessionType,
   templateDir = TEMPLATE_DIR,
   fontDir = FONT_DIR,
+  skillsDir = SKILLS_DIR,
   monogramFile = exists(MONOGRAM_FILE) ? MONOGRAM_FILE : MONOGRAM_EXAMPLE_FILE,
   ask = noKeyboard,
   demoFfmpeg,
@@ -170,10 +172,11 @@ export function runNew({
   ];
   if (!dryRun) {
     for (const step of plan.steps) {
-      if (step.exists && step.kind !== "template") {
+      // A reused project gets the template and Skill files it lacks.
+      if (step.exists && !["skills", "template"].includes(step.kind)) {
         continue;
       }
-      applyStep(step, { fontDir, monogramFile, templateDir });
+      applyStep(step, { fontDir, monogramFile, skillsDir, templateDir });
     }
 
     // The packages are copied from the shared folder, so only the first

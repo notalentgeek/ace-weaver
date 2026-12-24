@@ -198,7 +198,10 @@ export function makeTempFolder(prefix) {
 // ------------------------------------------------------------
 
 /** Carry out one step of `planNew`. An existing file is never replaced. */
-export function applyStep(step, { fontDir, monogramFile, templateDir }) {
+export function applyStep(
+  step,
+  { fontDir, monogramFile, skillsDir, templateDir },
+) {
   switch (step.kind) {
     case "folder":
       fs.mkdirSync(step.target, { recursive: true });
@@ -212,6 +215,16 @@ export function applyStep(step, { fontDir, monogramFile, templateDir }) {
         force: false,
         errorOnExist: false,
         filter: (source) => copyFilter(templateDir, source),
+      });
+      ownerWritable(step.target);
+
+      return;
+    case "skills":
+      // An existing Skill file is kept, so a project's own edits survive.
+      fs.cpSync(skillsDir, step.target, {
+        recursive: true,
+        force: false,
+        errorOnExist: false,
       });
       ownerWritable(step.target);
 

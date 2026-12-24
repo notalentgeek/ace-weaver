@@ -45,8 +45,9 @@ those inside public/; raw/, remotion/, render/, and resolve/ sit beside it.
 
 Commands:
   new        Create <root>/<index>-<date>-<slug>/ with the project folders, a
-             copy of the Remotion template, ace-weaver's fonts in public/fonts/,
-             and public/project.json, which holds the index, the date, the
+             copy of the Remotion template, ace-weaver's Skills in
+             .claude/skills/, ace-weaver's fonts in public/fonts/, and
+             public/project.json, which holds the index, the date, the
              sport, the venue, the session type, and the frame rate. Every later
              command reads these from project.json, never from the folder name.
              With --demo, also write 15 numbered placeholder clips (one group of

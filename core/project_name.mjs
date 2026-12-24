@@ -9,6 +9,7 @@ import {
   inPublic,
   MONOGRAM,
   PROJECT_FILE,
+  PROJECT_SKILLS_FOLDER,
   publicPath,
 } from "../project_paths.mjs";
 import { isFilledText } from "../helpers/text.mjs";
@@ -103,6 +104,11 @@ export function planNew({
     exists: present.has("remotion"),
   });
   steps.push({
+    kind: "skills",
+    target: path.join(projectPath, PROJECT_SKILLS_FOLDER),
+    exists: present.has(".claude"),
+  });
+  steps.push({
     kind: "fonts",
     target: publicPath(projectPath, "fonts"),
     exists: false,
@@ -183,6 +189,8 @@ export function describeStep(step, dryRun) {
       return step.exists
         ? RESULT.stepFilled(dryRun, `${target}/`)
         : RESULT.stepTemplate(dryRun, `${target}/`);
+    case "skills":
+      return RESULT.stepSkills(dryRun, `${target}/`);
     case "fonts":
       return RESULT.stepFonts(dryRun, `${target}/`);
     case "monogram":

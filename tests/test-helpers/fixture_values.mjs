@@ -296,6 +296,7 @@ export const FAKE_TEMPLATE = freeze({
   packageMain: "index.js",
   symlink: "Link.tsx",
   handWritten: "Mine.tsx",
+  skill: "fake-skill",
 });
 
 /** Files in `clips/` or `raw/` That Tests Sort or Skip */

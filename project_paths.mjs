@@ -48,6 +48,11 @@ export const PROJECT_KEYS = Object.freeze([
 // folder. A file in it named `test_*.mjs` is a test file.
 export const PROJECT_TESTS_DIR = "remotion/tests";
 
+// `ace-weaver new` copies `ace-weaver`'s Skills here, and nothing else into
+// `.claude/`. Claude Code writes its own files in `.claude/` while it runs,
+// such as `settings.local.json`, and those stay out of the copy.
+export const PROJECT_SKILLS_FOLDER = path.join(".claude", "skills");
+
 // ------------------------------------------------------------
 // Public Folder
 // ------------------------------------------------------------

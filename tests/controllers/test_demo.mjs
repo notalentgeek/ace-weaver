@@ -14,6 +14,7 @@ import {
   demoTemplate,
   escape,
   fakeFonts,
+  fakeSkills,
   LIMIT,
   syncedProject,
   tempDir,
@@ -57,6 +58,7 @@ describe("runNew with --demo", () => {
         dryRun: false,
         templateDir: demoTemplate(),
         fontDir: fakeFonts(),
+        skillsDir: fakeSkills(),
         encode,
       });
       const project = plan.projectPath;
@@ -111,11 +113,12 @@ describe("runNew with --demo", () => {
       dryRun: true,
       templateDir: demoTemplate(),
       fontDir: fakeFonts(),
+      skillsDir: fakeSkills(),
       encode,
     });
     assert.deepEqual(fs.readdirSync(root), []);
     assert.equal(calls.length, 0);
-    assert.equal(lines.length, 14 + 19);
+    assert.equal(lines.length, 15 + 19);
     assert.ok(lines.every((line) => line.startsWith("Would ")));
   });
   test("a demo file already present stops before any change", LIMIT, () => {
@@ -144,6 +147,7 @@ describe("runNew with --demo", () => {
           dryRun: false,
           templateDir: demoTemplate(),
           fontDir: fakeFonts(),
+          skillsDir: fakeSkills(),
           encode,
         }),
       /would overwrite[\s\S]*clips\/1-1-mc-fill-backhand\.mp4/,
@@ -163,6 +167,7 @@ describe("runNew with --demo", () => {
           dryRun: false,
           templateDir: demoTemplate(),
           fontDir: fakeFonts(),
+          skillsDir: fakeSkills(),
           demoFfmpeg: path.join(root, PATHS.absent),
         }),
       /is missing/,
@@ -205,6 +210,7 @@ describe("writeDemo", () => {
         dryRun: true,
         templateDir: demoTemplate(),
         fontDir: fakeFonts(),
+        skillsDir: fakeSkills(),
       });
       const project = plan.projectPath;
       runNew({
@@ -215,6 +221,7 @@ describe("writeDemo", () => {
         dryRun: false,
         templateDir: demoTemplate(),
         fontDir: fakeFonts(),
+        skillsDir: fakeSkills(),
         encode: () => {},
       });
       for (const file of demoPlan.files) {

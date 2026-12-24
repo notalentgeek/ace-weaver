@@ -126,6 +126,7 @@ export function run(argv, overrides = {}) {
     now: NOW,
     templateDir: fakeTemplate(),
     fontDir: fakeFonts(),
+    skillsDir: fakeSkills(),
     monogramFile: MONOGRAM_EXAMPLE_FILE,
     ...tempSettings(),
     videoExtensionsFile: VIDEO_EXTENSIONS,
@@ -241,6 +242,18 @@ export function tempSettings(changes = {}) {
   );
 
   return { settingsFile };
+}
+
+/** Make a small Skills folder holding one Skill. */
+export function fakeSkills() {
+  const dir = tempDir();
+  fs.mkdirSync(path.join(dir, FAKE_TEMPLATE.skill));
+  fs.writeFileSync(
+    path.join(dir, FAKE_TEMPLATE.skill, "SKILL.md"),
+    CONTENT.standard,
+  );
+
+  return dir;
 }
 
 /**

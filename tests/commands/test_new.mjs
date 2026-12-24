@@ -15,6 +15,7 @@ import {
   demoTemplate,
   escape,
   fakeFonts,
+  fakeSkills,
   fakeTemplate,
   folderOf,
   LIMIT,
@@ -132,6 +133,7 @@ describe("newCommand", () => {
           now: NOW,
           templateDir: fakeTemplate(),
           fontDir: fakeFonts(),
+          skillsDir: fakeSkills(),
           ...files,
           ask: () => ({ yes: false, keyboard: true }),
         });

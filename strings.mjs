@@ -176,6 +176,7 @@ export const RESULT = Object.freeze({
   stepMonogram: (dryRun, target) => row(dryRun ? "Would Copy" : "Copied", `monogram -> ${target}`),
   stepFonts: (dryRun, target) => row(dryRun ? "Would Copy" : "Copied", `fonts -> ${target} (Existing Files Kept)`),
   stepKept: (dryRun, target) => row(dryRun ? "Would Keep" : "Kept", target),
+  stepSkills: (dryRun, target) => row(dryRun ? "Would Copy" : "Copied", `Skills -> ${target} (Existing Files Kept)`),
   stepTemplate: (dryRun, target) => row(dryRun ? "Would Copy" : "Copied", `template -> ${target} (Without node_modules/)`),
   stepWritten: (dryRun, target) => row(dryRun ? "Would Write" : "Wrote", target),
   wouldUseWipRoot: (index, root) => `Would use WIP root ${index}: \`${root}\`.`,

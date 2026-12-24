@@ -1,5 +1,8 @@
 # Claude Code
-.claude/worktrees/
+# Only the Skills are tracked. Claude Code writes its own files in .claude/
+# while it runs, such as settings.local.json and worktrees/.
+.claude/*
+!.claude/skills/
 
 # Editor
 .idea/

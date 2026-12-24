@@ -51,6 +51,7 @@ import {
 import { describe, test } from "node:test";
 import { ERROR, says } from "../test-helpers/wording.mjs";
 import {
+  fakeSkills,
   fakeTemplate,
   LIMIT,
   renderProject,
@@ -418,6 +419,29 @@ describe("makeTempFolder", () => {
 });
 
 describe("applyStep", () => {
+  test(
+    "copies the Skills, keeping a Skill file the project changed",
+    LIMIT,
+    () => {
+      const target = path.join(tempDir(), ".claude", "skills");
+      const changed = path.join(target, FAKE_TEMPLATE.skill, "SKILL.md");
+      fs.mkdirSync(path.dirname(changed), { recursive: true });
+      fs.writeFileSync(changed, CONTENT.second);
+      applyStep({ kind: "skills", target }, { skillsDir: fakeSkills() });
+      assert.equal(fs.readFileSync(changed, "utf8"), CONTENT.second);
+    },
+  );
+  test("copies every Skill into an empty folder", LIMIT, () => {
+    const target = path.join(tempDir(), "skills");
+    applyStep({ kind: "skills", target }, { skillsDir: fakeSkills() });
+    assert.equal(
+      fs.readFileSync(
+        path.join(target, FAKE_TEMPLATE.skill, "SKILL.md"),
+        "utf8",
+      ),
+      CONTENT.standard,
+    );
+  });
   test(
     "a template copied from a read-only install is writable by its owner",
     LIMIT,
