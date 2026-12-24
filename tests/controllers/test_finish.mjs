@@ -490,6 +490,15 @@ describe("runPreviewFinish", () => {
       );
     },
   );
+  test("gives FFmpeg no file it lacks, such as a sound file", LIMIT, () => {
+    let given = [];
+    run(
+      withBatch(),
+      (args) => ((given = args), fs.writeFileSync(args.at(-1), ""), 0),
+    );
+    assert.ok(given.length > 0);
+    assert.ok(!given.includes(undefined) && !given.includes("undefined"));
+  });
   test("names a missing batch and a failed stitch", LIMIT, () => {
     assert.equal(run(renderProject(), () => 0)[0].pass, "stitch");
     const failed = run(withBatch(), () => 1);

@@ -775,7 +775,12 @@ export const MEDIA = freeze({
   badSeconds: "0",
   goodSecondsTexts: ["150", "7.5"],
   badSecondsTexts: ["0", "-5", "ten", "1e3", ""],
-  files: { raw: "raw.wav", bed: "bed.wav", listen: "x3.wav" },
+  files: {
+    raw: "raw.wav",
+    bed: "bed.wav",
+    listen: "x3.wav",
+    concatList: "_concat_1.txt",
+  },
   stem: "dusk",
   extension: ".wav",
   sketch: "paper_dots_ripple_portrait",

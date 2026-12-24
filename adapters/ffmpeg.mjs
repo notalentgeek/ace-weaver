@@ -291,6 +291,31 @@ export function finishArgs({ audio, input, loudness, output, pass }) {
 }
 
 /**
+ * Return the FFmpeg arguments that join the preview batches, listed in
+ * `input`, into `output`. A preview has no sound rendered in one piece, unlike
+ * a deliverable, so the batches are copied as they are, picture and sound.
+ * The small gap at each seam doesn't matter, because a preview checks the
+ * crops, not the sound.
+ */
+export function previewStitchArgs({ input, output }) {
+  return [
+    "-v",
+    "error",
+    "-y",
+    "-nostdin",
+    "-f",
+    "concat",
+    "-safe",
+    "0",
+    "-i",
+    input,
+    "-c",
+    "copy",
+    output,
+  ];
+}
+
+/**
  * Return the text of an FFmpeg concat list naming `files` in order. With
  * `seconds`, each file gets its exact length, so the next one starts there
  * and not after the longer sound of the file before.

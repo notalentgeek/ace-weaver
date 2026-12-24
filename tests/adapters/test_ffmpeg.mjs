@@ -20,6 +20,7 @@ import {
   parseLoudnorm,
   parseProbe,
   parseRate,
+  previewStitchArgs,
   probeClip,
   selfTestAudioArgs,
   selfTestBatchArgs,
@@ -691,4 +692,23 @@ describe("stitchFrames", () => {
       AceWeaverError,
     );
   });
+});
+
+describe("previewStitchArgs", () => {
+  test(
+    "joins the listed batches by copying them, with no second input",
+    LIMIT,
+    () => {
+      const args = previewStitchArgs({
+        input: "list.txt",
+        output: MEDIA.output,
+      });
+      assert.equal(args.filter((a) => a === "-i").length, 1);
+      assert.deepEqual(args.slice(args.indexOf("-c"), args.indexOf("-c") + 2), [
+        "-c",
+        "copy",
+      ]);
+      assert.equal(args.at(-1), MEDIA.output);
+    },
+  );
 });

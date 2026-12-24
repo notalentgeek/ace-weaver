@@ -24,6 +24,7 @@ import {
 import {
   concatList,
   finishArgs,
+  previewStitchArgs,
   selfTestAudioArgs,
   selfTestBatchArgs,
 } from "../adapters/ffmpeg.mjs";
@@ -352,9 +353,7 @@ export function runPreviewFinish({
       previewOutput(deliverableCount, plan.n),
     );
     const part = `${output.slice(0, -".mp4".length)}.part.mp4`;
-    const status = ffmpeg(
-      finishArgs({ pass: "stitch", input: list, output: part }),
-    );
+    const status = ffmpeg(previewStitchArgs({ input: list, output: part }));
     remove(list);
     if (status === 0 && exists(part)) {
       move(part, output);
