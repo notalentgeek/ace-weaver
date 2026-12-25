@@ -18,8 +18,8 @@ import {
   tempDir,
   tempSettings,
 } from "../test-helpers/tools.mjs";
-import { SOUND_SKILL, VISUAL_SKILL } from "../../core/starters.mjs";
 import { RENDER, STARTERS } from "../test-helpers/fixture_values.mjs";
+import { SOUND_SKILL, VISUAL_SKILL } from "../../core/starters.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";

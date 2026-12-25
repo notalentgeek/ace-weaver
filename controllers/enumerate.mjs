@@ -15,12 +15,9 @@ import {
 } from "../core/clip_name.mjs";
 import { publicPath } from "../project_paths.mjs";
 import { readAllowedValues } from "../adapters/project/allowed_values.mjs";
+import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
 import { readProject } from "../adapters/project/project.mjs";
 import { readShotTypes, SETTINGS_FILE } from "../adapters/settings.mjs";
-import {
-  readVideoExtensions,
-  VIDEO_EXTENSIONS_FILE,
-} from "../adapters/data/video_extensions.mjs";
 import { UsageError } from "../errors.mjs";
 import path from "node:path";
 
@@ -34,14 +31,15 @@ export function runEnumerate({
   dryRun,
   projectPath,
   settingsFile = SETTINGS_FILE,
-  videoExtensionsFile = VIDEO_EXTENSIONS_FILE,
 }) {
   if (projectPath === undefined) {
     throw new UsageError(ERROR.needsProjectFolder("enumerate"));
   }
   const clipsPath = publicPath(projectPath, "clips");
   assertDirectory(clipsPath, FOLDER.clips);
-  const extensions = readVideoExtensions(videoExtensionsFile);
+  const { image, video } = readClipExtensions(
+    path.join(projectPath, "remotion"),
+  );
   const catalog = readShotTypes(settingsFile);
 
   // Read before any rename, so a bad project file changes nothing.
@@ -49,7 +47,7 @@ export function runEnumerate({
   const { layouts } = readAllowedValues(path.join(projectPath, "remotion"));
 
   const names = listFileNames(clipsPath);
-  const plan = planEnumerate(names, extensions);
+  const plan = planEnumerate(names, [...video, ...image]);
   const changing = plan.renames.filter((r) => r.from !== r.to);
 
   if (!dryRun) {

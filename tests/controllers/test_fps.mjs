@@ -9,7 +9,6 @@ import {
   SETTINGS,
   tempDir,
   tempSettings,
-  VIDEO_EXTENSIONS,
 } from "../test-helpers/tools.mjs";
 import {
   FILES,
@@ -34,7 +33,6 @@ describe("runFps", () => {
     const project = projectWith();
     assert.deepEqual(
       runFps({
-        videoExtensionsFile: VIDEO_EXTENSIONS,
         ...tempSettings(),
         cwd: project,
       }),
@@ -45,7 +43,6 @@ describe("runFps", () => {
     const project = projectWith();
     assert.deepEqual(
       runFps({
-        videoExtensionsFile: VIDEO_EXTENSIONS,
         ...tempSettings(),
         cwd: project,
         value: String(SECOND.fps),
@@ -57,7 +54,6 @@ describe("runFps", () => {
   test("a dry run changes nothing", LIMIT, () => {
     const project = projectWith();
     runFps({
-      videoExtensionsFile: VIDEO_EXTENSIONS,
       ...tempSettings(),
       cwd: project,
       value: String(SECOND.fps),
@@ -70,7 +66,6 @@ describe("runFps", () => {
     const project = projectWith({ [mp4]: "", [mov]: "", [FILES.sidecar]: "" });
     const seen = [];
     const result = runFps({
-      videoExtensionsFile: VIDEO_EXTENSIONS,
       ...tempSettings(),
       cwd: project,
       value: "auto",
@@ -90,7 +85,6 @@ describe("runFps", () => {
     assert.throws(
       () =>
         runFps({
-          videoExtensionsFile: VIDEO_EXTENSIONS,
           ...tempSettings(),
           cwd: tempDir(),
         }),

@@ -1,0 +1,4 @@
+{
+  "video": ["mov", "mp4"],
+  "image": ["gif", "jpeg", "jpg", "png", "webp"]
+}

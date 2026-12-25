@@ -1,4 +1,5 @@
-// Tests for `controllers/scenes.mjs` Run in the `ace-weaver` folder:
+// Tests for `controllers/scenes.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/controllers/test_scenes.mjs`
 
 import {
@@ -13,13 +14,13 @@ import {
   stemOf,
   tempSettings,
   upper,
-  VIDEO_EXTENSIONS,
 } from "../test-helpers/tools.mjs";
 import {
   CLIPS,
   CONTENT,
   DERIVED,
   FILES,
+  IMAGES,
   KEPT,
   LISTS,
   SECOND,
@@ -35,6 +36,8 @@ import {
   says,
 } from "../test-helpers/wording.mjs";
 import { noKeyboard } from "../../adapters/terminal.mjs";
+import { playedSeconds } from "../../core/image_frames.mjs";
+import { pngBytes, webpBytes } from "../test-helpers/images.mjs";
 import { runEnumerate } from "../../controllers/enumerate.mjs";
 import { runScenes } from "../../controllers/scenes.mjs";
 import assert from "node:assert/strict";
@@ -50,7 +53,6 @@ describe("runScenes", () => {
     );
   const scenes = (project, extra = {}) =>
     runScenes({
-      videoExtensionsFile: VIDEO_EXTENSIONS,
       ...tempSettings(),
       projectPath: project,
       force: false,
@@ -117,6 +119,32 @@ describe("runScenes", () => {
       const sceneFile = path.join(project, "public", "scenes", "scenes.json");
       const written = JSON.parse(fs.readFileSync(sceneFile, "utf8"));
       assert.equal(written.comp_id, DERIVED.compId);
+    },
+  );
+  test(
+    "measures a still by its name and an animation by its frames",
+    LIMIT,
+    () => {
+      const { still, animated } = IMAGES.sceneClips;
+      const project = setUp([]);
+      const clips = path.join(project, "public", "clips");
+      fs.writeFileSync(path.join(clips, still), pngBytes());
+      fs.writeFileSync(
+        path.join(clips, animated),
+        webpBytes(IMAGES.delays.webp),
+      );
+      const { timeline, fps } = scenes(project, { measure: undefined });
+      const frames = Object.fromEntries(
+        timeline.scenes
+          .flatMap((scene) => scene.tiles)
+          .map((tile) => [tile.clip_path, tile.clip_frames]),
+      );
+      assert.deepEqual(frames, {
+        [`clips/${still}`]: IMAGES.still.seconds * fps,
+        [`clips/${animated}`]: Math.floor(
+          playedSeconds(IMAGES.delays.webp) * fps,
+        ),
+      });
     },
   );
   test("a dry run renames nothing and writes nothing", LIMIT, () => {
@@ -222,7 +250,6 @@ describe("runScenes with a shot type no list holds", () => {
     );
   const scenes = (project, extra) =>
     runScenes({
-      videoExtensionsFile: VIDEO_EXTENSIONS,
       ...tempSettings(),
       projectPath: project,
       force: true,
@@ -316,8 +343,7 @@ describe("runScenes with a shot type no list holds", () => {
       ]);
       const noKeyboard =
         /No keyboard is attached to ask about a new shot type, so nothing was changed/;
-      const newClip =
-        `1-1-mc-fill-${UNLISTED.shotType}-${UNLISTED.secondShotType}.mp4`;
+      const newClip = `1-1-mc-fill-${UNLISTED.shotType}-${UNLISTED.secondShotType}.mp4`;
       const newShot = says(`\`${newClip}\` has \`${UNLISTED.shotType}\``);
       const typoLine = says(
         PROBLEM.unknownShotTypeLine(
@@ -379,7 +405,6 @@ describe("runScenes with a shot type no list holds", () => {
         extra_shot_types: [UNLISTED.shotType],
       });
       const { instructions } = runEnumerate({
-        videoExtensionsFile: VIDEO_EXTENSIONS,
         ...tempSettings(),
         projectPath: project,
         dryRun: true,

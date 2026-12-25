@@ -14,7 +14,6 @@ import {
   FIXTURE_TIMELINE,
   LIMIT,
   tempSettings,
-  VIDEO_EXTENSIONS,
 } from "../test-helpers/tools.mjs";
 import { AceWeaverError } from "../../errors.mjs";
 import {
@@ -182,7 +181,6 @@ describe("ace-weaver scenes on README Examples A and B", () => {
           ]),
         );
         runScenes({
-          videoExtensionsFile: VIDEO_EXTENSIONS,
           ...tempSettings(),
           projectPath: project,
           force: false,

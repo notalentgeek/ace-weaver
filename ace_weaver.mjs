@@ -266,9 +266,9 @@ Options:
 
   Behavior: A project folder that already exists is reused: ace-weaver new adds
   what is missing and never overwrites, moves, or renames a file or folder. A
-  video is a file whose extension, in any capitals, is listed in
-  video_extensions.json in data/. enumerate lists every other file as skipped
-  and leaves it alone. Everything after a clip's layout token, and after its
+  video is a file whose extension, in any capitals, is in the video list of
+  the project's remotion/src/clip_extensions.json. enumerate lists every other
+  file as skipped and leaves it alone. Everything after a clip's layout token, and after its
   anchor, is shot types joined by hyphens; the first is the primary shot type.
   At each position the known shot type with the most hyphen parts wins, and any
   other word is a new shot type. A sport, venue, session type, or shot type that

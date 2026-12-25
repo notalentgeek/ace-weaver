@@ -13,10 +13,7 @@ import {
 } from "../adapters/project/project.mjs";
 import { parseFps } from "../core/command_line.mjs";
 import { probeClip } from "../adapters/ffmpeg.mjs";
-import {
-  readVideoExtensions,
-  VIDEO_EXTENSIONS_FILE,
-} from "../adapters/data/video_extensions.mjs";
+import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
 import { splitName } from "../helpers/file_name.mjs";
 import path from "node:path";
 
@@ -26,13 +23,7 @@ import path from "node:path";
  * Only the `fps` key of `project.json` changes; every other key stays. `probe`
  * returns a clip's rate; tests replace the `ffprobe` call with it.
  */
-export function runFps({
-  cwd,
-  dryRun,
-  probe,
-  value,
-  videoExtensionsFile = VIDEO_EXTENSIONS_FILE,
-}) {
+export function runFps({ cwd, dryRun, probe, value }) {
   if (!isProject(cwd)) {
     throw new AceWeaverError(ERROR.notAProject(cwd, inPublic(PROJECT_FILE)));
   }
@@ -42,7 +33,7 @@ export function runFps({
   }
   let after;
   if (value === "auto") {
-    const extensions = readVideoExtensions(videoExtensionsFile);
+    const extensions = readClipExtensions(path.join(cwd, "remotion")).video;
     const clipsPath = publicPath(cwd, "clips");
     assertDirectory(clipsPath, FOLDER.clips);
     const names = listFileNames(clipsPath).filter((name) =>
