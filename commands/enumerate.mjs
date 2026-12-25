@@ -22,7 +22,7 @@ export function enumerateCommand({
     stdout.write(`${lines.join("\n")}\n`);
   }
   if (plan.renames.length === 0) {
-    stdout.write(RESULT.noVideoToNumber);
+    stdout.write(RESULT.noClipToNumber);
 
     return 0;
   }

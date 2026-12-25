@@ -62,14 +62,14 @@
         "string",
         "null"
       ],
-      "description": "The music bed, relative to the project folder, such as audio/bed.wav; null until chosen, and no bed plays meanwhile."
+      "description": "The music bed, relative to public/, such as audio/bed.wav; null until chosen, and no bed plays meanwhile."
     },
     "background": {
       "type": [
         "string",
         "null"
       ],
-      "description": "The generative background, relative to the project folder; null until chosen, and the Kit shows black meanwhile."
+      "description": "The generative background, relative to public/; null until chosen, and the Kit shows black meanwhile."
     },
     "warnings": {
       "type": "object",
@@ -321,7 +321,7 @@
         },
         "clip_path": {
           "type": "string",
-          "description": "Relative to the project folder, such as clips/2-3a-lc-fill-serve.mp4."
+          "description": "Relative to public/, such as clips/2-3a-lc-fill-serve.mp4, or the still image clips/5-1-mc-fill-3-b-roll.png."
         },
         "anchor": {
           "type": "string",

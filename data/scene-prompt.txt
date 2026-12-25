@@ -8,6 +8,15 @@ You can't see the clips. Judge them by file name and length only, and ask me
 when a name isn't enough. A clip name reads
 <number>-<layout>-<anchor>-<fit>-<shot types>.
 
+CLIPS
+- A clip is a video or an image.
+- A still image, such as a .png, a .jpg, or a .gif of one frame, gives its
+  seconds after the fit: 3-1-mc-fill-5-b-roll.png shows for 5 seconds. Its
+  length in the scene file already counts them.
+- A video, or an animated .gif, .png, or .webp, plays its own length. An
+  animation then holds its last frame until its scene ends.
+- An image has no sound.
+
 LAYOUTS (the number of tiles must match exactly)
 - 1: one clip, full frame. For the hook, a hero clip, and the last scene.
 - 2h: two clips, top then bottom. For paired action, such as drills.
@@ -68,7 +77,7 @@ RULES
   making it a layout-1 scene or turning a 2h pair into a 3a. Ask me when
   nothing fits.
 - A scene lasts as long as its longest clip. Never trim, speed up, or slow
-  down a clip.
+  down a clip, and never change a still image's seconds.
 - A tile with "placeholder": true repeats a clip to fill an empty slot. Remove
   every one, by choosing a layout that fits the clips.
 - When a clip's layout differs from the one in its name, write the reason in

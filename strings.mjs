@@ -152,10 +152,10 @@ export const RESULT = Object.freeze({
 
   // `ace-weaver enumerate`
   noVideo: "No video is in `public/clips/`.\n",
-  noVideoToNumber: "No video is in `public/clips/`. Export the clips from DaVinci Resolve first.\n",
+  noClipToNumber: "No video or image is in `public/clips/`. Put the clips there first.\n",
   enumerateKept: (name) => row("Kept", name),
   enumerateRenamed: (dryRun, from, to) => row(dryRun ? "Would Rename" : "Renamed", `${from} -> ${to}`),
-  enumerateSkipped: (name) => row("Skipped", `${name} (Not a Listed Video Type)`),
+  enumerateSkipped: (name) => row("Skipped", `${name} (Not a Listed Video or Image Type)`),
 
   // `ace-weaver fix` and `ace-weaver rename`
   nothingChanged: "Nothing was changed.",

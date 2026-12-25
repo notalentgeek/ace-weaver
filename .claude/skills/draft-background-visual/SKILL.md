@@ -490,15 +490,16 @@ When `<project-folder>` is supplied, derive the palette from the project's actio
 
 ### Step A: Enumerate Action Clips
 
-- List every video directly in `public/clips/`. `public/clips/unused/` holds parked clips, so it is skipped.
+- List every video and image directly in `public/clips/`, but never a `-last.png`, which is a held frame of a video. `public/clips/unused/` holds parked clips, so it is skipped.
 - Skip a clip whose primary shot type, the first after the fit in its name, is `b-roll`, because b-roll isn't the court the background sits behind.
 - Skip zero-byte or unreadable files.
 - Fall back to the no-folder mode (pure-random palette) when fewer than 3 action clips remain.
 
 ### Step B: Frame Sample
 
-- Sample 3 frames per clip, at 5%, 50%, and 95% of its length.
+- Sample 3 frames per video or animated image, at 5%, 50%, and 95% of its length, and 1 frame per still image, the image itself.
 - Use the project's FFmpeg, so nothing is installed on the host.
+- The project's FFmpeg can't read an animated WebP, so skip an animated WebP when sampling.
 - Cap the total at 60 frames: when the action set holds more than 20 clips, sample 20 of them evenly.
 
 ```bash
