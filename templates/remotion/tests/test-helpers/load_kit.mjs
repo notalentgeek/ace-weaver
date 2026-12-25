@@ -21,9 +21,10 @@ const STUBS_DIR = path.join(
 /**
  * Transpile `<templateDir>/src/ProjectKit.tsx` into a new temporary folder,
  * with `allowedValuesFile` as its `allowed_values.json` and the template's own
- * `src/clip_extensions.json` and `src/kit_values.json`, and import it. The Kit reads its real values, because
- * they are part of the code under test; the tests compare the results with
- * their own copy in `fixture_values.mjs`.
+ * `src/clip_extensions.json` and `src/kit_values.json`, and import it. The Kit
+ * reads its real values, because they are part of the code under test; the
+ * tests compare the results with their own copy in `fixture_values.mjs`.
+ *
  * Returns the module and the folder, which the caller deletes.
  */
 export async function loadKit({ templateDir: folder, allowedValuesFile }) {

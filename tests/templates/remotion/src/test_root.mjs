@@ -1,11 +1,11 @@
 // Tests for the template's `src/Root.tsx`, which reads `src/deliverables.json`.
 // `ace-weaver compositions` copies the one and rewrites the other in every
-// project, so these tests check the template only and stay in the repository. The Kit's own tests
-// live in `templates/remotion/tests/`, which `ace-weaver new` copies into each
-// project.
+// project, so these tests check the template only and stay in the repository.
+// The Kit's own tests live in `templates/remotion/tests/`, which
+// `ace-weaver new` copies into each project.
 //
 // Run, from `templates/remotion/`, after `npm ci --no-bin-links`:
-//   `node --test ../../tests/templates/remotion/src/test_project_kit.mjs`
+//   `node --test ../../tests/templates/remotion/src/test_root.mjs`
 
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";

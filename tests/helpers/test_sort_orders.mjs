@@ -1,4 +1,5 @@
-// Tests for `helpers/sort_orders.mjs` Run in the `ace-weaver` folder:
+// Tests for `helpers/sort_orders.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/helpers/test_sort_orders.mjs`
 
 import { COLLATOR, NUMBERED_ORDER } from "../../helpers/sort_orders.mjs";

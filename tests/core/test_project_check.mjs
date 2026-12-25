@@ -1,4 +1,5 @@
-// Tests for `core/project_check.mjs` Run in the `ace-weaver` folder:
+// Tests for `core/project_check.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/core/test_project_check.mjs`
 
 import {

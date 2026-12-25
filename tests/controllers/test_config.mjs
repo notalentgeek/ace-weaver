@@ -1,4 +1,5 @@
-// Tests for `controllers/config.mjs` Run in the `ace-weaver` folder:
+// Tests for `controllers/config.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/controllers/test_config.mjs`
 
 import { ACE_WEAVER_FILE } from "../../adapters/ace_weaver_paths.mjs";

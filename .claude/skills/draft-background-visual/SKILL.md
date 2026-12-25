@@ -642,7 +642,7 @@ For each of the `amount` outputs, in family-rotation order:
 
 ## Seamless Loop and Render Length
 
-**Every background's last frame flows into its first.** The operator set the rule on 2026-11-09, together with the render length below.
+**Every background's last frame flows into its first.** The Kit loops the background under the whole composition, so a seam would show as a jump.
 
 - **Render Length** — The deliverable's length rounded up to the next whole 10 s. A 74.1 s deliverable gets an 80 s background.
 - **One Loop Period per File** — Declare `LOOP_SECONDS` in the sketch, equal to the render length, and drive every moving value from the phase `p = (t % LOOP_SECONDS) / LOOP_SECONDS`, which runs from 0 to 1.

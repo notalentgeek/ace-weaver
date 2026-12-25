@@ -1,4 +1,5 @@
-// Tests for `controllers/enumerate.mjs` Run in the `ace-weaver` folder:
+// Tests for `controllers/enumerate.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/controllers/test_enumerate.mjs`
 
 import {

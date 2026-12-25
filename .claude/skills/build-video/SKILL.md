@@ -8,7 +8,7 @@ user_invocable: true
 
 The judgement stage of an `ace-weaver` project: everything between a labeled clip folder and a preview the operator can judge. Every mechanical step is an `ace-weaver` command this Skill runs. The Skill itself decides only what needs a judgement.
 
-- **Entry Condition** — Every clip the operator intends to use carries a `<n>-<layout>-<anchor>-<fit>-<shot types>.<ext>` name in `public/clips/`. A still image adds its whole seconds after the fit, such as `3-1-mc-fill-5-b-roll.png`.
+- **Entry Condition** — Every clip the operator intends to use carries a `<n>-<layout>-<anchor>-<fit>-<shot types>.<ext>` name in `public/clips/`. A still image adds its seconds, a whole number, after the fit, such as `3-1-mc-fill-5-b-roll.png`.
 - **Job** — Decide the shape of the deliverables, build their assets, and produce something watchable.
 - **Gate** — Stops once, with the layout proposal and the rendered preview presented together. `--then-render` waives it.
 - **Self-Contained** — Every rule needed to run is in this file or in the prompt `ace-weaver scenes` prints.
@@ -86,7 +86,7 @@ At the review gate, print the plan and the preview together:
 ## Rules Baked In
 
 - **Never Propose a Speed Change or a Trim** — Both are the operator's call and stay unmentioned unless the operator raises them first. When a clip is longer than its scene, widen the scene.
-- **A Scene Lasts As Long As Its Longest Clip** — A still image's clip length is the seconds in its name, and an animated image's is its own frames. Shorter tiles freeze on their last frame for the rest of the scene. `ace-weaver render` measures the clips again before every render, so the frame numbers never go stale.
+- **A Scene Lasts As Long As Its Longest Clip** — A still image's clip length is the seconds in its name, and an animated image's is the length of its own frames. Shorter tiles freeze on their last frame for the rest of the scene. `ace-weaver render` measures the clips again before every render, so the frame numbers never go stale.
 - **Parked Clips Are Invisible** — A clip in `public/clips/unused/` appears in no proposal, no scene file, and no palette sample.
 - **Idempotent** — Re-running on a built project reports again without re-authoring what already exists.
 

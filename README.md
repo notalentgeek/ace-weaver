@@ -366,7 +366,7 @@ Each font in `data/fonts/` keeps its own license, in the file beside it. `ace-we
 - **The Frames Decide the Kind, Never the Extension** — A GIF, PNG, or WebP with one frame is a still, and with more frames an animation. An animated PNG is also called APNG.
 - **A Still Shows for the Seconds Its Name Gives** — Such as 5 in `3-1-mc-fill-5-b-roll.png`, per "The Label Pattern" below.
 - **An Animation Plays Its Own Length, Like a Video** — Then it holds its last frame until its scene ends. Its name gives no seconds.
-- **A Frame Delay of 10 ms or Less Plays for 100 ms** — Browsers play such a frame that way, and `ace-weaver` counts the length the same way.
+- **A Frame Delay of 10 Milliseconds or Less Plays for 100** — Browsers play such a frame that way, and `ace-weaver` counts the length the same way.
 - **An Image Needs No `-last.png`** — The Kit holds the image's own last frame.
 - **An Image Has No Sound** — It shows under the bed only.
 - **A `whole` Tile Keeps the Image's Shape** — Measured the way the browser draws it, so a phone photo stored sideways keeps its upright shape.
@@ -424,7 +424,7 @@ Examples: `1-3ah-mc-fill-serve.mp4`, `2-3av-lc-fill-serve.mp4`, `3-1-uc-fill-ral
 
 - **A Missing or Unknown Layout Token** — `5-rally.mp4`, `5-2x-mc-fill-rally.mp4`.
 - **A Missing or Unknown Anchor or Fit** — `3-1-rally.mp4`, `3-1-mc-rally.mp4`, `3-1-mc-crop-rally.mp4`.
-- **A Still Image Without Its Seconds** — `3-1-mc-fill-logo.png` names the format, "is a still PNG, but its name gives no duration".
+- **A Still Image Without Its Seconds** — `3-1-mc-fill-logo.png`. The message names the format: "is a still PNG, but its name gives no duration".
 - **Seconds on a Video or an Animation** — `4-1-mc-fill-3-serve.mp4`, because a video plays its own length.
 - **Seconds That Aren't a Whole Number From 1 Up** — `3-1-mc-fill-0-logo.png` and `3-1-mc-fill-2.5-logo.png`.
 - **A Wrong `h` and `v` Mix in a 3-Tile Group** — Two `3ah` clips in one `3a` scene, since a `3a` scene has one full-width tile.
@@ -1106,4 +1106,4 @@ clips/6-2h-mc-fill-rally.mp4
 - **No Placeholders Remain** — A final render refuses a placeholder tile.
 - **`bed` and `background` Are Filled** — With invented file names.
 - **`total_frames` Is 1170** — 450 + 300 + 330 + 90, which is 39 s at 30 fps.
-- **Kept Current by a Test and the Validator** — `tests/templates/remotion/src/test_project_kit.mjs` loads a copy of the example, `tests/test-helpers/ace-weaver-fixtures/scenes.json`, through `calculateMetadata`, and `node check_lists.mjs` exits 1 while the copy and the example differ. Run the test in the folder of `ace-weaver` with `node --test tests/templates/remotion/src/test_project_kit.mjs`, after `npm run setup` when `node_modules` is missing.
+- **Kept Current by a Test and the Validator** — `tests/templates/remotion/src/test_root.mjs` loads a copy of the example, `tests/test-helpers/ace-weaver-fixtures/scenes.json`, through `calculateMetadata`, and `node check_lists.mjs` exits 1 while the copy and the example differ. Run the test in the folder of `ace-weaver` with `node --test tests/templates/remotion/src/test_root.mjs`, after `npm run setup` when `node_modules` is missing.

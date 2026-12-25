@@ -1,4 +1,5 @@
-// Tests for `adapters/terminal.mjs` Run in the `ace-weaver` folder:
+// Tests for `adapters/terminal.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/adapters/test_terminal.mjs`
 
 import { capture, LIMIT, tempDir } from "../test-helpers/tools.mjs";

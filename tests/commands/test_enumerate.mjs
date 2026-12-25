@@ -1,4 +1,5 @@
-// Tests for `commands/enumerate.mjs` Run in the `ace-weaver` folder:
+// Tests for `commands/enumerate.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/commands/test_enumerate.mjs`
 
 import { CLIPS, DERIVED } from "../test-helpers/fixture_values.mjs";

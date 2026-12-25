@@ -1,4 +1,5 @@
-// Tests for `core/project_name.mjs` Run in the `ace-weaver` folder:
+// Tests for `core/project_name.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/core/test_project_name.mjs`
 
 import { AceWeaverError, UsageError } from "../../errors.mjs";

@@ -1,4 +1,5 @@
-// Tests for `core/command_line.mjs` Run in the `ace-weaver` folder:
+// Tests for `core/command_line.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/core/test_command_line.mjs`
 
 import { describe, test } from "node:test";

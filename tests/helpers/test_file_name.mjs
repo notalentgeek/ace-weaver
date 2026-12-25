@@ -1,4 +1,5 @@
-// Tests for `helpers/file_name.mjs` Run in the `ace-weaver` folder:
+// Tests for `helpers/file_name.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/helpers/test_file_name.mjs`
 
 import { describe, test } from "node:test";

@@ -1,4 +1,5 @@
-// Tests for `controllers/clean.mjs` Run in the `ace-weaver` folder:
+// Tests for `controllers/clean.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/controllers/test_clean.mjs`
 
 import { describe, test } from "node:test";

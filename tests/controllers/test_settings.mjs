@@ -1,4 +1,5 @@
-// Tests for `controllers/settings.mjs` Run in the `ace-weaver` folder:
+// Tests for `controllers/settings.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/controllers/test_settings.mjs`
 
 import { AceWeaverError } from "../../errors.mjs";

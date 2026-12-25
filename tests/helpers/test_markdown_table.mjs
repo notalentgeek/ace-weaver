@@ -1,4 +1,5 @@
-// Tests for `helpers/markdown_table.mjs` Run in the `ace-weaver` folder:
+// Tests for `helpers/markdown_table.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/helpers/test_markdown_table.mjs`
 
 import { describe, test } from "node:test";
