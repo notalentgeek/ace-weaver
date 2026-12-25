@@ -1,5 +1,6 @@
 // Tests for `adapters/processing.mjs`
-// Run in the `ace-weaver` folder: `node --test tests/adapters/test_processing.mjs`
+// Run in the `ace-weaver` folder:
+// `node --test tests/adapters/test_processing.mjs`
 
 import { describe, test } from "node:test";
 import { ERROR, says } from "../test-helpers/wording.mjs";

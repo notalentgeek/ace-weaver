@@ -1,5 +1,6 @@
 // Tests for `helpers/free_path.mjs`
-// Run in the `ace-weaver` folder: `node --test tests/helpers/test_free_path.mjs`
+// Run in the `ace-weaver` folder:
+// `node --test tests/helpers/test_free_path.mjs`
 
 import { describe, test } from "node:test";
 import { freePath } from "../../helpers/free_path.mjs";

@@ -1,4 +1,5 @@
-// Tests for `adapters/ace_weaver_paths.mjs` Run in the `ace-weaver` folder:
+// Tests for `adapters/ace_weaver_paths.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/adapters/test_ace_weaver_paths.mjs`
 
 import {

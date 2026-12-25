@@ -1,4 +1,5 @@
-// Tests for `controllers/rename.mjs` Run in the `ace-weaver` folder:
+// Tests for `controllers/rename.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/controllers/test_rename.mjs`
 
 import {

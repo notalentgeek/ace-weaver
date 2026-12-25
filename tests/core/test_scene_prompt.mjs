@@ -1,4 +1,5 @@
-// Tests for `core/scene_prompt.mjs` Run in the `ace-weaver` folder:
+// Tests for `core/scene_prompt.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/core/test_scene_prompt.mjs`
 
 import { CONTENT, SPEC, STANDARD } from "../test-helpers/fixture_values.mjs";
