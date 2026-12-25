@@ -49,6 +49,7 @@ import {
 } from "../adapters/systemd.mjs";
 import { preparePackages } from "./packages.mjs";
 import { QUESTION, RESULT } from "../strings.mjs";
+import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
 import { readDeliverables, readScene } from "../adapters/project/scene.mjs";
 import { readKitValues } from "../adapters/project/kit_values.mjs";
 import { readProject } from "../adapters/project/project.mjs";
@@ -346,12 +347,16 @@ export function preLaunchCheck(
     timeline: readScene(projectPath, scenePath),
   }));
   const kit = readKitValues(projectPath);
-  const needed = filesNeeded(scenes, kit);
+  const imageExtensions = readClipExtensions(
+    path.join(projectPath, "remotion"),
+  ).image;
+  const needed = filesNeeded(scenes, kit, imageExtensions);
 
   return launchCheck({
     scenes,
     kit,
     allowNull,
+    imageExtensions,
     hasPackages:
       exists(path.join(projectPath, PACKAGES_FOLDER)) ||
       exists(path.join(projectPath, "remotion", "package-lock.json")),

@@ -1,7 +1,9 @@
 // Measures every clip again and updates the frame numbers of the scene files,
 // for `ace-weaver retime` and at the start of every render.
 
+import { AceWeaverError } from "../errors.mjs";
 import { clipFrames, retimeTimeline } from "../core/timeline.mjs";
+import { ERROR } from "../log_strings.mjs";
 import { imageSeconds } from "./image_kinds.mjs";
 import { jsonText } from "../adapters/json_file.mjs";
 import { probeClip } from "../adapters/ffmpeg.mjs";
@@ -12,6 +14,7 @@ import {
   readScene,
   writeScene,
 } from "../adapters/project/scene.mjs";
+import { readKitValues } from "../adapters/project/kit_values.mjs";
 import { readProject } from "../adapters/project/project.mjs";
 import { splitName } from "../helpers/file_name.mjs";
 import path from "node:path";
@@ -88,9 +91,26 @@ export function clipMeasurer(
     const file = publicPath(projectPath, clipPath);
     const isImage = imageExtensions.includes(splitName(clipPath).extension);
     const seconds = isImage
-      ? imageSeconds(file)
+      ? imageSeconds(file, imageKit(projectPath))
       : probeClip(projectPath, file).seconds;
 
     return clipFrames(seconds, fps);
   };
+}
+
+/**
+ * Return the project Kit's short-delay values, which an animation's length is
+ * counted with. A Kit older than images has none and can't draw an image clip,
+ * so it raises `AceWeaverError`.
+ */
+export function imageKit(projectPath) {
+  const kit = readKitValues(projectPath);
+  if (
+    typeof kit?.SHORT_DELAY_MS !== "number" ||
+    typeof kit?.SHORT_DELAY_PLAYED_MS !== "number"
+  ) {
+    throw new AceWeaverError(ERROR.kitWithoutImages(projectPath));
+  }
+
+  return kit;
 }

@@ -4,12 +4,14 @@
 
 import {
   clipMeasurer,
+  imageKit,
   remeasureScenes,
   runRetime,
 } from "../../controllers/remeasure_scenes.mjs";
 import {
   CLIPS,
   IMAGES,
+  KIT_SPEC,
   RENDER,
   SECOND,
   SPEC,
@@ -174,6 +176,7 @@ describe("clipMeasurer", () => {
     LIMIT,
     () => {
       const project = tempDir();
+      fs.symlinkSync(TEMPLATE_DIR, path.join(project, "remotion"));
       const clips = path.join(project, "public", "clips");
       fs.mkdirSync(clips, { recursive: true });
       const still = `clips/${IMAGES.still.name}`;
@@ -187,7 +190,7 @@ describe("clipMeasurer", () => {
       assert.equal(measure(still), IMAGES.still.seconds * SECOND.fps);
       assert.equal(
         measure(animated),
-        Math.floor(playedSeconds(IMAGES.delays.webp) * SECOND.fps),
+        Math.floor(playedSeconds(IMAGES.delays.webp, KIT_SPEC) * SECOND.fps),
       );
     },
   );
@@ -211,4 +214,23 @@ describe("clipMeasurer", () => {
       assert.equal(clipMeasurer(project, SECOND.fps)(clip), 2 * SECOND.fps);
     },
   );
+});
+
+describe("imageKit", () => {
+  test("reads the short-delay values of the project's Kit", LIMIT, () => {
+    const project = tempDir();
+    fs.symlinkSync(TEMPLATE_DIR, path.join(project, "remotion"));
+    const kit = imageKit(project);
+    assert.equal(kit.SHORT_DELAY_MS, KIT_SPEC.SHORT_DELAY_MS);
+    assert.equal(kit.SHORT_DELAY_PLAYED_MS, KIT_SPEC.SHORT_DELAY_PLAYED_MS);
+  });
+  test("refuses a Kit older than image clips", LIMIT, () => {
+    const project = tempDir();
+    fs.mkdirSync(path.join(project, "remotion", "src"), { recursive: true });
+    fs.writeFileSync(
+      path.join(project, "remotion", "src", "kit_values.json"),
+      "{}\n",
+    );
+    assert.throws(() => imageKit(project), /older than image clips/);
+  });
 });

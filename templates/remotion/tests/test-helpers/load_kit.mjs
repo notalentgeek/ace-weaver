@@ -21,7 +21,7 @@ const STUBS_DIR = path.join(
 /**
  * Transpile `<templateDir>/src/ProjectKit.tsx` into a new temporary folder,
  * with `allowedValuesFile` as its `allowed_values.json` and the template's own
- * `src/kit_values.json`, and import it. The Kit reads its real values, because
+ * `src/clip_extensions.json` and `src/kit_values.json`, and import it. The Kit reads its real values, because
  * they are part of the code under test; the tests compare the results with
  * their own copy in `fixture_values.mjs`.
  * Returns the module and the folder, which the caller deletes.
@@ -54,13 +54,22 @@ export async function loadKit({ templateDir: folder, allowedValuesFile }) {
     stubbed,
     "the Kit no longer imports allowed_values.json",
   );
-  const withValues = withJson.replace(
+  const withExtensions = withJson.replace(
+    /from "\.\/clip_extensions\.json";/,
+    'from "./clip_extensions.json" with { type: "json" };',
+  );
+  assert.notEqual(
+    withExtensions,
+    withJson,
+    "the Kit no longer imports clip_extensions.json",
+  );
+  const withValues = withExtensions.replace(
     /from "\.\/kit_values\.json";/,
     'from "./kit_values.json" with { type: "json" };',
   );
   assert.notEqual(
     withValues,
-    withJson,
+    withExtensions,
     "the Kit no longer imports kit_values.json",
   );
 
@@ -101,10 +110,12 @@ export async function loadKit({ templateDir: folder, allowedValuesFile }) {
     path.join(workDir, "allowed_values.json"),
     readFileSync(allowedValuesFile),
   );
-  writeFileSync(
-    path.join(workDir, "kit_values.json"),
-    readFileSync(path.join(templateDir, "src", "kit_values.json")),
-  );
+  for (const name of ["clip_extensions.json", "kit_values.json"]) {
+    writeFileSync(
+      path.join(workDir, name),
+      readFileSync(path.join(templateDir, "src", name)),
+    );
+  }
   const kit = await import(pathToFileURL(path.join(workDir, "kit.mjs")).href);
 
   return { kit, workDir };

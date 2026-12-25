@@ -352,6 +352,10 @@ export function fakeProject(clips, name = DERIVED.folderName, settings = {}) {
     CLIP_EXTENSIONS,
     path.join(project, "remotion", "src", "clip_extensions.json"),
   );
+  fs.copyFileSync(
+    path.join(TEMPLATE_DIR, "src", "kit_values.json"),
+    path.join(project, "remotion", "src", "kit_values.json"),
+  );
   for (const [file, content] of Object.entries(clips)) {
     fs.writeFileSync(path.join(project, "public", "clips", file), content);
   }

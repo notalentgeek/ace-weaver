@@ -28,10 +28,12 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { mediaParserController, parseMedia } from "@remotion/media-parser";
 import allowedValues from "./allowed_values.json";
+import clipExtensions from "./clip_extensions.json";
 import kitValues from "./kit_values.json";
 
 // ------------------------------------------------------------
@@ -157,6 +159,18 @@ const COVER = { width: "100%", height: "100%", objectFit: "cover" } as const;
 export const CLIP_VOLUME_FIRST = kitValues.CLIP_VOLUME_FIRST;
 export const CLIP_VOLUME_TITLE = kitValues.CLIP_VOLUME_TITLE;
 export const CLIP_VOLUME_OTHER = kitValues.CLIP_VOLUME_OTHER;
+
+// Image Clips
+
+// A browser plays a frame of 10 ms or less for 100 ms, because old GIFs were
+// made with tiny delays that would otherwise play far too fast. `ace-weaver`
+// reads the same two values from this project's `kit_values.json`, so the
+// length it measures is the length the Kit plays.
+export const SHORT_DELAY_MS = kitValues.SHORT_DELAY_MS;
+export const SHORT_DELAY_PLAYED_MS = kitValues.SHORT_DELAY_PLAYED_MS;
+
+// Extensions of an Image Clip, From This Project's `clip_extensions.json`
+export const IMAGE_EXTENSIONS: readonly string[] = clipExtensions.image;
 
 // Bed
 
@@ -303,6 +317,11 @@ export type KitProps = {
   // Optional, so one `Root.tsx` suits this Kit and a Kit older than the fit,
   // which `ace-weaver fix` leaves in a project it brings up to date.
   clipAspects?: Record<string, number> | null;
+
+  // The delay in milliseconds of every frame of every image clip, keyed by
+  // `clip_path`; a still has one frame. Filled by `calculateMetadata`, and
+  // optional like `clipAspects`, so one `Root.tsx` suits an older Kit too.
+  imageDelays?: Record<string, number[]> | null;
 
   // Text beside the monogram, from `project.json`; `null` until it is read.
   signOffText: string | null;
@@ -564,7 +583,20 @@ export const calculateMetadata: CalculateMetadataFunction<KitProps> = async ({
   );
   const clipAspects: Record<string, number> = {};
   for (const clipPath of wholeClips) {
-    clipAspects[clipPath] = await measureAspect(
+    clipAspects[clipPath] = isImageClip(clipPath)
+      ? await imageAspect(scenePath, clipPath)
+      : await measureAspect(scenePath, clipPath, abortSignal);
+  }
+
+  // Each image clip is read once, however many tiles show it.
+  const imageClips = new Set(
+    timeline.scenes
+      .flatMap((scene) => scene.tiles.map((tile) => tile.clip_path))
+      .filter(isImageClip),
+  );
+  const imageDelays: Record<string, number[]> = {};
+  for (const clipPath of imageClips) {
+    imageDelays[clipPath] = await readImageDelays(
       scenePath,
       clipPath,
       abortSignal,
@@ -580,6 +612,7 @@ export const calculateMetadata: CalculateMetadataFunction<KitProps> = async ({
       backgroundFrames,
       bedFrames,
       clipAspects,
+      imageDelays,
       signOffText,
     },
   };
@@ -730,6 +763,90 @@ async function measureAspect(
   }
 
   return dimensions.width / dimensions.height;
+}
+
+/**
+ * Return an image clip's width divided by its height, as Chrome draws it: a
+ * photo stored sideways with a rotation tag counts as upright. A file that
+ * can't be loaded or has no size stops the render with its path.
+ */
+async function imageAspect(
+  scenePath: string,
+  clipPath: string,
+): Promise<number> {
+  const image = new Image();
+  image.src = staticFile(clipPath);
+  try {
+    await image.decode();
+  } catch {
+    return failScene(scenePath, `clip ${clipPath} could not be loaded`);
+  }
+  if (image.naturalWidth <= 0 || image.naturalHeight <= 0) {
+    return failScene(scenePath, `clip ${clipPath} has no picture size`);
+  }
+
+  return image.naturalWidth / image.naturalHeight;
+}
+
+/**
+ * Return the delay in milliseconds of every frame of an image clip, read with
+ * Chrome's own decoder, the one `ImageFramePlayer` draws with. A still gives
+ * one frame with a delay of 0. A file the decoder can't read stops the render
+ * with its path.
+ */
+async function readImageDelays(
+  scenePath: string,
+  clipPath: string,
+  signal: AbortSignal,
+): Promise<number[]> {
+  let decoder: ImageDecoder;
+  try {
+    decoder = await openImageDecoder(clipPath, signal);
+  } catch {
+    return failScene(scenePath, `clip ${clipPath} could not be decoded`);
+  }
+  try {
+    const delays: number[] = [];
+    const frameCount = decoder.tracks.selectedTrack?.frameCount ?? 1;
+    for (let index = 0; index < frameCount; index++) {
+      const { image } = await decoder.decode({ frameIndex: index });
+
+      // The decoder counts in microseconds, and a still has no duration.
+      delays.push((image.duration ?? 0) / 1000);
+      image.close();
+    }
+
+    return delays;
+  } finally {
+    decoder.close();
+  }
+}
+
+/** Open Chrome's decoder on an image clip, ready to decode any frame. */
+async function openImageDecoder(
+  clipPath: string,
+  signal: AbortSignal,
+): Promise<ImageDecoder> {
+  const response = await fetch(staticFile(clipPath), { signal });
+  if (!response.ok || response.body === null) {
+    throw new Error(`${clipPath} could not be loaded`);
+  }
+  const decoder = new ImageDecoder({
+    data: response.body,
+    type: response.headers.get("content-type") ?? "",
+  });
+  await decoder.tracks.ready;
+
+  return decoder;
+}
+
+/**
+ * Return whether a clip is an image, by its extension in `IMAGE_EXTENSIONS`.
+ */
+export function isImageClip(clipPath: string): boolean {
+  const dot = clipPath.lastIndexOf(".");
+
+  return IMAGE_EXTENSIONS.includes(clipPath.slice(dot + 1).toLowerCase());
 }
 
 /**
@@ -1736,13 +1853,18 @@ export type TileProps = {
   // Seconds Since the Scene's `comp_start_frame`, Which Drives the Border
   sceneSeconds: number;
   volume: number;
+
+  // The Frame Delays of an Image Clip, Absent for a Video
+  imageDelays?: readonly number[];
 };
 
 /**
- * Draw one tile: the clip, then its last frame held as a PNG when the clip ends
- * before the tile leaves the screen. A PNG is used because a frozen
- * `<OffthreadVideo>` renders its frame 0 in the headless renderer. The border
- * clips both, and the anchor crops both the same way.
+ * Draw one tile. A video plays, then its last frame is held as a PNG when the
+ * clip ends before the tile leaves the screen. A PNG is used because a frozen
+ * `<OffthreadVideo>` renders its frame 0 in the headless renderer. An image
+ * shows for the tile's whole time on screen: a still as it is, and an animation
+ * frame by frame, holding its last frame once it ends. The border clips every
+ * kind, and the anchor crops every kind the same way.
  */
 export function Tile({
   tile,
@@ -1752,6 +1874,7 @@ export function Tile({
   onScreenFrames,
   sceneSeconds,
   volume,
+  imageDelays,
 }: TileProps) {
   const clipPath = verticesToClipPath(
     computeBorderVertices(sceneSeconds, seed, rect.w, rect.h),
@@ -1788,19 +1911,35 @@ export function Tile({
           WebkitClipPath: clipPath,
         }}
       >
-        <Sequence from={firstFrame} durationInFrames={playFrames}>
-          <OffthreadVideo
-            src={staticFile(tile.clip_path)}
-            style={mediaStyle}
-            volume={volume}
-          />
-        </Sequence>
-        {holdFrames > 0 && (
-          <Sequence
-            from={firstFrame + playFrames}
-            durationInFrames={holdFrames}
-          >
-            <Img src={heldFrame} style={mediaStyle} />
+        {imageDelays === undefined ? (
+          <>
+            <Sequence from={firstFrame} durationInFrames={playFrames}>
+              <OffthreadVideo
+                src={staticFile(tile.clip_path)}
+                style={mediaStyle}
+                volume={volume}
+              />
+            </Sequence>
+            {holdFrames > 0 && (
+              <Sequence
+                from={firstFrame + playFrames}
+                durationInFrames={holdFrames}
+              >
+                <Img src={heldFrame} style={mediaStyle} />
+              </Sequence>
+            )}
+          </>
+        ) : (
+          <Sequence from={firstFrame} durationInFrames={onScreenFrames}>
+            {imageDelays.length > 1 ? (
+              <ImageFramePlayer
+                src={tile.clip_path}
+                delays={imageDelays}
+                style={mediaStyle}
+              />
+            ) : (
+              <Img src={staticFile(tile.clip_path)} style={mediaStyle} />
+            )}
           </Sequence>
         )}
       </div>
@@ -1843,6 +1982,119 @@ export function lastFramePath(clipPath: string): string {
   return clipPath.replace(/\.[^./]+$/, "-last.png");
 }
 
+/**
+ * Return the delays an animation plays with: each delay of `SHORT_DELAY_MS` or
+ * less becomes `SHORT_DELAY_PLAYED_MS`, the way a browser plays it.
+ */
+export function playedDelays(delays: readonly number[]): number[] {
+  return delays.map((delay) =>
+    delay <= SHORT_DELAY_MS ? SHORT_DELAY_PLAYED_MS : delay,
+  );
+}
+
+/**
+ * Return the frame an animation shows at `seconds`: the last frame that has
+ * started. Past the end, the last frame stays.
+ *
+ * `imageFrameAt([100, 200], 0.15)` gives 1, because frame 1 starts at 0.1 s.
+ */
+export function imageFrameAt(
+  delays: readonly number[],
+  seconds: number,
+): number {
+  // Summed in milliseconds, because in seconds 0.1 + 0.2 is a little more
+  // than 0.3, which would show a frame one render frame late.
+  const milliseconds = seconds * 1000;
+  let end = 0;
+  for (const [index, delay] of playedDelays(delays).entries()) {
+    end += delay;
+    if (milliseconds < end) {
+      return index;
+    }
+  }
+
+  return delays.length - 1;
+}
+
+type ImageFramePlayerProps = {
+  // Path Relative to `public/`
+  src: string;
+  delays: readonly number[];
+  style: CSSProperties;
+};
+
+/**
+ * Draw an animated image clip on a canvas, each frame at the time
+ * `imageFrameAt()` gives. Remotion's own `<AnimatedImage>` isn't used: it
+ * shows the frame whose start is nearest, up to half a frame early, and stops
+ * for good at a frame with no delay.
+ *
+ * The render waits until the decoder is open and each frame is drawn.
+ */
+export function ImageFramePlayer({
+  src,
+  delays,
+  style,
+}: ImageFramePlayerProps) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [decoder, setDecoder] = useState<ImageDecoder | null>(null);
+
+  // Held until the first frame is drawn, not only until the decoder opens, so
+  // no frame is ever captured with an empty canvas.
+  const [opening] = useState(() => delayRender(`opening ${src}`));
+  const drawnOnce = useRef(false);
+  const index = imageFrameAt(delays, frame / fps);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let opened: ImageDecoder | null = null;
+    openImageDecoder(src, controller.signal)
+      .then((ready) => {
+        opened = ready;
+        setDecoder(ready);
+      })
+      .catch((error) => cancelRender(error));
+
+    return () => {
+      controller.abort();
+      opened?.close();
+    };
+  }, [src]);
+
+  useEffect(() => {
+    if (decoder === null) {
+      return;
+    }
+    const drawing = delayRender(`frame ${index} of ${src}`);
+    decoder
+      .decode({ frameIndex: index })
+      .then(({ image }) => {
+        drawFrame(canvas.current, image);
+        image.close();
+        continueRender(drawing);
+        if (!drawnOnce.current) {
+          drawnOnce.current = true;
+          continueRender(opening);
+        }
+      })
+      .catch((error) => cancelRender(error));
+  }, [decoder, index, opening, src]);
+
+  return <canvas ref={canvas} style={style} />;
+}
+
+/** Draw a decoded frame on the canvas, at the frame's own size. */
+function drawFrame(canvas: HTMLCanvasElement | null, image: VideoFrame) {
+  if (canvas === null) {
+    return;
+  }
+  canvas.width = image.displayWidth;
+  canvas.height = image.displayHeight;
+  canvas.getContext("2d")?.drawImage(image, 0, 0);
+}
+
 // ------------------------------------------------------------
 // Deliverable
 // ------------------------------------------------------------
@@ -1860,6 +2112,7 @@ type SceneViewProps = {
   frame: number;
   fps: number;
   clipAspects: KitProps["clipAspects"];
+  imageDelays: KitProps["imageDelays"];
 };
 
 export function Deliverable(props: KitProps) {
@@ -1887,6 +2140,7 @@ export function Deliverable(props: KitProps) {
           frame={frame}
           fps={fps}
           clipAspects={props.clipAspects}
+          imageDelays={props.imageDelays}
         />
       ))}
       {props.preview && (
@@ -1957,6 +2211,7 @@ function SceneView({
   frame,
   fps,
   clipAspects,
+  imageDelays,
 }: SceneViewProps) {
   const scene = scenes[index];
 
@@ -1980,6 +2235,7 @@ function SceneView({
           onScreenFrames={onScreenFrames}
           sceneSeconds={sceneSeconds(scene, frame, fps)}
           volume={clipVolume(scenes, index, tile)}
+          imageDelays={imageDelays?.[tile.clip_path]}
         />
       ))}
     </AbsoluteFill>

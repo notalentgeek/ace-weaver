@@ -123,6 +123,7 @@ export const ERROR = Object.freeze({
   badWipRoots: (file) => `\`${file}\` has no \`wip_roots\` list of folders. Fix it by hand.`,
   extensionInBoth: (file, extension) => `\`${file}\` lists \`${extension}\` as both a video and an image. Keep it in one list.`,
   folderMissing: (folderName, folder) => `${folderName} \`${folder}\` doesn't exist.`,
+  kitWithoutImages: (folder) => `The Kit of \`${folder}\` is older than image clips and can't draw one. Use video clips in this project, or make a new project with \`ace-weaver new\`.`,
   fitsMissing: (file) => `\`${file}\` has no \`tile_fits\` list, so an older \`ace-weaver\` made the project. Run \`ace-weaver fix\` to bring it up to date.`,
   listMissing: (file, name) => `\`${file}\` has no \`${name}\` list.`,
   notAFolder: (folderName, folder) => `${folderName} \`${folder}\` isn't a folder.`,

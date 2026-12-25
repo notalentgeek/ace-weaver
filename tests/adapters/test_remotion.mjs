@@ -89,7 +89,11 @@ describe("runTypeCheck", () => {
       ALLOWED_VALUES,
       path.join(dir, "src", "allowed_values.json"),
     );
-    for (const name of ["deliverables.json", "kit_values.json"]) {
+    for (const name of [
+      "clip_extensions.json",
+      "deliverables.json",
+      "kit_values.json",
+    ]) {
       fs.copyFileSync(
         path.join(TEMPLATE_DIR, "src", name),
         path.join(dir, "src", name),

@@ -53,16 +53,17 @@ export function readImageKinds(folder, names, imageExtensions) {
  * frames, counted the way a browser plays them. A still shows for the seconds
  * its name gives after the fit, such as 5 in `3-1-mc-fill-5-logo.png`.
  *
- * A still whose name gives no whole number raises `AceWeaverError`, which
- * only a scene file edited by hand can cause.
+ * `kit` holds the Kit's short-delay values, from `readKitValues()`. A still
+ * whose name gives no whole number raises `AceWeaverError`, which only a scene
+ * file edited by hand can cause.
  */
-export function imageSeconds(file) {
+export function imageSeconds(file, kit) {
   const name = path.basename(file);
   const { extension, stem } = splitName(name);
   const delays = readFrameDelays(file);
   const kind = imageKind(extension, delays);
   if (kind.kind === "animated") {
-    return playedSeconds(delays);
+    return playedSeconds(delays, kit);
   }
 
   const duration = readDuration(name, stem.split("-").slice(4), kind);
