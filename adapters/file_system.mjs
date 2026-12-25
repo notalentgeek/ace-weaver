@@ -59,17 +59,9 @@ export function readBytes(file) {
   return fs.readFileSync(file);
 }
 
-/**
- * Return the text of the two template files that each project's `Root.tsx` and
- * thin files are written from, as `{ root, thin }`.
- */
-export function readCompositionTemplates(templateDir) {
-  const srcPath = path.join(templateDir, "src");
-
-  return {
-    root: readText(path.join(srcPath, "Root.tsx")),
-    thin: readText(path.join(srcPath, "ProjectDeliverable.tsx")),
-  };
+/** Return the text of the template's `Root.tsx`, which every project copies. */
+export function readRootTemplate(templateDir) {
+  return readText(path.join(templateDir, "src", "Root.tsx"));
 }
 
 /** Return the text of a file. */

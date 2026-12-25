@@ -5,9 +5,9 @@ import { AceWeaverError } from "../errors.mjs";
 import { anchorCodes, demoClipNames, parseClipName } from "./clip_name.mjs";
 import { buildTimeline } from "./timeline.mjs";
 import { compIdFor, titleFor } from "./project_name.mjs";
+import { DELIVERABLES_FILE, inPublic } from "../project_paths.mjs";
 import { DEMO_CLIP_SECONDS } from "../values.mjs";
 import { ERROR } from "../log_strings.mjs";
-import { inPublic } from "../project_paths.mjs";
 
 // Both paths are relative to `public/`, as a scene file names them.
 export const DEMO_BACKGROUND = "backgrounds/background.mp4";
@@ -63,7 +63,7 @@ export function demoPlan({
     inPublic(DEMO_BACKGROUND),
     inPublic(DEMO_BED),
     inPublic("scenes/scenes.json"),
-    `remotion/src/${compId}.tsx`,
+    DELIVERABLES_FILE,
   ];
 
   return { names, fps, timeline, files };

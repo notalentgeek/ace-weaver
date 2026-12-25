@@ -98,7 +98,6 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
   - **`scene-prompt.txt`** — The prompt `ace-weaver scenes` prints for a chat. Each `{{NAME}}` is a blank that `core/scene_prompt.mjs` fills.
   - **`scene_schema.json`** — The JSON Schema of the scene file, matching "Every Key" below, plus one tile-count rule per layout. `tests/core/test_schema.mjs` checks the example and both README examples against it, with a validator for only the keywords the schema uses.
   - **`svg/monogram.svg.example`** — A plain square, the logo `ace-weaver new` copies when you haven't saved your own. See "Your Logo" below.
-  - **`video_extensions.json`** — The file extensions `ace-weaver enumerate` treats as video, matched without regard to capitals. See "Video Files" below.
 - **Beside `ace_weaver.mjs`** — Files every layer may import, because importing one opens nothing.
   - **`errors.mjs`** — The two kinds of error.
   - **`log_strings.mjs`** — Every message with a level: errors, warnings, the lines of the render log, and the findings of `ace-weaver check`. The file's header lists the patterns a message follows.
@@ -111,7 +110,7 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
 - **`scenes.json.example`** — A complete, render-ready scene file. See "The Example File" below.
 - **`settings.json.example`** — The public copy of the settings, with every key and a neutral value.
 - **`tests/`** — One suite per code file, at the same path. Run them all with `npm test` in this folder, after `npm run setup`. The invented values and the other files only the tests use are in `tests/test-helpers/`, and the suites of `helpers/` are in `tests/helpers/`. A suite is a file whose name starts with `test_`.
-- **`templates/remotion/`** — The Remotion project `ace-weaver new` copies into every video project, the Kit included. Its `src/kit_values.json` holds the Kit's spec values. See "Values Files" below.
+- **`templates/remotion/`** — The Remotion project `ace-weaver new` copies into every video project, the Kit included. Its `src/kit_values.json` holds the Kit's spec values, see "Values Files" below. Its `src/clip_extensions.json` lists the file extensions of a video clip and of an image clip, matched without regard to capitals, see "Video Files" below. Its `src/deliverables.json` is the example list `Root.tsx` reads, which `ace-weaver compositions` rewrites in each project.
 - **`templates/remotion/tests/`** — The Kit tests, with their values in `test-helpers/fixture_values.mjs`, their data files in `test-helpers/kit-fixtures/`, and the Kit loader in `test-helpers/load_kit.mjs`. `ace-weaver new` copies the folder into every project, and `ace-weaver check` runs it there. The tests live in the template rather than under `tests/`, because a copy under `tests/` couldn't travel with a project. `node check_lists.mjs` checks that each fixture still equals its real file.
 
 ## Where New Code Goes
@@ -249,7 +248,7 @@ ace-weaver config monogram ~/Pictures/my-logo.svg
    - **`ace-weaver bed <recipe.scd> [--name=<stem>] [--allow-crackle] [--no-fold] [--dry-run]`** — Renders a SuperCollider recipe in Docker, in `render/bed-check/<recipe>/`, outside `public/`. The recipe renders 35 s: the 30 s loop plus 5 s of ringing. `ace-weaver bed` adds the last 5 s onto the first 5 s and cuts the file to exactly 30 s. Then it checks the length and the join, and writes `audio/<stem>.wav` only when both pass. The recipe's `recordNRT` path must be `rendered/<recipe>.wav`, and a recipe whose `\crackle` doesn't set amp 0.0 is refused unless `--allow-crackle`, because loudness normalization turns its ticks into clicks. `render/bed-check/<recipe>/<recipe>_x3.wav` holds 3 loops to listen to once. Keep a recipe in `audio/recipe/`.
    - **Neither Overwrites** — A taken name gets `_v2`, then `_v3`, so 2 renders can be compared.
 8. **`ace-weaver preview`** — Renders only the scenes with several tiles, to check the crops before the long render. `ace-weaver check` reports every problem without rendering.
-9. **`ace-weaver render`** — Renders every deliverable into three files in `render/`: the plain one, `_normalized.mp4` with even loudness, and `_declicked.mp4`, the one to publish. Before each render it measures every clip again and extracts the `<stem>-last.png` of every clip a scene uses, the frame a tile holds after its clip ends. `ace-weaver extract-last-frame` runs that extraction by hand. It also rewrites the thin deliverable files and `Root.tsx` from the scene files, which `ace-weaver compositions` does by hand; a thin file no scene file names is listed and deleted only on a person's yes.
+9. **`ace-weaver render`** — Renders every deliverable into three files in `render/`: the plain one, `_normalized.mp4` with even loudness, and `_declicked.mp4`, the one to publish. Before each render it measures every clip again and extracts the `<stem>-last.png` of every clip a scene uses, the frame a tile holds after its clip ends. `ace-weaver extract-last-frame` runs that extraction by hand. It also writes `remotion/src/deliverables.json` from the scene files and copies the template's `Root.tsx`, which reads that list, the step `ace-weaver compositions` runs by hand. `ace-weaver` writes only the list, never code. A deliverable file an older `ace-weaver` wrote is listed and deleted only on a person's yes.
    - **`ace-weaver render --videos=1,3,5`** — Renders, checks, and finishes only the deliverables it names, in project order. One number works too, and a number the project doesn't have stops the command before anything renders. `ace-weaver preview` takes the same option. A problem in another deliverable doesn't stop the render, and the files of the others stay as they are.
    - **Run It Again After Any Change** — A batch is one 10 s part of a video. `ace-weaver render` keeps a finished batch only while nothing it shows or plays has changed, so an edited scene costs only its own batches, and a stopped render goes on where it ended. `_fingerprints.json` beside the batches holds what each one was made from.
    - **Exit Status** — 1 when a video isn't finished, in a terminal render. A render in a systemd unit runs on its own, so look at `ace-weaver render status`.
@@ -283,7 +282,7 @@ This is a living-document table — add rows as new contexts are identified.
 
 ## Keeping Names in Sync
 
-`project.json` is the source of truth for the project's name. Every other name is derived from it: the folder name, `comp_id` and the title in each scene file, the deliverable files and `Root.tsx` in `remotion/src/`, and the finished renders in `render/`.
+`project.json` is the source of truth for the project's name. Every other name is derived from it: the folder name, `comp_id` and the title in each scene file, `deliverables.json` in `remotion/src/`, and the finished renders in `render/`.
 
 - **`ace-weaver fix [--yes] [--dry-run]`** — Compares every derived name with the name on disk, prints every difference as one table, and asks once whether to fix them all. The folder is renamed last, and the run ends with the `cd` into the new folder. Afterwards it searches every text file for the old composition-id prefix and the old render slug, and exits 1 naming each place still holding one.
 - **`ace-weaver rename [--index=<n>] [--date=<YYYY-MM-DD>] [--sport=<s>] [--venue=<v>] [--session-type=<t>] [--yes] [--dry-run]`** — Sets the given name parts, then runs the same sync. The `project.json` rows come first in the table, and `project.json` is written only when the sync goes ahead, so a no, a dry run, or a taken target changes nothing. A part not given keeps its value, and giving none is a usage error.
@@ -322,7 +321,7 @@ Found 0 errors, 1 broken convention, and 1 warning.
 - **Clips** — 15 clips in `clips/`, one group of each layout in the order `1`, `2h`, `2v`, `3a`, `3b`, `4`, labeled with the sport's shot types in turn, such as `1-1-mc-fill-backhand.mp4`. Each is portrait 1080×1920 at 30 fps, 5 s long, a dark color with its number and label on screen, and a quiet 440 Hz tone.
 - **Background** — `backgrounds/background.mp4`, dark gray with a running timecode in the top margin, as long as the deliverable.
 - **Bed** — `audio/bed.wav`, a soft A-minor chord of sine tones, 30 s at 44.1 kHz, 24-bit stereo. The Kit loops it.
-- **Scene File and Deliverable** — `scenes/scenes.json`, built by the same code as `ace-weaver scenes` with `bed` and `background` filled, and the thin deliverable file and `Root.tsx` that `ace-weaver compositions` writes. The demo measures nothing, because it knows every clip's length.
+- **Scene File and Deliverable** — `scenes/scenes.json`, built by the same code as `ace-weaver scenes` with `bed` and `background` filled, and the `deliverables.json` that `ace-weaver compositions` writes. The demo measures nothing, because it knows every clip's length.
 - **FFmpeg** — The new project's own `ffmpeg-static`, copied in just before. The finished demo holds every file it needs and never reads the repository again.
 - **Text Uses Space Grotesk Light** — The bundled FFmpeg has no `drawtext`, so the numbers and the timecode are drawn through an ASS subtitle file and `libass`. `libass` sees only the variable font's default instance, named Space Grotesk Light; any other name falls back to a font on the host.
 - **Nothing Is Overwritten** — When the project folder already holds any file the demo writes, `--demo` stops before any change and names each one.
@@ -355,7 +354,7 @@ Each font in `data/fonts/` keeps its own license, in the file beside it. `ace-we
 | `mov`     | iPhone recordings                        |
 | `mp4`     | DaVinci Resolve exports, DJI action cams |
 
-- **The List Lives in `video_extensions.json`** — This table describes it, and a new format needs a row here and an entry there.
+- **The List Lives in `templates/remotion/src/clip_extensions.json`** — This table describes its `video` list, and a new format needs a row here and an entry there. Each project reads its own copy.
 - **The Extension Is Kept in Lowercase** — `clip 9.MOV` becomes `1-.mov`.
 - **Everything Else Is Skipped and Listed** — Such as the `.LRF` low-resolution previews DJI cameras write beside each video.
 

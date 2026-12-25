@@ -53,6 +53,14 @@ export const PROJECT_TESTS_DIR = "remotion/tests";
 // such as `settings.local.json`, and those stay out of the copy.
 export const PROJECT_SKILLS_FOLDER = path.join(".claude", "skills");
 
+// The list of deliverables the template's `Root.tsx` reads, which
+// `ace-weaver compositions` writes from the scene files.
+export const DELIVERABLES_FILE = path.join(
+  "remotion",
+  "src",
+  "deliverables.json",
+);
+
 // ------------------------------------------------------------
 // Public Folder
 // ------------------------------------------------------------

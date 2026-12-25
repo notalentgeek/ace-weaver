@@ -15,6 +15,12 @@ import {
 } from "../adapters/project/allowed_values.mjs";
 import { anchorCodes } from "../core/clip_name.mjs";
 import {
+  DELIVERABLES_FILE,
+  inPublic,
+  PROJECT_FILE,
+  publicPath,
+} from "../project_paths.mjs";
+import {
   discrepancyTable,
   nameChanges,
   oldNamePattern,
@@ -24,14 +30,12 @@ import {
   exists,
   listNames,
   move,
-  readCompositionTemplates,
+  readRootTemplate,
   readText,
-  remove,
   renderingProcess,
   searchText,
   writeText,
 } from "../adapters/file_system.mjs";
-import { inPublic, PROJECT_FILE, publicPath } from "../project_paths.mjs";
 import { jsonText, readJson } from "../adapters/json_file.mjs";
 import { MIGRATION, QUESTION, RESULT } from "../strings.mjs";
 import { noKeyboard } from "../adapters/terminal.mjs";
@@ -47,7 +51,6 @@ import {
   writeScene,
 } from "../adapters/project/scene.mjs";
 import { SETTINGS_FILE } from "../adapters/settings.mjs";
-import { thinFileText } from "../core/composition.mjs";
 import path from "node:path";
 
 /**
@@ -263,18 +266,19 @@ export function planFix(projectPath, settings = readProject(projectPath)) {
   return nameChanges(
     settings,
     readDerivedNames(projectPath),
-    readCompositionTemplates(TEMPLATE_DIR),
+    readRootTemplate(TEMPLATE_DIR),
   );
 }
 
 /**
  * Read every derived name a project has on disk, as plain values: the scene
- * files, the thin files, `Root.tsx`, the finished renders, and the folder.
+ * files, `deliverables.json`, `Root.tsx`, the finished renders, and the folder.
  */
 function readDerivedNames(projectPath) {
   const srcPath = path.join(projectPath, "remotion", "src");
   const scenePaths = sceneFiles(projectPath);
   const rootPath = path.join(srcPath, "Root.tsx");
+  const listPath = path.join(projectPath, DELIVERABLES_FILE);
 
   return {
     scenes: scenePaths.map((scenePath) => ({
@@ -284,9 +288,7 @@ function readDerivedNames(projectPath) {
     rendered: renderedSceneFiles(
       scenePaths.map((scenePath) => path.basename(scenePath)),
     ),
-    sources: listNames(srcPath)
-      .filter((n) => n.endsWith(".tsx") && n !== "Root.tsx")
-      .map((n) => ({ name: n, text: readText(path.join(srcPath, n)) })),
+    deliverables: exists(listPath) ? readJson(listPath) : null,
     root: exists(rootPath) ? readText(rootPath) : null,
     renders: listNames(path.join(projectPath, "render")),
     folder: path.basename(projectPath),
@@ -308,9 +310,6 @@ function assertTargetsFree(projectPath, changes) {
   const givers = new Map();
   for (const change of changes) {
     let target = null;
-    if (change.kind === "thin") {
-      target = path.join(projectPath, "remotion", "src", change.after);
-    }
     if (change.kind === "render") {
       target = path.join(projectPath, "render", change.after);
     }
@@ -366,18 +365,12 @@ function applyFix(projectPath, changes) {
     });
   }
   const srcPath = path.join(projectPath, "remotion", "src");
-  const templates = readCompositionTemplates(TEMPLATE_DIR);
   for (const change of changes) {
-    if (change.kind === "thin") {
+    if (change.kind === "deliverables") {
       writeText(
-        path.join(srcPath, change.after),
-        thinFileText(
-          templates.thin,
-          change.after.replace(/\.tsx$/, ""),
-          change.scenePath,
-        ),
+        path.join(projectPath, DELIVERABLES_FILE),
+        jsonText(change.list),
       );
-      remove(path.join(srcPath, change.before));
     } else if (change.kind === "root") {
       writeText(path.join(srcPath, "Root.tsx"), change.text);
     } else if (change.kind === "render") {

@@ -1,10 +1,12 @@
 // Written by ace-weaver: edit the scene files, not this file. The project's
-// list of compositions, one per deliverable. `ace-weaver compositions` and
-// `ace-weaver render` write this file whole from the scene files, so each entry
-// points at one thin deliverable file and the scene file it names.
+// list of compositions, one per deliverable, read from `deliverables.json`.
+// `ace-weaver compositions` and `ace-weaver render` copy this file unchanged
+// from the template and write `deliverables.json` from the scene files, so a
+// new deliverable needs no code.
 
 import {
   calculateMetadata,
+  Deliverable,
   FRAME_HEIGHT,
   FRAME_WIDTH,
   type KitProps,
@@ -13,10 +15,7 @@ import {
   SIGN_OFF_SECONDS,
 } from "./ProjectKit";
 import { Composition } from "remotion";
-import {
-  ProjectDeliverable,
-  SCENE_PATH as ProjectDeliverableScenePath,
-} from "./ProjectDeliverable";
+import deliverables from "./deliverables.json";
 
 // `calculateMetadata` replaces the `fps` from `project.json` and the length
 // from the scene file before anything renders. Until then each composition is
@@ -38,16 +37,19 @@ function startProps(scenePath: string): KitProps {
 export function RemotionRoot() {
   return (
     <>
-      <Composition
-        id="ProjectDeliverable"
-        component={ProjectDeliverable}
-        calculateMetadata={calculateMetadata}
-        width={FRAME_WIDTH}
-        height={FRAME_HEIGHT}
-        fps={MIN_FPS}
-        durationInFrames={PLACEHOLDER_FRAMES}
-        defaultProps={startProps(ProjectDeliverableScenePath)}
-      />
+      {deliverables.map(({ comp_id, scene_path }) => (
+        <Composition
+          key={comp_id}
+          id={comp_id}
+          component={Deliverable}
+          calculateMetadata={calculateMetadata}
+          width={FRAME_WIDTH}
+          height={FRAME_HEIGHT}
+          fps={MIN_FPS}
+          durationInFrames={PLACEHOLDER_FRAMES}
+          defaultProps={startProps(scene_path)}
+        />
+      ))}
     </>
   );
 }

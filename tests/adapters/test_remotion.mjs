@@ -89,10 +89,12 @@ describe("runTypeCheck", () => {
       ALLOWED_VALUES,
       path.join(dir, "src", "allowed_values.json"),
     );
-    fs.copyFileSync(
-      path.join(TEMPLATE_DIR, "src", "kit_values.json"),
-      path.join(dir, "src", "kit_values.json"),
-    );
+    for (const name of ["deliverables.json", "kit_values.json"]) {
+      fs.copyFileSync(
+        path.join(TEMPLATE_DIR, "src", name),
+        path.join(dir, "src", name),
+      );
+    }
     fs.copyFileSync(
       path.join(TEMPLATE_DIR, "tsconfig.json"),
       path.join(dir, "tsconfig.json"),

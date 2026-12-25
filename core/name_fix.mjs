@@ -9,12 +9,12 @@ import {
   renderSlug,
   titleFor,
 } from "./project_name.mjs";
+import { deliverablesList } from "./composition.mjs";
 import { ERROR } from "../log_strings.mjs";
 import { escapePattern, snakeCase } from "../helpers/text.mjs";
 import { markdownTable } from "../helpers/markdown_table.mjs";
 import { NUMBERED_ORDER } from "../helpers/sort_orders.mjs";
 import { PROJECT_FILE } from "../project_paths.mjs";
-import { rootText, WRITTEN_BY_ACE_WEAVER } from "./composition.mjs";
 
 // A rendered deliverable is named `<slug>_<YYYYMMDD>`, then an optional
 // storyline cut, an optional finishing pass, and `.mp4`.
@@ -28,10 +28,10 @@ const RENDER_NAME =
 /**
  * Return every discrepancy between the settings and `names`, the derived names
  * on disk. The folder comes last, because every other path is inside it. Each
- * change carries the table row and what to do. `templates.root` is the text of
+ * change carries the table row and what to do. `rootTemplate` is the text of
  * the template's `Root.tsx`.
  */
-export function nameChanges(settings, names, templates) {
+export function nameChanges(settings, names, rootTemplate) {
   const problems = projectProblems(settings);
   if (problems.length > 0) {
     throw new AceWeaverError(ERROR.projectFileBroken(PROJECT_FILE, problems));
@@ -46,8 +46,15 @@ export function nameChanges(settings, names, templates) {
     base,
     titleFor(settings.sport, settings.venue),
   );
-  if (names.root !== null) {
-    changes.push(...rootChanges(names, targets, templates.root));
+  changes.push(...deliverableChanges(names, targets));
+  if (names.root !== null && names.root !== rootTemplate) {
+    changes.push({
+      kind: "root",
+      place: "remotion/src/Root.tsx",
+      before: "an older Root.tsx",
+      after: "the template's Root.tsx",
+      text: rootTemplate,
+    });
   }
   changes.push(
     ...renderChanges(
@@ -69,15 +76,12 @@ export function nameChanges(settings, names, templates) {
 }
 
 /**
- * Return the changes of each scene file: the composition id, the title, and the
- * thin file that names it. Also return each scene file's target composition id.
+ * Return the changes of each scene file: the composition id and the title. Also
+ * return each scene file's target composition id.
  */
-function sceneChanges({ scenes, sources }, base, title) {
+function sceneChanges({ scenes }, base, title) {
   const changes = [];
   const targets = new Map();
-  const thinFiles = sources.filter((f) =>
-    f.text.startsWith(WRITTEN_BY_ACE_WEAVER),
-  );
   for (const { scenePath, timeline } of scenes) {
     const cut = /scenes_video_(\d+)\.json$/.exec(scenePath);
     const target = `${base}${cut ? `Video${cut[1]}` : ""}`;
@@ -104,27 +108,6 @@ function sceneChanges({ scenes, sources }, base, title) {
         title,
       });
     }
-
-    // The thin file is found by the scene file it names, so a thin file left
-    // behind by an earlier run is still found. When several name the same scene
-    // file, such as the template's leftover `ProjectDeliverable.tsx`, only the
-    // one named after the current `comp_id` counts. `ace-weaver compositions`
-    // deals with the rest.
-    const naming = thinFiles.filter((f) =>
-      f.text.includes(`SCENE_PATH = ${JSON.stringify(scenePath)};`),
-    );
-    const thin =
-      naming.find((f) => f.name === `${timeline.comp_id}.tsx`) ??
-      (naming.length === 1 ? naming[0] : undefined);
-    if (thin !== undefined && thin.name !== `${target}.tsx`) {
-      changes.push({
-        kind: "thin",
-        place: "remotion/src/ deliverable",
-        before: thin.name,
-        after: `${target}.tsx`,
-        scenePath,
-      });
-    }
   }
 
   return { changes, targets };
@@ -134,26 +117,28 @@ function titleText(title) {
   return `${title?.word_a} / ${title?.word_b}`;
 }
 
-function rootChanges({ rendered, root }, targets, rootTemplate) {
-  const deliverables = rendered.map((scenePath) => ({
-    name: targets.get(scenePath),
-    scenePath,
-  }));
-  const text = rootText(rootTemplate, deliverables);
-  if (root === text) {
+/**
+ * Return the change of `deliverables.json` when its entries differ from the
+ * rendered scene files under their target ids. `names.deliverables` is the
+ * parsed list, or `null` for a project without one.
+ */
+function deliverableChanges({ deliverables, rendered }, targets) {
+  const wanted = deliverablesList(
+    rendered.map((scenePath) => ({ name: targets.get(scenePath), scenePath })),
+  );
+  if (JSON.stringify(deliverables) === JSON.stringify(wanted)) {
     return [];
   }
-  const listed =
-    [...root.matchAll(/id="([^"]+)"/g)].map((m) => m[1]).join(", ") ||
-    "no composition";
+  const ids = (list) =>
+    list.map((entry) => entry.comp_id).join(", ") || "no composition";
 
   return [
     {
-      kind: "root",
-      place: "remotion/src/Root.tsx",
-      before: listed,
-      after: deliverables.map((d) => d.name).join(", "),
-      text,
+      kind: "deliverables",
+      place: "remotion/src/deliverables.json",
+      before: deliverables === null ? "missing" : ids(deliverables),
+      after: ids(wanted),
+      list: wanted,
     },
   ];
 }

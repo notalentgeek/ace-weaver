@@ -296,6 +296,7 @@ export const FAKE_TEMPLATE = freeze({
   packageMain: "index.js",
   symlink: "Link.tsx",
   handWritten: "Mine.tsx",
+  oldThinFile: "ProjectDeliverable.tsx",
   skill: "fake-skill",
 });
 

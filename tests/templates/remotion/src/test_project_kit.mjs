@@ -1,6 +1,6 @@
-// Tests for the template's `src/ProjectDeliverable.tsx` and `src/Root.tsx`.
-// `ace-weaver compositions` rewrites both files in every project, so these
-// tests check the template only and stay in the repository. The Kit's own tests
+// Tests for the template's `src/Root.tsx`, which reads `src/deliverables.json`.
+// `ace-weaver compositions` copies the one and rewrites the other in every
+// project, so these tests check the template only and stay in the repository. The Kit's own tests
 // live in `templates/remotion/tests/`, which `ace-weaver new` copies into each
 // project.
 //
@@ -52,36 +52,8 @@ after(() => {
   }
 });
 
-describe("deliverable template", () => {
-  let template;
-
-  before(async () => {
-    const ts = loadTypeScript();
-    const file = path.join(TEMPLATE, "src/ProjectDeliverable.tsx");
-    const compilerOptions = {
-      module: ts.ModuleKind.ESNext,
-      target: ts.ScriptTarget.ES2022,
-    };
-    const source = readFileSync(file, "utf8");
-    const output = ts.transpileModule(source, { compilerOptions }).outputText;
-    const linked = output.replace(/from "\.\/ProjectKit"/, 'from "./kit.mjs"');
-    assert.notEqual(linked, output, "the template no longer imports the Kit");
-    writeFileSync(path.join(workDir, "deliverable.mjs"), linked);
-    template = await import(
-      pathToFileURL(path.join(workDir, "deliverable.mjs")).href
-    );
-  });
-
-  test("names the starter scene file", () => {
-    assert.equal(template.SCENE_PATH, "scenes/scenes.json");
-  });
-
-  test("uses the Kit's Deliverable as its component", () => {
-    assert.equal(template.ProjectDeliverable, kit.Deliverable);
-  });
-});
-
 describe("Root.tsx template", () => {
+  let entries;
   let entry;
 
   // Transpiles a template file into the work folder, with its local imports
@@ -106,17 +78,20 @@ describe("Root.tsx template", () => {
 
   before(async () => {
     writeFileSync(
-      path.join(workDir, "root_deliverable.mjs"),
-      transpile("ProjectDeliverable.tsx", [
-        [/from "\.\/ProjectKit"/, 'from "./kit.mjs"'],
-      ]),
+      path.join(workDir, "deliverables.json"),
+      readFileSync(path.join(TEMPLATE, "src", "deliverables.json")),
     );
     writeFileSync(
       path.join(workDir, "root.mjs"),
       transpile("Root.tsx", [
         [/from "remotion"/, `from "${stubUrl("remotion_stub.mjs")}"`],
         [/from "\.\/ProjectKit"/, 'from "./kit.mjs"'],
-        [/from "\.\/ProjectDeliverable"/, 'from "./root_deliverable.mjs"'],
+
+        // Node needs an import attribute to load JSON; the bundler doesn't.
+        [
+          /from "\.\/deliverables\.json";/,
+          'from "./deliverables.json" with { type: "json" };',
+        ],
         [/from "react\/jsx-runtime"/, `from "${JSX_OBJECT_STUB}"`],
       ]),
     );
@@ -124,11 +99,14 @@ describe("Root.tsx template", () => {
       pathToFileURL(path.join(workDir, "root.mjs")).href
     );
     const tree = root.RemotionRoot();
-    entry = tree.props.children;
+    entries = tree.props.children;
+    [entry] = entries;
   });
 
-  test("lists the one deliverable under its component name", () => {
+  test("makes one composition per entry of deliverables.json", () => {
+    assert.equal(entries.length, 1);
     assert.equal(entry.props.id, "ProjectDeliverable");
+    assert.equal(entry.key, "ProjectDeliverable");
     assert.equal(entry.props.component, kit.Deliverable);
   });
 

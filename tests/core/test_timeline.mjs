@@ -6,7 +6,6 @@ import {
   b,
   c,
   clip,
-  CLIP_EXTENSIONS,
   clipContents,
   d,
   e,
@@ -182,7 +181,6 @@ describe("ace-weaver scenes on README Examples A and B", () => {
           ]),
         );
         runScenes({
-          clipExtensionsFile: CLIP_EXTENSIONS,
           ...tempSettings(),
           projectPath: project,
           force: false,

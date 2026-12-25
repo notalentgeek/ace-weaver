@@ -21,6 +21,7 @@ import {
   renderSlug,
   titleFor,
 } from "../../core/project_name.mjs";
+import { deliverablesList } from "../../core/composition.mjs";
 import {
   FFMPEG,
   MONOGRAM,
@@ -36,7 +37,6 @@ import {
   TEMPLATE_DIR,
 } from "../../adapters/ace_weaver_paths.mjs";
 import { renderSettings } from "../../core/command_line.mjs";
-import { rootText, thinFileText } from "../../core/composition.mjs";
 import { runCheck } from "../../controllers/check.mjs";
 import { runPreview } from "../../controllers/preview.mjs";
 import { runRender } from "../../controllers/render.mjs";
@@ -83,11 +83,8 @@ export const FIXTURE_TIMELINE = JSON.parse(
 
 export const SCENE_SCHEMA = path.join(FIXTURE, "scene_schema.json");
 
-// Two Template Files Each Project's `Root.tsx` and Thin Files Come From
-export const TEMPLATES = Object.freeze({
-  root: templateSrc("Root.tsx"),
-  thin: templateSrc("ProjectDeliverable.tsx"),
-});
+// The Template's `Root.tsx`, Which Every Project Copies Unchanged
+export const ROOT_TEMPLATE = templateSrc("Root.tsx");
 
 export const [a, b, c, d, e] = KEPT.tilePaths;
 
@@ -129,7 +126,6 @@ export function run(argv, overrides = {}) {
     skillsDir: fakeSkills(),
     monogramFile: MONOGRAM_EXAMPLE_FILE,
     ...tempSettings(),
-    clipExtensionsFile: CLIP_EXTENSIONS,
     freeSpace: PLENTY,
     ...overrides,
   });
@@ -303,12 +299,16 @@ export function fakeTemplate() {
 }
 
 /**
- * Make a fake template that also carries `allowed_values.json`, which the
- * demo's name check reads.
+ * Make a fake template that also carries `allowed_values.json` and
+ * `clip_extensions.json`, which the demo reads.
  */
 export function demoTemplate() {
   const dir = fakeTemplate();
   fs.copyFileSync(ALLOWED_VALUES, path.join(dir, "src", "allowed_values.json"));
+  fs.copyFileSync(
+    CLIP_EXTENSIONS,
+    path.join(dir, "src", "clip_extensions.json"),
+  );
 
   return dir;
 }
@@ -348,6 +348,10 @@ export function fakeProject(clips, name = DERIVED.folderName, settings = {}) {
     ALLOWED_VALUES,
     path.join(project, "remotion", "src", "allowed_values.json"),
   );
+  fs.copyFileSync(
+    CLIP_EXTENSIONS,
+    path.join(project, "remotion", "src", "clip_extensions.json"),
+  );
   for (const [file, content] of Object.entries(clips)) {
     fs.writeFileSync(path.join(project, "public", "clips", file), content);
   }
@@ -362,7 +366,7 @@ export function fakeProject(clips, name = DERIVED.folderName, settings = {}) {
 
 /**
  * Make a project in sync with its `project.json`: scene files with matching ids
- * and titles, `ace-weaver`'s thin files and `Root.tsx`, and finished renders.
+ * and titles, `deliverables.json` and `Root.tsx`, and finished renders.
  * `edit` then changes `project.json` by hand, as a person would before
  * `ace-weaver fix`. The index, date, and venues are invented, so the tests name
  * no real place.
@@ -386,17 +390,18 @@ export function syncedProject({ cuts = 0, start = {}, edit = {} } = {}) {
         title: titleFor(settings.sport, settings.venue),
       }),
     );
-    fs.writeFileSync(
-      path.join(project, "remotion", "src", `${id}.tsx`),
-      thinFileText(TEMPLATES.thin, id, scenePath),
-    );
   }
   fs.writeFileSync(
-    path.join(project, "remotion", "src", "Root.tsx"),
-    rootText(
-      TEMPLATES.root,
-      scenes.map(([scenePath, name]) => ({ name, scenePath })),
+    path.join(project, "remotion", "src", "deliverables.json"),
+    jsonText(
+      deliverablesList(
+        scenes.map(([scenePath, name]) => ({ name, scenePath })),
+      ),
     ),
+  );
+  fs.writeFileSync(
+    path.join(project, "remotion", "src", "Root.tsx"),
+    ROOT_TEMPLATE,
   );
   fs.mkdirSync(path.join(project, "render", "batches"), { recursive: true });
   const cut = cuts === 0 ? "" : "_video_1";
@@ -472,7 +477,6 @@ export function check(project, extra = {}) {
   return runCheck({
     projectPath: project,
     ...tempSettings(),
-    clipExtensionsFile: CLIP_EXTENSIONS,
     sceneSchemaFile: SCENE_SCHEMA,
     typeCheck: passes,
     runTests: passes,

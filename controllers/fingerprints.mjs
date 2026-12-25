@@ -4,6 +4,11 @@
 import { batchFingerprint } from "../core/fingerprint.mjs";
 import { batchTryPattern } from "../core/batch.mjs";
 import {
+  DELIVERABLES_FILE,
+  FINGERPRINTS_NAME,
+  publicPath,
+} from "../project_paths.mjs";
+import {
   exists,
   fileStamp,
   listFileNames,
@@ -12,7 +17,6 @@ import {
   readText,
   remove,
 } from "../adapters/file_system.mjs";
-import { FINGERPRINTS_NAME, publicPath } from "../project_paths.mjs";
 import { INFO } from "../log_strings.mjs";
 import { readJson, writeJson } from "../adapters/json_file.mjs";
 import { readKitValues } from "../adapters/project/kit_values.mjs";
@@ -113,13 +117,17 @@ function fingerprinter({ deliverables, missing, project, projectPath }) {
  * Return the text of every file that decides how a project draws: its Kit, the
  * settings of Remotion, and the versions of its packages. The files
  * `ace-weaver` writes from the scene files are left out, because they change
- * with a name that no picture shows.
+ * with a name that no picture shows: `deliverables.json`, and every file that
+ * starts with the line `ace-weaver` marks its own files with.
  */
 function codeTexts(projectPath) {
   const remotion = path.join(projectPath, "remotion");
   const source = path.join(remotion, "src");
+  const list = path.join(projectPath, DELIVERABLES_FILE);
   const files = [
-    ...listFileNames(source).map((name) => path.join(source, name)),
+    ...listFileNames(source)
+      .map((name) => path.join(source, name))
+      .filter((file) => file !== list),
     path.join(remotion, "remotion.config.ts"),
     path.join(remotion, "package-lock.json"),
   ];

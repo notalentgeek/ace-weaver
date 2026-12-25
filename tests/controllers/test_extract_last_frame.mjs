@@ -3,7 +3,13 @@
 // `node --test tests/controllers/test_extract_last_frame.mjs`
 
 import {
-  CLIP_EXTENSIONS,
+  CLIPS,
+  FILES,
+  KEPT,
+  STANDARD,
+} from "../test-helpers/fixture_values.mjs";
+import { describe, test } from "node:test";
+import {
   fakeProject,
   LIMIT,
   LONG_LIMIT,
@@ -11,13 +17,6 @@ import {
   stemOf,
   tempSettings,
 } from "../test-helpers/tools.mjs";
-import {
-  CLIPS,
-  FILES,
-  KEPT,
-  STANDARD,
-} from "../test-helpers/fixture_values.mjs";
-import { describe, test } from "node:test";
 import { FFMPEG } from "../../project_paths.mjs";
 import { lastFrameArgs } from "../../adapters/ffmpeg.mjs";
 import { runExtractLastFrame } from "../../controllers/extract_last_frame.mjs";
@@ -40,7 +39,6 @@ describe("runExtractLastFrame", () => {
       });
       const calls = [];
       const pairs = runExtractLastFrame({
-        clipExtensionsFile: CLIP_EXTENSIONS,
         ...tempSettings(),
         projectPath: project,
         extract: (clip, png) =>
@@ -56,7 +54,6 @@ describe("runExtractLastFrame", () => {
   test("a dry run extracts nothing", LIMIT, () => {
     const calls = [];
     runExtractLastFrame({
-      clipExtensionsFile: CLIP_EXTENSIONS,
       ...tempSettings(),
       projectPath: fakeProject({ [CLIPS.standard]: "" }),
       dryRun: true,
@@ -71,7 +68,6 @@ describe("runExtractLastFrame", () => {
       assert.throws(
         () =>
           runExtractLastFrame({
-            clipExtensionsFile: CLIP_EXTENSIONS,
             ...tempSettings(),
             projectPath: fakeProject({ [CLIPS.standard]: "" }),
           }),
@@ -105,7 +101,6 @@ describe("runExtractLastFrame", () => {
       ]);
       assert.equal(make.status, 0, String(make.stderr));
       runExtractLastFrame({
-        clipExtensionsFile: CLIP_EXTENSIONS,
         ...tempSettings(),
         projectPath: project,
         extract: (clip, png) =>
