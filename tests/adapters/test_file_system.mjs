@@ -26,7 +26,7 @@ import {
   move,
   projectTestFiles,
   readBytes,
-  readCompositionTemplates,
+  readRootTemplate,
   readText,
   remove,
   renameAll,
@@ -345,11 +345,11 @@ describe("isFolderOnDisk", () => {
   });
 });
 
-describe("readCompositionTemplates", () => {
-  test("reads the two files a project's compositions come from", LIMIT, () => {
-    const { root, thin } = readCompositionTemplates(TEMPLATE_DIR);
+describe("readRootTemplate", () => {
+  test("reads the template's Root.tsx, which reads the list", LIMIT, () => {
+    const root = readRootTemplate(TEMPLATE_DIR);
     assert.match(root, /<Composition/);
-    assert.match(thin, /scenes\/scenes\.json/);
+    assert.match(root, /from "\.\/deliverables\.json"/);
   });
 });
 

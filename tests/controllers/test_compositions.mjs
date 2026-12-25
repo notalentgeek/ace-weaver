@@ -1,4 +1,5 @@
-// Tests for `controllers/compositions.mjs` Run in the `ace-weaver` folder:
+// Tests for `controllers/compositions.mjs`
+// Run in the `ace-weaver` folder:
 // `node --test tests/controllers/test_compositions.mjs`
 
 import {
@@ -9,19 +10,16 @@ import {
 } from "../test-helpers/fixture_values.mjs";
 import { describe, test } from "node:test";
 import { ERROR, PROBLEM, QUESTION, says } from "../test-helpers/wording.mjs";
-import {
-  fakeProject,
-  LIMIT,
-  TEMPLATES,
-  templateSrc,
-} from "../test-helpers/tools.mjs";
-import { rootText, thinFileText } from "../../core/composition.mjs";
+import { fakeProject, LIMIT, ROOT_TEMPLATE } from "../test-helpers/tools.mjs";
 import { runCompositions } from "../../controllers/compositions.mjs";
+import { WRITTEN_BY_ACE_WEAVER } from "../../core/composition.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
 describe("runCompositions", () => {
+  // A project with the scene files, the Kit, a file a person wrote, and the
+  // thin file an older `ace-weaver` wrote for one scene file.
   const projectWithScenes = (scenes) => {
     const project = fakeProject({});
     for (const [file, compId] of Object.entries(scenes)) {
@@ -30,23 +28,20 @@ describe("runCompositions", () => {
         JSON.stringify({ comp_id: compId }),
       );
     }
+    const src = path.join(project, "remotion", "src");
     fs.writeFileSync(
-      path.join(project, "remotion", "src", "ProjectDeliverable.tsx"),
-      templateSrc("ProjectDeliverable.tsx"),
+      path.join(src, FAKE_TEMPLATE.oldThinFile),
+      `${WRITTEN_BY_ACE_WEAVER} ${CONTENT.standard}`,
     );
-    fs.writeFileSync(
-      path.join(project, "remotion", "src", "ProjectKit.tsx"),
-      CONTENT.standard,
-    );
-    fs.writeFileSync(
-      path.join(project, "remotion", "src", FAKE_TEMPLATE.handWritten),
-      CONTENT.second,
-    );
+    fs.writeFileSync(path.join(src, "ProjectKit.tsx"), CONTENT.standard);
+    fs.writeFileSync(path.join(src, FAKE_TEMPLATE.handWritten), CONTENT.second);
 
     return project;
   };
   const src = (project) =>
     fs.readdirSync(path.join(project, "remotion", "src")).sort();
+  const read = (project, file) =>
+    fs.readFileSync(path.join(project, "remotion", "src", file), "utf8");
   const SPLIT = {
     "scenes.json": DERIVED.compId,
     "scenes_video_1.json": DERIVED.compIdVideo1,
@@ -54,38 +49,26 @@ describe("runCompositions", () => {
   };
 
   test(
-    "writes a thin file per split scene file and Root.tsx listing them",
+    "lists each split scene file in deliverables.json and copies Root.tsx",
     LIMIT,
     () => {
       const project = projectWithScenes(SPLIT);
       runCompositions({ projectPath: project });
-      const read = (f) =>
-        fs.readFileSync(path.join(project, "remotion", "src", f), "utf8");
-      assert.equal(
-        read(`${DERIVED.compIdVideo1}.tsx`),
-        thinFileText(
-          TEMPLATES.thin,
-          DERIVED.compIdVideo1,
-          "scenes/scenes_video_1.json",
-        ),
-      );
-      assert.equal(
-        read("Root.tsx"),
-        rootText(TEMPLATES.root, [
-          {
-            name: DERIVED.compIdVideo1,
-            scenePath: "scenes/scenes_video_1.json",
-          },
-          {
-            name: DERIVED.compIdVideo2,
-            scenePath: "scenes/scenes_video_2.json",
-          },
-        ]),
-      );
+      assert.deepEqual(JSON.parse(read(project, "deliverables.json")), [
+        {
+          comp_id: DERIVED.compIdVideo1,
+          scene_path: "scenes/scenes_video_1.json",
+        },
+        {
+          comp_id: DERIVED.compIdVideo2,
+          scene_path: "scenes/scenes_video_2.json",
+        },
+      ]);
+      assert.equal(read(project, "Root.tsx"), ROOT_TEMPLATE);
     },
   );
   test(
-    "offers only ace-weaver's own orphaned thin files, and keeps them on no",
+    "offers only the thin files an older ace-weaver wrote, and keeps them on no",
     LIMIT,
     () => {
       const project = projectWithScenes(SPLIT);
@@ -94,18 +77,18 @@ describe("runCompositions", () => {
         projectPath: project,
         confirm: (q) => (asked.push(q), false),
       });
-      assert.deepEqual(orphans, ["ProjectDeliverable.tsx"]);
+      assert.deepEqual(orphans, [FAKE_TEMPLATE.oldThinFile]);
       assert.deepEqual(deleted, []);
       assert.equal(asked.length, 1);
       assert.match(
         asked[0],
-        says(QUESTION.deleteOldDeliverables(["ProjectDeliverable.tsx"])),
+        says(QUESTION.deleteOldDeliverables([FAKE_TEMPLATE.oldThinFile])),
       );
-      assert.ok(src(project).includes("ProjectDeliverable.tsx"));
+      assert.ok(src(project).includes(FAKE_TEMPLATE.oldThinFile));
     },
   );
   test(
-    "deletes the orphans on yes, and never ProjectKit.tsx or a hand-written file",
+    "deletes the old thin files on yes, and never ProjectKit.tsx or a hand-written file",
     LIMIT,
     () => {
       const project = projectWithScenes(SPLIT);
@@ -114,17 +97,18 @@ describe("runCompositions", () => {
         src(project),
         [
           FAKE_TEMPLATE.handWritten,
-          `${DERIVED.compIdVideo1}.tsx`,
-          `${DERIVED.compIdVideo2}.tsx`,
           "ProjectKit.tsx",
           "Root.tsx",
           "allowed_values.json",
+          "clip_extensions.json",
+          "deliverables.json",
         ].sort(),
       );
     },
   );
-  test("asks nothing when no orphan exists", LIMIT, () => {
-    const project = projectWithScenes({ "scenes.json": "ProjectDeliverable" });
+  test("asks nothing when no old thin file exists", LIMIT, () => {
+    const project = projectWithScenes(SPLIT);
+    fs.rmSync(path.join(project, "remotion", "src", FAKE_TEMPLATE.oldThinFile));
     let asked = 0;
     runCompositions({ projectPath: project, confirm: () => (asked++, true) });
     assert.equal(asked, 0);
@@ -161,7 +145,7 @@ describe("runCompositions", () => {
         () => runCompositions({ projectPath: repeated }),
         says(PROBLEM.compIdRepeated),
       );
-      assert.ok(!src(repeated).includes(`${DERIVED.compId}.tsx`));
+      assert.ok(!src(repeated).includes("deliverables.json"));
       assert.throws(
         () => runCompositions({ projectPath: fakeProject({}) }),
         says(ERROR.noSceneFile),
@@ -171,7 +155,7 @@ describe("runCompositions", () => {
 });
 
 test(
-  "a broken scene file the render doesn't need is left out of `Root.tsx`",
+  "a broken scene file the render doesn't need is left out of deliverables.json",
   LIMIT,
   () => {
     const good = "scenes/scenes_video_2.json";

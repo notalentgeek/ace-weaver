@@ -102,16 +102,16 @@ Commands:
              is overwritten. ace-weaver render runs the same step before each
              render, so running it by hand is only for checking.
   compositions
-             Write one thin deliverable file per scene file into
-             remotion/src/, named after the scene file's comp_id, and the
-             whole Root.tsx listing them. The scene files are every
-             scenes/scenes_video_<n>.json when any exists, otherwise
-             scenes/scenes.json. Thin files no scene file names are listed,
-             and deleted only on a yes answer. ace-weaver render runs
-             the same step before each render.
+             Write remotion/src/deliverables.json, listing each scene file
+             with its comp_id, and copy the template's Root.tsx, which reads
+             the list. The scene files are every scenes/scenes_video_<n>.json
+             when any exists, otherwise scenes/scenes.json. Deliverable files
+             an older ace-weaver wrote are listed, and deleted only on a yes
+             answer. ace-weaver render runs the same step before each
+             render.
   fix        Compare every name ace-weaver derives from project.json with
              the name on disk: the folder name, comp_id and the title in each
-             scene file, the deliverable files and Root.tsx in remotion/src/,
+             scene file, deliverables.json and Root.tsx in remotion/src/,
              and the finished renders in render/. Print every difference as
              one table, then ask once whether to fix them all. The folder is
              renamed last. A sport, venue, or session type no list holds is
@@ -267,8 +267,8 @@ Options:
   Behavior: A project folder that already exists is reused: ace-weaver new adds
   what is missing and never overwrites, moves, or renames a file or folder. A
   video is a file whose extension, in any capitals, is in the video list of
-  clip_extensions.json in data/. enumerate lists every other file as skipped
-  and leaves it alone. Everything after a clip's layout token, and after its
+  the project's remotion/src/clip_extensions.json. enumerate lists every other
+  file as skipped and leaves it alone. Everything after a clip's layout token, and after its
   anchor, is shot types joined by hyphens; the first is the primary shot type.
   At each position the known shot type with the most hyphen parts wins, and any
   other word is a new shot type. A sport, venue, session type, or shot type that

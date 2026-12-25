@@ -87,7 +87,7 @@ describe("runNew with --demo", () => {
       );
       assert.match(
         fs.readFileSync(
-          path.join(project, "remotion", "src", "Root.tsx"),
+          path.join(project, "remotion", "src", "deliverables.json"),
           "utf8",
         ),
         new RegExp(escape(DERIVED.compId)),

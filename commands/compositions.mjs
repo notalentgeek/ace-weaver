@@ -21,9 +21,9 @@ export function compositionsCommand({
     dryRun: options["dry-run"],
   });
   for (const { name, scenePath } of deliverables) {
-    stdout.write(RESULT.thinFile(options["dry-run"], name, scenePath));
+    stdout.write(RESULT.listedDeliverable(options["dry-run"], name, scenePath));
   }
-  stdout.write(RESULT.rootFile(options["dry-run"], deliverables.length));
+  stdout.write(RESULT.rootFile(options["dry-run"]));
   for (const n of orphans) {
     stdout.write(
       deleted.includes(n) ? RESULT.deletedThinFile(n) : RESULT.keptThinFile(n),

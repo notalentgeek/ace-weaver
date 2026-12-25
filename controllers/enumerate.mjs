@@ -5,10 +5,6 @@ import {
   listFileNames,
   renameAll,
 } from "../adapters/file_system.mjs";
-import {
-  CLIP_EXTENSIONS_FILE,
-  readClipExtensions,
-} from "../adapters/data/clip_extensions.mjs";
 import { COLLATOR } from "../helpers/sort_orders.mjs";
 import { ERROR } from "../log_strings.mjs";
 import { FOLDER, RESULT } from "../strings.mjs";
@@ -19,6 +15,7 @@ import {
 } from "../core/clip_name.mjs";
 import { publicPath } from "../project_paths.mjs";
 import { readAllowedValues } from "../adapters/project/allowed_values.mjs";
+import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
 import { readProject } from "../adapters/project/project.mjs";
 import { readShotTypes, SETTINGS_FILE } from "../adapters/settings.mjs";
 import { UsageError } from "../errors.mjs";
@@ -34,14 +31,15 @@ export function runEnumerate({
   dryRun,
   projectPath,
   settingsFile = SETTINGS_FILE,
-  clipExtensionsFile = CLIP_EXTENSIONS_FILE,
 }) {
   if (projectPath === undefined) {
     throw new UsageError(ERROR.needsProjectFolder("enumerate"));
   }
   const clipsPath = publicPath(projectPath, "clips");
   assertDirectory(clipsPath, FOLDER.clips);
-  const { image, video } = readClipExtensions(clipExtensionsFile);
+  const { image, video } = readClipExtensions(
+    path.join(projectPath, "remotion"),
+  );
   const catalog = readShotTypes(settingsFile);
 
   // Read before any rename, so a bad project file changes nothing.

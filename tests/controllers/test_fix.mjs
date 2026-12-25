@@ -8,11 +8,11 @@ import {
   LIMIT,
   pascal,
   renderBaseOf,
+  ROOT_TEMPLATE,
   run,
   settingsIn,
   snapshot,
   syncedProject,
-  TEMPLATES,
   tempSettings,
   upper,
 } from "../test-helpers/tools.mjs";
@@ -28,8 +28,8 @@ import { describe, test } from "node:test";
 import { ERROR, ERROR_LINE, RESULT, says } from "../test-helpers/wording.mjs";
 import { planFix, runFix } from "../../controllers/fix.mjs";
 import { takeRenderLock } from "../../adapters/file_system.mjs";
-import { thinFileText } from "../../core/composition.mjs";
 import { titleFor } from "../../core/project_name.mjs";
+import { WRITTEN_BY_ACE_WEAVER } from "../../core/composition.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -58,12 +58,7 @@ describe("planFix", () => {
             `${upper(SECOND.sport)} / @${upper(STANDARD.venue)}`,
           ],
           [
-            "remotion/src/ deliverable",
-            `${DERIVED.compId}.tsx`,
-            `${compIdOf({ sport: SECOND.sport })}.tsx`,
-          ],
-          [
-            "remotion/src/Root.tsx",
+            "remotion/src/deliverables.json",
             DERIVED.compId,
             compIdOf({ sport: SECOND.sport }),
           ],
@@ -125,39 +120,28 @@ describe("planFix", () => {
     );
     const places = planFix(project).map((c) => c.place);
     assert.ok(!places.includes("scenes/scenes.json comp_id"));
-    assert.ok(places.includes("remotion/src/ deliverable"));
+    assert.ok(places.includes("remotion/src/deliverables.json"));
     assert.ok(places.includes("render/ file"));
   });
   test(
-    "the template's leftover ProjectDeliverable.tsx is never renamed",
+    "leaves a thin file an older ace-weaver wrote to `ace-weaver compositions`",
     LIMIT,
     () => {
-      const project = syncedProject({
-        start: { sport: SECOND.sport },
-        edit: { venue: SECOND.venue },
-      });
-
-      // The template file names the same scene file, and sorts before
-      // `TennisNorthCourt20000101.tsx`, as it does in every new `ace-weaver`
-      // project.
+      const project = syncedProject({ edit: { venue: SECOND.venue } });
       fs.writeFileSync(
-        path.join(project, "remotion", "src", "ProjectDeliverable.tsx"),
-        thinFileText(
-          TEMPLATES.thin,
-          "ProjectDeliverable",
-          "scenes/scenes.json",
-        ),
+        path.join(project, "remotion", "src", `${DERIVED.compId}.tsx`),
+        `${WRITTEN_BY_ACE_WEAVER} ${CONTENT.standard}`,
       );
-      const thin = planFix(project).filter((c) => c.kind === "thin");
-      assert.deepEqual(
-        thin.map((c) => [c.before, c.after]),
-        [
-          [
-            `${compIdOf({ sport: SECOND.sport })}.tsx`,
-            `${compIdOf({ sport: SECOND.sport, venue: SECOND.venue })}.tsx`,
-          ],
-        ],
-      );
+      const kinds = planFix(project).map((c) => c.kind);
+      assert.deepEqual(kinds, [
+        "comp_id",
+        "title",
+        "deliverables",
+        "render",
+        "render",
+        "render",
+        "folder",
+      ]);
     },
   );
   test(
@@ -228,7 +212,7 @@ describe("runFix", () => {
       );
       assert.ok(!fs.existsSync(project));
       assert.deepEqual(lines.slice(-2), [
-        RESULT.fixed(8),
+        RESULT.fixed(7),
         RESULT.nextFolder(folderOf({ sport: SECOND.sport })),
       ]);
       const timeline = JSON.parse(
@@ -243,23 +227,20 @@ describe("runFix", () => {
         word_b: `@${upper(STANDARD.venue)}`,
       });
       const src = path.join(projectPath, "remotion", "src");
-      assert.equal(
-        fs.readFileSync(
-          path.join(src, `${compIdOf({ sport: SECOND.sport })}.tsx`),
-          "utf8",
+      assert.deepEqual(
+        JSON.parse(
+          fs.readFileSync(path.join(src, "deliverables.json"), "utf8"),
         ),
-        thinFileText(
-          TEMPLATES.thin,
-          compIdOf({ sport: SECOND.sport }),
-          "scenes/scenes.json",
-        ),
+        [
+          {
+            comp_id: compIdOf({ sport: SECOND.sport }),
+            scene_path: "scenes/scenes.json",
+          },
+        ],
       );
-      assert.ok(!fs.existsSync(path.join(src, `${DERIVED.compId}.tsx`)));
-      assert.match(
+      assert.equal(
         fs.readFileSync(path.join(src, "Root.tsx"), "utf8"),
-        new RegExp(
-          String.raw`id="${escape(compIdOf({ sport: SECOND.sport }))}"`,
-        ),
+        ROOT_TEMPLATE,
       );
       assert.ok(
         fs.existsSync(
@@ -298,7 +279,7 @@ describe("runFix", () => {
     assert.equal(lines.at(-1), RESULT.dryRun);
     assert.match(
       lines.join("\n"),
-      says(RESULT.foundDiscrepancies(8, "project.json")),
+      says(RESULT.foundDiscrepancies(7, "project.json")),
     );
     assert.deepEqual(snapshot(dry), dryBefore);
 
@@ -336,7 +317,7 @@ describe("runFix", () => {
       );
       assert.equal(
         result.stderr,
-        ERROR_LINE(ERROR.noKeyboardToFix("ace-weaver fix --yes", 8)),
+        ERROR_LINE(ERROR.noKeyboardToFix("ace-weaver fix --yes", 7)),
       );
       assert.deepEqual(snapshot(project), before);
     },

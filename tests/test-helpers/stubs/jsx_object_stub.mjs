@@ -5,6 +5,6 @@ export const Fragment = "Fragment";
 
 export const jsxs = jsx;
 
-export function jsx(type, props) {
-  return { type, props };
+export function jsx(type, props, key) {
+  return { type, props, key };
 }

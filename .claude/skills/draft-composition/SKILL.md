@@ -43,7 +43,7 @@ This is a fixed table — don't add rows.
 6. **Let `ace-weaver` Do the Numbers** — Run these 4 commands in order, and fix any error `ace-weaver check` reports before going on:
    - `ace-weaver retime` — Rewrites every frame number and `total_frames`.
    - `ace-weaver fix --yes` — Names each file's `comp_id` and title from `public/project.json`.
-   - `ace-weaver compositions` — Writes the thin deliverable files and `Root.tsx`. Without it, the type check fails.
+   - `ace-weaver compositions` — Writes `deliverables.json` and copies `Root.tsx`. Without it, the type check fails.
    - `ace-weaver check` — Checks every scene file.
 7. **Report** — Print the report below and stop.
 
@@ -55,7 +55,7 @@ This is a fixed table — don't add rows.
 
 ## Rules Baked In
 
-- **Writes Scene Files Only** — Never a composition, `Root.tsx`, or a media file. `ace-weaver compositions` writes the first two.
+- **Writes Scene Files Only** — Never `deliverables.json`, `Root.tsx`, or a media file. `ace-weaver compositions` writes the first two.
 - **No Frame Numbers and No Frame Rate** — `ace-weaver retime` owns both.
 - **No Git Operations** — No commits and no staging.
 - **Idempotent** — Re-running on an unchanged project gives the same plan.
