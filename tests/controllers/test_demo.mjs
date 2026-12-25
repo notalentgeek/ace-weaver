@@ -141,7 +141,7 @@ describe("runNew with --demo", () => {
     });
     assert.deepEqual(fs.readdirSync(root), []);
     assert.equal(calls.length, 0);
-    assert.equal(lines.length, 15 + 19);
+    assert.equal(lines.length, 17 + 19);
     assert.ok(lines.every((line) => line.startsWith("Would ")));
   });
   test("a demo file already present stops before any change", LIMIT, () => {

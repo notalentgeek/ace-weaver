@@ -232,6 +232,7 @@ ace-weaver config monogram ~/Pictures/my-logo.svg
 **The Files a Render Reads Live in `public/`**:
 
 - **Inside `public/`** — `audio/`, `backgrounds/`, `clips/`, `fonts/`, `scenes/`, `monogram.svg`, and `project.json`. In this README, `clips/`, `scenes/`, `fonts/`, and `project.json` mean the ones inside `public/`.
+- **Each Medium Keeps the Code That Made It** — `audio/recipe/` holds the SuperCollider recipe of each bed, and `backgrounds/recipe/` holds the Processing sketch of each background, one folder per sketch. `ace-weaver new` makes both folders empty.
 - **Beside `public/`** — `.claude/skills/`, `raw/`, `remotion/`, `render/`, and `resolve/`.
 - **Why** — Remotion copies its whole public folder to a temporary folder on every render call, so raw footage and finished renders stay outside it.
 - **Set Once, in `remotion/remotion.config.ts`** — `Config.setPublicDir("../public")`, so Remotion Studio and every render read the same folder without a `--public-dir` flag.

@@ -181,7 +181,9 @@ describe("runNew", () => {
         `.claude/skills/${FAKE_TEMPLATE.skill}/SKILL.md`,
         "public/",
         "public/audio/",
+        "public/audio/recipe/",
         "public/backgrounds/",
+        "public/backgrounds/recipe/",
         "public/clips/",
         "public/fonts/",
         "public/fonts/space-grotesk/",
@@ -230,6 +232,39 @@ describe("runNew", () => {
     runNew(request);
     assert.equal(fs.readFileSync(copy, "utf8"), CONTENT.second);
   });
+  test(
+    "a reused project keeps its audio recipe folder and gains the background one",
+    LIMIT,
+    () => {
+      const root = tempDir();
+      const project = path.join(root, DERIVED.folderName);
+      const audioRecipe = path.join(project, "public", "audio", "recipe");
+      const backgroundRecipe = path.join(
+        project,
+        "public",
+        "backgrounds",
+        "recipe",
+      );
+      fs.mkdirSync(audioRecipe, { recursive: true });
+      const { lines } = runNew({
+        ...tempSettings(),
+        version: STANDARD.version,
+        slug: DERIVED.slug,
+        root,
+        index: String(STANDARD.index),
+        date: STANDARD.date,
+        dryRun: true,
+        templateDir: fakeTemplate(),
+        fontDir: fakeFonts(),
+        skillsDir: fakeSkills(),
+        now: NOW,
+      });
+      assert.ok(lines.includes(RESULT.stepKept(true, `${audioRecipe}/`)));
+      assert.ok(
+        lines.includes(RESULT.stepCreated(true, `${backgroundRecipe}/`)),
+      );
+    },
+  );
   test(
     "a reused project keeps every file it holds and gains only what is missing",
     LIMIT,
@@ -374,7 +409,7 @@ describe("runNew", () => {
       now: NOW,
     });
     assert.deepEqual(tree(root), before);
-    assert.equal(lines.length, 15);
+    assert.equal(lines.length, 17);
     assert.ok(lines.every((line) => line.startsWith("Would ")));
   });
   test("a dry run against the real template changes nothing", LIMIT, () => {

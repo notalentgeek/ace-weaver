@@ -10,6 +10,7 @@ import {
   planNew,
   projectFolderName,
   projectProblems,
+  PUBLIC_PARENTS,
   renderSlug,
   slugHelp,
   splitSlug,
@@ -128,6 +129,16 @@ describe("nextIndex", () => {
   });
 });
 
+describe("PUBLIC_PARENTS", () => {
+  test(
+    "names each public folder that holds a recipe folder, once",
+    LIMIT,
+    () => {
+      assert.deepEqual(PUBLIC_PARENTS, ["audio", "backgrounds"]);
+    },
+  );
+});
+
 describe("planNew", () => {
   const date = parseDate(STANDARD.date);
   const name = {
@@ -207,11 +218,15 @@ describe("planNew", () => {
             `${p}/${n}`,
             false,
           ]),
-          ...["audio", "backgrounds", "clips", "fonts", "scenes"].map((n) => [
-            "folder",
-            `${p}/public/${n}`,
-            false,
-          ]),
+          ...[
+            "audio",
+            "audio/recipe",
+            "backgrounds",
+            "backgrounds/recipe",
+            "clips",
+            "fonts",
+            "scenes",
+          ].map((n) => ["folder", `${p}/public/${n}`, false]),
           ["template", `${p}/remotion`, false],
           ["skills", `${p}/.claude/skills`, false],
           ["fonts", `${p}/public/fonts`, false],
@@ -228,33 +243,45 @@ describe("planNew", () => {
       index: STANDARD.index,
       siblings: [name],
       existing: [
-        "public",
-        "public/clips",
-        "remotion",
-        "public/scenes",
-        "public/project.json",
         "clips",
+        "public",
+        "public/audio",
+        "public/audio/recipe",
+        "public/clips",
+        "public/project.json",
+        "public/scenes",
+        "remotion",
       ],
     });
     assert.equal(plan.reuse, true);
+
+    // Key each step by its path inside the project, because `fonts` names two
+    // steps and a base name can't tell `public/audio/recipe` from another
+    // `recipe`. The project folder itself has an empty path, so it keeps its
+    // name.
     const exists = Object.fromEntries(
-      plan.steps.map((s) => [path.basename(s.target), s.exists]),
+      plan.steps.map((s) => [
+        path.relative(path.join(PATHS.root, name), s.target) || name,
+        s.exists,
+      ]),
     );
     assert.deepEqual(exists, {
       [name]: true,
       public: true,
-      audio: false,
-      backgrounds: false,
-      clips: true,
-      fonts: false,
+      "public/audio": true,
+      "public/audio/recipe": true,
+      "public/backgrounds": false,
+      "public/backgrounds/recipe": false,
+      "public/clips": true,
+      "public/fonts": false,
       raw: false,
       render: false,
       resolve: false,
-      scenes: true,
+      "public/scenes": true,
       remotion: true,
-      skills: false,
-      "monogram.svg": false,
-      "project.json": true,
+      ".claude/skills": false,
+      "public/monogram.svg": false,
+      "public/project.json": true,
     });
   });
   test(

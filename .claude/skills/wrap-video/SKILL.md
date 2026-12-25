@@ -47,7 +47,7 @@ Invocation Form: `/wrap-video <project-folder> [--no-archive]`.
 
 Keep:
 
-- **`public/`** — Every clip, the backgrounds, the beds and their recipes in `public/audio/recipe/`, the scene files, the fonts, the monogram, and `project.json`.
+- **`public/`** — Every clip, the backgrounds and their sketches in `public/backgrounds/recipe/`, the beds and their recipes in `public/audio/recipe/`, the scene files, the fonts, the monogram, and `project.json`.
 - **`raw/` and `resolve/`** — The camera files and the DaVinci Resolve project.
 - **`remotion/`, Without `node_modules/`** — The Kit and the deliverable files, so the project can render again after `npm ci --no-bin-links`.
 - **The 3 Deliverable Files per Cut** — The bare file, `_normalized`, and `_declicked`, at the root of `render/`.

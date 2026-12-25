@@ -22,6 +22,7 @@ import {
   folderNameFor,
   KEBAB,
   planNew,
+  PUBLIC_PARENTS,
   slugHelp,
   splitSlug,
   unlistedNameParts,
@@ -123,9 +124,16 @@ export function runNew({
 
   // Entries inside `public/` are listed as `public/<name>`, so `planNew` can
   // tell a reused project's `public/clips/` from a stray `clips/` at the top.
+  // The parents of nested folders are listed one level deeper, such as
+  // `public/audio/recipe`.
   const existing = [
     ...listNames(projectPath),
     ...listNames(publicPath(projectPath)).map(inPublic),
+    ...PUBLIC_PARENTS.flatMap((parent) =>
+      listNames(publicPath(projectPath, parent)).map((name) =>
+        inPublic(`${parent}/${name}`),
+      ),
+    ),
   ];
   const plan = planNew({
     slug,

@@ -35,13 +35,29 @@ const PROJECT_FOLDERS = Object.freeze([
 
 // `public/` holds only the files a render reads. This is because Remotion
 // copies the whole folder on every render call, so `raw/`, `render/`, and
-// `remotion/node_modules/` stay outside it.
+// `remotion/node_modules/` stay outside it. Each `recipe/` folder holds the
+// code that made the media beside it: the Processing sketch of a background,
+// and the SuperCollider recipe of a bed. A recipe is small text, so the copy
+// Remotion makes costs nothing.
 const PUBLIC_FOLDERS = Object.freeze([
   "audio",
+  "audio/recipe",
   "backgrounds",
+  "backgrounds/recipe",
   "clips",
   "fonts",
   "scenes",
+]);
+
+// The folders of `public/` that hold a folder of their own, here `audio` and
+// `backgrounds`. `ace-weaver new` lists one level inside each, so a reused
+// project's `recipe/` folders are kept rather than reported as new.
+export const PUBLIC_PARENTS = Object.freeze([
+  ...new Set(
+    PUBLIC_FOLDERS.filter((name) => name.includes("/")).map(
+      (name) => name.split("/")[0],
+    ),
+  ),
 ]);
 
 const SLUG_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+){2,}$/;
