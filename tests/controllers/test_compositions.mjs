@@ -119,6 +119,7 @@ describe("runCompositions", () => {
           "ProjectKit.tsx",
           "Root.tsx",
           "allowed_values.json",
+          "clip_extensions.json",
         ].sort(),
       );
     },

@@ -7,7 +7,6 @@ import {
   LIMIT,
   tempDir,
   tempSettings,
-  VIDEO_EXTENSIONS,
 } from "../test-helpers/tools.mjs";
 import {
   CLIPS,
@@ -38,7 +37,6 @@ describe("runEnumerate", () => {
         [FILES.sidecar]: CONTENT.standard,
       });
       runEnumerate({
-        videoExtensionsFile: VIDEO_EXTENSIONS,
         ...tempSettings(),
         projectPath: project,
         dryRun: false,
@@ -58,7 +56,6 @@ describe("runEnumerate", () => {
       [`0-${CLIPS.standard}`]: CONTENT.standard,
     });
     runEnumerate({
-      videoExtensionsFile: VIDEO_EXTENSIONS,
       ...tempSettings(),
       projectPath: project,
       dryRun: false,
@@ -72,7 +69,6 @@ describe("runEnumerate", () => {
     const files = { [ten]: CONTENT.standard, [nine]: CONTENT.second };
     const project = fakeProject(files);
     const { lines } = runEnumerate({
-      videoExtensionsFile: VIDEO_EXTENSIONS,
       ...tempSettings(),
       projectPath: project,
       dryRun: true,
@@ -93,7 +89,6 @@ describe("runEnumerate", () => {
         { sport: KEPT.twoWordSport },
       );
       const { instructions } = runEnumerate({
-        videoExtensionsFile: VIDEO_EXTENSIONS,
         ...tempSettings(),
         projectPath: project,
         dryRun: true,
@@ -114,7 +109,6 @@ describe("runEnumerate", () => {
     assert.throws(
       () =>
         runEnumerate({
-          videoExtensionsFile: VIDEO_EXTENSIONS,
           ...tempSettings(),
           projectPath: tempDir(),
           dryRun: false,
@@ -135,7 +129,6 @@ describe("runEnumerate", () => {
       assert.throws(
         () =>
           runEnumerate({
-            videoExtensionsFile: VIDEO_EXTENSIONS,
             ...tempSettings(),
             projectPath: project,
             dryRun: false,

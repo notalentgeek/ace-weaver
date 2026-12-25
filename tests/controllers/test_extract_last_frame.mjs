@@ -16,7 +16,6 @@ import {
   NEEDS_PACKAGES,
   stemOf,
   tempSettings,
-  VIDEO_EXTENSIONS,
 } from "../test-helpers/tools.mjs";
 import { FFMPEG } from "../../project_paths.mjs";
 import { lastFrameArgs } from "../../adapters/ffmpeg.mjs";
@@ -40,7 +39,6 @@ describe("runExtractLastFrame", () => {
       });
       const calls = [];
       const pairs = runExtractLastFrame({
-        videoExtensionsFile: VIDEO_EXTENSIONS,
         ...tempSettings(),
         projectPath: project,
         extract: (clip, png) =>
@@ -56,7 +54,6 @@ describe("runExtractLastFrame", () => {
   test("a dry run extracts nothing", LIMIT, () => {
     const calls = [];
     runExtractLastFrame({
-      videoExtensionsFile: VIDEO_EXTENSIONS,
       ...tempSettings(),
       projectPath: fakeProject({ [CLIPS.standard]: "" }),
       dryRun: true,
@@ -71,7 +68,6 @@ describe("runExtractLastFrame", () => {
       assert.throws(
         () =>
           runExtractLastFrame({
-            videoExtensionsFile: VIDEO_EXTENSIONS,
             ...tempSettings(),
             projectPath: fakeProject({ [CLIPS.standard]: "" }),
           }),
@@ -105,7 +101,6 @@ describe("runExtractLastFrame", () => {
       ]);
       assert.equal(make.status, 0, String(make.stderr));
       runExtractLastFrame({
-        videoExtensionsFile: VIDEO_EXTENSIONS,
         ...tempSettings(),
         projectPath: project,
         extract: (clip, png) =>

@@ -358,6 +358,7 @@ export const KEPT = freeze({
       slot: null,
       anchor: "mc",
       fit: "fill",
+      seconds: null,
       shotTypes: ["rally"],
     },
     {
@@ -367,6 +368,7 @@ export const KEPT = freeze({
       slot: null,
       anchor: "uc",
       fit: "fill",
+      seconds: null,
       shotTypes: ["rally"],
     },
     {
@@ -376,6 +378,7 @@ export const KEPT = freeze({
       slot: "h",
       anchor: "mc",
       fit: "fill",
+      seconds: null,
       shotTypes: ["serve"],
     },
     {
@@ -385,6 +388,7 @@ export const KEPT = freeze({
       slot: "v",
       anchor: "lnl",
       fit: "fill",
+      seconds: null,
       shotTypes: ["serve", "on", "the", "left"],
     },
     {
@@ -394,6 +398,7 @@ export const KEPT = freeze({
       slot: null,
       anchor: "mc",
       fit: "fill",
+      seconds: null,
       shotTypes: ["drop-shot", UNLISTED.secondShotType],
     },
     {
@@ -403,6 +408,7 @@ export const KEPT = freeze({
       slot: null,
       anchor: "mc",
       fit: "fill",
+      seconds: null,
       shotTypes: ["b-roll"],
     },
     {
@@ -412,6 +418,7 @@ export const KEPT = freeze({
       slot: null,
       anchor: "mc",
       fit: "fill",
+      seconds: null,
       shotTypes: ["half-volley"],
     },
     {
@@ -421,6 +428,7 @@ export const KEPT = freeze({
       slot: null,
       anchor: "mc",
       fit: "fill",
+      seconds: null,
       shotTypes: ["drop-shot", "volley", UNLISTED.secondShotType],
     },
     {
@@ -430,6 +438,7 @@ export const KEPT = freeze({
       slot: null,
       anchor: "mc",
       fit: "fill",
+      seconds: null,
       shotTypes: ["lob", "volley"],
     },
     {
@@ -439,6 +448,7 @@ export const KEPT = freeze({
       slot: null,
       anchor: "mc",
       fit: "fill",
+      seconds: null,
       shotTypes: [UNLISTED.shotType, UNLISTED.secondShotType],
     },
     {
@@ -448,6 +458,7 @@ export const KEPT = freeze({
       slot: null,
       anchor: "mc",
       fit: "fill",
+      seconds: null,
       shotTypes: ["dink"],
     },
     {
@@ -457,6 +468,7 @@ export const KEPT = freeze({
       slot: null,
       anchor: "mc",
       fit: "whole",
+      seconds: null,
       shotTypes: ["serve"],
     },
     {
@@ -466,6 +478,7 @@ export const KEPT = freeze({
       slot: null,
       anchor: "lc",
       fit: "whole",
+      seconds: null,
       shotTypes: ["whole"],
     },
   ],
@@ -829,6 +842,73 @@ export const STARTERS = freeze({
     { text: "// The bed of project 7.\n", match: "project 7" },
     { text: "// No bed of projects 3 to 9.\n", match: "projects 3" },
   ],
+});
+
+// Image Clips: Frame Delays in Milliseconds, File Names, and One Name per
+// Duration Case With the Message It Gets
+export const IMAGES = freeze({
+  extensions: ["gif", "jpeg", "jpg", "png", "webp"],
+  formats: ["GIF", "JPEG", "JPEG", "PNG", "WebP"],
+  delays: { gif: [40, 40, 60], png: [50, 100], webp: [30, 70, 100] },
+  shortDelays: [0, 10, 40],
+  shortSeconds: 0.24,
+  files: {
+    gif: "dog.gif",
+    still: "1-.png",
+    animated: "2-.webp",
+    video: "3-.mp4",
+  },
+  kinds: {
+    stillGif: { kind: "still", format: "GIF" },
+    stillPng: { kind: "still", format: "PNG" },
+    animatedWebp: { kind: "animated", format: "WebP" },
+    video: { kind: "video", format: "video" },
+  },
+  still: { name: "3-1-mc-fill-5-logo.png", seconds: 5, shotWords: ["logo"] },
+  animated: { name: "3-1-mc-fill-dog.webp", shotWords: ["dog"] },
+  videoWithDuration: "4-1-mc-fill-3-serve.mp4",
+  refused: [
+    {
+      name: "3-1-mc-fill-logo.gif",
+      kind: "stillGif",
+      problem: ["noDuration", "GIF", "3-1-mc-fill-5-logo.gif"],
+    },
+    {
+      name: "3-1-mc-fill-5-dog.webp",
+      kind: "animatedWebp",
+      problem: [
+        "durationOnPlaying",
+        "an animated WebP",
+        "5",
+        "3-1-mc-fill-dog.webp",
+      ],
+    },
+    {
+      name: "4-1-mc-fill-3-serve.mp4",
+      kind: "video",
+      problem: ["durationOnPlaying", "a video", "3", "4-1-mc-fill-serve.mp4"],
+    },
+    {
+      name: "3-1-mc-fill-2-5-logo.png",
+      kind: "stillPng",
+      problem: ["durationNotWhole", "PNG", "2.5", "3-1-mc-fill-3-logo.png"],
+    },
+    {
+      name: "3-1-mc-fill-0-logo.png",
+      kind: "stillPng",
+      problem: ["durationNotWhole", "PNG", "0", "3-1-mc-fill-1-logo.png"],
+    },
+    {
+      name: "3-1-mc-fill-05-logo.png",
+      kind: "stillPng",
+      problem: ["durationNotWhole", "PNG", "05", "3-1-mc-fill-5-logo.png"],
+    },
+  ],
+  enumerated: ["clip 2.png", "clip 1.mov", "clip 3-last.png", "notes.txt"],
+  sceneClips: {
+    still: "1-1-mc-fill-5-b-roll.png",
+    animated: "2-1-mc-fill-b-roll.webp",
+  },
 });
 
 /** Freeze `value` and everything inside it. */

@@ -1,5 +1,5 @@
 // This file decides what a clip's file name says: its number, its layout, its
-// anchor, and its shot types.
+// anchor, its fit, a still's duration, and its shot types.
 
 import { AceWeaverError } from "../errors.mjs";
 import { ERROR, PROBLEM } from "../log_strings.mjs";
@@ -10,6 +10,9 @@ import { splitName } from "../helpers/file_name.mjs";
 import { TILE_COUNTS } from "./timeline.mjs";
 import path from "node:path";
 
+// The kind of a clip `kinds` doesn't name: a video, which plays its own length
+const VIDEO_KIND = Object.freeze({ kind: "video", format: "video" });
+
 // The demo shows one group of each layout, in this order.
 export const DEMO_LAYOUTS = Object.freeze(["1", "2h", "2v", "3a", "3b", "4"]);
 
@@ -18,27 +21,32 @@ export const DEMO_LAYOUTS = Object.freeze(["1", "2h", "2v", "3a", "3b", "4"]);
 // ------------------------------------------------------------
 
 /**
- * Decide the new name of every video among `names`, from plain values.
+ * Decide the new name of every clip among `names`, from plain values.
  *
- * Videos sort by their sanitized stem, with numbers read as numbers. Two stems
- * that sanitize alike keep a stable order by their original names. Every video
- * becomes `<n>-.<ext>`, and every other name is skipped.
+ * A clip is a video or an image, by its extension in `clipExtensions`, and both
+ * kinds share one order. Clips sort by their sanitized stem, with numbers read
+ * as numbers. Two stems that sanitize alike keep a stable order by their
+ * original names. Every clip becomes `<n>-.<ext>`, and every other name is
+ * skipped. That includes the `-last.png` frames, because `ace-weaver render`
+ * makes those.
  */
-export function planEnumerate(names, videoExtensions) {
-  const videos = [];
+export function planEnumerate(names, clipExtensions) {
+  const clips = [];
   const skipped = [];
   for (const name of names) {
-    const isVideo = videoExtensions.includes(splitName(name).extension);
-    (isVideo ? videos : skipped).push(name);
+    const isClip =
+      clipExtensions.includes(splitName(name).extension) &&
+      !name.endsWith("-last.png");
+    (isClip ? clips : skipped).push(name);
   }
-  videos.sort(
+  clips.sort(
     (a, b) =>
       NUMBERED_ORDER.compare(
         kebabCase(splitName(a).stem),
         kebabCase(splitName(b).stem),
       ) || (a < b ? -1 : a > b ? 1 : 0),
   );
-  const renames = videos.map((from, i) => ({
+  const renames = clips.map((from, i) => ({
     from,
     to: `${i + 1}-.${splitName(from).extension}`,
   }));
@@ -131,10 +139,12 @@ export function cleanClipName(name) {
  *
  * The name is `<n>-<layout>-<anchor>-<fit>-<shot-types>.<ext>`, and every
  * section sits in a fixed place, so no word is ever read as two kinds. The
- * anchor is one of the 25 codes, and the fit one of `fits`. Everything after
- * is shot types, split by `splitShotTypes()`.
+ * anchor is one of the 25 codes, and the fit one of `fits`. A still image adds
+ * its duration after the fit, read by `readDuration()`, and `kinds` maps a name
+ * to its kind; a name it doesn't hold is a video. Everything after is shot
+ * types, split by `splitShotTypes()`.
  */
-export function parseClipName(name, { anchors, fits, known, layouts }) {
+export function parseClipName(name, { anchors, fits, kinds, known, layouts }) {
   const parts = splitName(name).stem.split("-");
   if (!/^\d+$/.test(parts[0])) {
     return PROBLEM.noClipNumber;
@@ -154,16 +164,71 @@ export function parseClipName(name, { anchors, fits, known, layouts }) {
   if (!fits.includes(fit)) {
     return PROBLEM.unknownFit(fit, fits);
   }
-  if (rest.join("") === "") {
+  const duration = readDuration(name, rest, kinds?.[name] ?? VIDEO_KIND);
+  if (typeof duration === "string") {
+    return duration;
+  }
+  const { seconds, shotWords } = duration;
+  if (shotWords.join("") === "") {
     return PROBLEM.noShotType;
   }
-  const shotTypes = splitShotTypes(rest.join("-"), known);
+  const shotTypes = splitShotTypes(shotWords.join("-"), known);
   if (typeof shotTypes === "string") {
     return shotTypes;
   }
   const slot = /^3[ab][hv]$/.test(token) ? token.at(-1) : null;
 
-  return { number: Number(parts[0]), layout, slot, anchor, fit, shotTypes };
+  return {
+    number: Number(parts[0]),
+    layout,
+    slot,
+    anchor,
+    fit,
+    seconds,
+    shotTypes,
+  };
+}
+
+/**
+ * Read the duration at the front of `rest`, the words after the fit. Return
+ * `{ seconds, shotWords }`, with `seconds` as `null` for a clip that plays its
+ * own length, or the problem as a string.
+ *
+ * Only a still carries a duration, a whole number from 1 up. Cleaning a name
+ * turns the dot or comma of `2.5` into a hyphen, so two numbers in a row are
+ * read as one number with a fraction.
+ */
+export function readDuration(name, rest, { format, kind }) {
+  const { extension, stem } = splitName(name);
+  const fixed = (words) =>
+    `${[...stem.split("-").slice(0, 4), ...words].join("-")}.${extension}`;
+  const isNumber = (word) => /^\d+$/.test(word ?? "");
+  const count = isNumber(rest[0]) ? (isNumber(rest[1]) ? 2 : 1) : 0;
+  const written = rest.slice(0, count).join(".");
+  const shotWords = rest.slice(count);
+  if (kind !== "still") {
+    if (count === 0) {
+      return { seconds: null, shotWords };
+    }
+    const what = kind === "animated" ? `an animated ${format}` : "a video";
+
+    return PROBLEM.durationOnPlaying(what, written, fixed(shotWords));
+  }
+  if (count === 0) {
+    return PROBLEM.noDuration(format, fixed(["5", ...shotWords]));
+  }
+  const seconds = Number(written);
+  if (count === 2 || seconds < 1 || /^0/.test(written)) {
+    const example = String(Math.max(1, Math.round(seconds)));
+
+    return PROBLEM.durationNotWhole(
+      format,
+      written,
+      fixed([example, ...shotWords]),
+    );
+  }
+
+  return { seconds, shotWords };
 }
 
 /**
@@ -180,7 +245,7 @@ export function splitShotTypes(text, known) {
   const words = text.split("-");
   const most = Math.max(1, ...known.map((word) => word.split("-").length));
   const shotTypes = [];
-  for (let i = 0; i < words.length; ) {
+  for (let i = 0; i < words.length;) {
     let size = Math.min(most, words.length - i);
     while (size > 0 && !known.includes(words.slice(i, i + size).join("-"))) {
       size -= 1;

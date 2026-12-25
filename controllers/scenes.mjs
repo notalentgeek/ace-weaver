@@ -13,23 +13,21 @@ import {
   renameCase,
   writeText,
 } from "../adapters/file_system.mjs";
-import { buildTimeline, clipFrames } from "../core/timeline.mjs";
+import { buildTimeline } from "../core/timeline.mjs";
+import { clipMeasurer } from "./remeasure_scenes.mjs";
 import { compIdFor, titleFor } from "../core/project_name.mjs";
 import { ERROR } from "../log_strings.mjs";
 import { FOLDER } from "../strings.mjs";
 import { jsonText } from "../adapters/json_file.mjs";
 import { noKeyboard } from "../adapters/terminal.mjs";
 import { offerShotTypes } from "./list_offer.mjs";
-import { probeClip } from "../adapters/ffmpeg.mjs";
 import { publicPath } from "../project_paths.mjs";
 import { readAllowedValues } from "../adapters/project/allowed_values.mjs";
+import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
+import { readImageKinds } from "./image_kinds.mjs";
 import { readProject } from "../adapters/project/project.mjs";
 import { readScenePrompt } from "../adapters/data/scene_prompt.mjs";
 import { readShotTypes, SETTINGS_FILE } from "../adapters/settings.mjs";
-import {
-  readVideoExtensions,
-  VIDEO_EXTENSIONS_FILE,
-} from "../adapters/data/video_extensions.mjs";
 import { scenePrompt } from "../core/scene_prompt.mjs";
 import { splitName } from "../helpers/file_name.mjs";
 import path from "node:path";
@@ -39,7 +37,7 @@ import path from "node:path";
  *
  * Every check runs before the first change, so a bad name leaves the folder
  * exactly as it was. `measure` takes a clip path relative to the project and
- * returns its frames; tests replace the `ffprobe` call with it.
+ * returns its frames; tests replace `clipMeasurer()` with it.
  */
 export function runScenes({
   ask = noKeyboard,
@@ -48,7 +46,6 @@ export function runScenes({
   measure,
   projectPath,
   settingsFile = SETTINGS_FILE,
-  videoExtensionsFile = VIDEO_EXTENSIONS_FILE,
 }) {
   if (projectPath === undefined) {
     throw new UsageError(ERROR.needsProjectFolder("scenes"));
@@ -61,7 +58,9 @@ export function runScenes({
   }
   const project = readProject(projectPath);
   const { sport, venue } = project;
-  const extensions = readVideoExtensions(videoExtensionsFile);
+  const { image, video } = readClipExtensions(
+    path.join(projectPath, "remotion"),
+  );
   const catalog = readShotTypes(settingsFile);
   const allowed = readAllowedValues(path.join(projectPath, "remotion"));
 
@@ -70,26 +69,20 @@ export function runScenes({
   // own extras.
   const sportListed = sport in catalog.sports;
   const known = knownShotTypes(catalog, sport, project.extra_shot_types);
-  const names = listFileNames(clipsPath).filter((name) =>
-    extensions.includes(splitName(name).extension),
+  const names = listFileNames(clipsPath).filter(
+    (name) =>
+      [...video, ...image].includes(splitName(name).extension) &&
+      !name.endsWith("-last.png"),
   );
   const parsed = parseClipNames(names, {
     layouts: allowed.layouts,
     anchors: anchorCodes(allowed),
     fits: allowed.tile_fits,
+    kinds: readImageKinds(clipsPath, names, image),
     known,
   });
   const fps = project.fps;
-  const measureFrames =
-    measure ??
-    ((relative) => {
-      const { seconds } = probeClip(
-        projectPath,
-        publicPath(projectPath, relative),
-      );
-
-      return clipFrames(seconds, fps);
-    });
+  const measureFrames = measure ?? clipMeasurer(projectPath, fps, image);
 
   // Measured under the current name, before any rename.
   const clips = parsed.map((clip) => ({

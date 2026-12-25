@@ -9,6 +9,7 @@ import {
 } from "../../controllers/remeasure_scenes.mjs";
 import {
   CLIPS,
+  IMAGES,
   RENDER,
   SECOND,
   SPEC,
@@ -24,6 +25,8 @@ import {
   run,
   tempDir,
 } from "../test-helpers/tools.mjs";
+import { playedSeconds } from "../../core/image_frames.mjs";
+import { pngBytes, webpBytes } from "../test-helpers/images.mjs";
 import { RESULT } from "../test-helpers/wording.mjs";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
@@ -165,21 +168,47 @@ describe("remeasureScenes", () => {
   });
 });
 
-describe("clipMeasurer", { ...NEEDS_PACKAGES }, () => {
-  test("measures a clip in whole frames at the rate", LONG_LIMIT, () => {
-    const project = tempDir();
-    fs.symlinkSync(TEMPLATE_DIR, path.join(project, "remotion"));
-    fs.mkdirSync(path.join(project, "public", "clips"), { recursive: true });
-    const clip = `clips/${CLIPS.standard}`;
-    spawnSync(DEMO_FFMPEG, [
-      "-v",
-      "error",
-      "-f",
-      "lavfi",
-      "-i",
-      "color=s=64x64:r=30:d=2",
-      path.join(project, "public", clip),
-    ]);
-    assert.equal(clipMeasurer(project, SECOND.fps)(clip), 2 * SECOND.fps);
-  });
+describe("clipMeasurer", () => {
+  test(
+    "measures a still by its name and an animation by its frames",
+    LIMIT,
+    () => {
+      const project = tempDir();
+      const clips = path.join(project, "public", "clips");
+      fs.mkdirSync(clips, { recursive: true });
+      const still = `clips/${IMAGES.still.name}`;
+      const animated = `clips/${IMAGES.animated.name}`;
+      fs.writeFileSync(path.join(project, "public", still), pngBytes());
+      fs.writeFileSync(
+        path.join(project, "public", animated),
+        webpBytes(IMAGES.delays.webp),
+      );
+      const measure = clipMeasurer(project, SECOND.fps, IMAGES.extensions);
+      assert.equal(measure(still), IMAGES.still.seconds * SECOND.fps);
+      assert.equal(
+        measure(animated),
+        Math.floor(playedSeconds(IMAGES.delays.webp) * SECOND.fps),
+      );
+    },
+  );
+  test(
+    "measures a video in whole frames at the rate",
+    { ...NEEDS_PACKAGES, ...LONG_LIMIT },
+    () => {
+      const project = tempDir();
+      fs.symlinkSync(TEMPLATE_DIR, path.join(project, "remotion"));
+      fs.mkdirSync(path.join(project, "public", "clips"), { recursive: true });
+      const clip = `clips/${CLIPS.standard}`;
+      spawnSync(DEMO_FFMPEG, [
+        "-v",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "color=s=64x64:r=30:d=2",
+        path.join(project, "public", clip),
+      ]);
+      assert.equal(clipMeasurer(project, SECOND.fps)(clip), 2 * SECOND.fps);
+    },
+  );
 });

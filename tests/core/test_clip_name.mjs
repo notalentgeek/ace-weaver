@@ -15,12 +15,14 @@ import {
   parseClipNameLoose,
   parseClipNames,
   planEnumerate,
+  readDuration,
   splitShotTypes,
   unlistedShotTypes,
 } from "../../core/clip_name.mjs";
 import {
   CLIPS,
   FILES,
+  IMAGES,
   KEPT,
   LISTS,
   SECOND,
@@ -126,6 +128,22 @@ describe("planEnumerate", () => {
       assert.ok(twice.every((r) => r.from === r.to));
     },
   );
+  test(
+    "numbers images and videos in one order, and skips `-last.png` frames",
+    LIMIT,
+    () => {
+      const [image, video, lastFrame, notes] = IMAGES.enumerated;
+      const plan = planEnumerate(IMAGES.enumerated, [
+        ...VIDEO_EXTENSIONS,
+        "png",
+      ]);
+      assert.deepEqual(
+        plan.renames.map((r) => `${r.from} -> ${r.to}`),
+        [`${video} -> 1-.mov`, `${image} -> 2-.png`],
+      );
+      assert.deepEqual(plan.skipped, [lastFrame, notes]);
+    },
+  );
 });
 
 describe("labelInstructions", () => {
@@ -201,6 +219,53 @@ describe("parseClipName", () => {
     test(`refuses ${name}`, LIMIT, () =>
       assert.match(parseClipName(name, CONTEXT), problem),
     );
+  }
+  test("reads a still's seconds before its shot types", LIMIT, () => {
+    const { name, seconds, shotWords } = IMAGES.still;
+    const kinds = { [name]: IMAGES.kinds.stillPng };
+    const clip = parseClipName(name, { ...CONTEXT, kinds });
+    assert.equal(clip.seconds, seconds);
+    assert.deepEqual(clip.shotTypes, shotWords);
+  });
+  test("reads a name `kinds` doesn't hold as a video", LIMIT, () => {
+    assert.match(
+      parseClipName(IMAGES.videoWithDuration, CONTEXT),
+      /plays its own length/,
+    );
+  });
+});
+
+describe("readDuration", () => {
+  // Words After the Fit, as `parseClipName()` Passes Them
+  const after = (name) => stemOf(name).split("-").slice(4);
+  const { kinds } = IMAGES;
+
+  test("reads a still's whole number of seconds", LIMIT, () => {
+    const { name, seconds, shotWords } = IMAGES.still;
+    assert.deepEqual(readDuration(name, after(name), kinds.stillPng), {
+      seconds,
+      shotWords,
+    });
+  });
+  test("gives an animation or a video no seconds", LIMIT, () => {
+    const { name, shotWords } = IMAGES.animated;
+    assert.deepEqual(readDuration(name, after(name), kinds.animatedWebp), {
+      seconds: null,
+      shotWords,
+    });
+    assert.equal(
+      readDuration(CLIPS.standard, after(CLIPS.standard), kinds.video).seconds,
+      null,
+    );
+  });
+  for (const { name, kind, problem } of IMAGES.refused) {
+    const [message, ...parts] = problem;
+    test(`refuses ${name} as a ${kinds[kind].kind}`, LIMIT, () => {
+      assert.equal(
+        readDuration(name, after(name), kinds[kind]),
+        PROBLEM[message](...parts),
+      );
+    });
   }
 });
 

@@ -34,16 +34,13 @@ import {
   SIGN_OFF_FONT,
 } from "../project_paths.mjs";
 import { planFix } from "./fix.mjs";
+import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
 import { readKnownLists } from "./known_lists.mjs";
 import {
   readSceneSchema,
   SCENE_SCHEMA_FILE,
 } from "../adapters/data/scene_schema.mjs";
 import { readShotTypes, SETTINGS_FILE } from "../adapters/settings.mjs";
-import {
-  readVideoExtensions,
-  VIDEO_EXTENSIONS_FILE,
-} from "../adapters/data/video_extensions.mjs";
 import { runProjectTests, runTypeCheck } from "../adapters/remotion.mjs";
 import { sceneFiles } from "../adapters/project/scene.mjs";
 import path from "node:path";
@@ -61,10 +58,11 @@ export function runCheck({
   settingsFile = SETTINGS_FILE,
   typeCheck = runTypeCheck,
   version = aceWeaverVersion(),
-  videoExtensionsFile = VIDEO_EXTENSIONS_FILE,
 }) {
   const catalog = readShotTypes(settingsFile);
-  const extensions = readVideoExtensions(videoExtensionsFile);
+  const extensions = readClipExtensions(
+    path.join(projectPath, "remotion"),
+  ).video;
   const { findings, settings } = checkProjectFile(
     projectPath,
     readKnownLists(settingsFile),

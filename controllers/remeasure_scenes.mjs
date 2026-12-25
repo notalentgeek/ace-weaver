@@ -2,22 +2,26 @@
 // for `ace-weaver retime` and at the start of every render.
 
 import { clipFrames, retimeTimeline } from "../core/timeline.mjs";
+import { imageSeconds } from "./image_kinds.mjs";
 import { jsonText } from "../adapters/json_file.mjs";
 import { probeClip } from "../adapters/ffmpeg.mjs";
 import { publicPath } from "../project_paths.mjs";
+import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
 import {
   readDeliverables,
   readScene,
   writeScene,
 } from "../adapters/project/scene.mjs";
 import { readProject } from "../adapters/project/project.mjs";
+import { splitName } from "../helpers/file_name.mjs";
+import path from "node:path";
 
 /**
  * Run `ace-weaver retime`: measure every clip again and rewrite the frame
  * fields of every rendered scene file, the step `ace-weaver render` runs before
  * each render. A person runs it after reordering or splitting scenes, so nobody
  * works out frame numbers by hand. Returns the scene files written, or that
- * would be under a dry run. `measure(clipPath)` replaces the `ffprobe` call.
+ * would be under a dry run. `measure(clipPath)` replaces the measuring.
  */
 export function runRetime({ dryRun, measure, projectPath }) {
   const deliverables = readDeliverables(projectPath);
@@ -35,8 +39,8 @@ export function runRetime({ dryRun, measure, projectPath }) {
 /**
  * Measure every clip the rendered scene files name, once each, and write each
  * scene file whose frame fields changed, unless `dryRun` is set.
- * `measure(clipPath)` returns a clip's frames; the real one runs the project's
- * `ffprobe`. Returns the scene files that changed.
+ * `measure(clipPath)` returns a clip's frames; the real one is
+ * `clipMeasurer()`. Returns the scene files that changed.
  */
 export function remeasureScenes({
   deliverables,
@@ -70,13 +74,23 @@ export function remeasureScenes({
 }
 
 /**
- * Return the function that measures one clip's frames with the project's
- * `ffprobe`.
+ * Return the function that measures one clip's frames: a video with the
+ * project's `ffprobe`, and an image by `imageSeconds()`, because `ffprobe`
+ * can't read an animated WebP and a still has no length of its own.
  */
-export function clipMeasurer(projectPath, fps) {
-  return (clipPath) =>
-    clipFrames(
-      probeClip(projectPath, publicPath(projectPath, clipPath)).seconds,
-      fps,
-    );
+export function clipMeasurer(
+  projectPath,
+  fps,
+  imageExtensions = readClipExtensions(path.join(projectPath, "remotion"))
+    .image,
+) {
+  return (clipPath) => {
+    const file = publicPath(projectPath, clipPath);
+    const isImage = imageExtensions.includes(splitName(clipPath).extension);
+    const seconds = isImage
+      ? imageSeconds(file)
+      : probeClip(projectPath, file).seconds;
+
+    return clipFrames(seconds, fps);
+  };
 }

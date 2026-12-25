@@ -52,6 +52,7 @@ import {
   README_FILE,
   SCENES_EXAMPLE_FILE,
   TEMPLATE_ALLOWED_VALUES_FILE,
+  TEMPLATE_CLIP_EXTENSIONS_FILE,
   TEMPLATE_KIT_VALUES_FILE,
 } from "./adapters/ace_weaver_paths.mjs";
 import { KEBAB } from "./core/project_name.mjs";
@@ -59,7 +60,6 @@ import { readJson } from "./adapters/json_file.mjs";
 import { SCENE_SCHEMA_FILE } from "./adapters/data/scene_schema.mjs";
 import { schemaProblems } from "./core/schema.mjs";
 import { SETTINGS_EXAMPLE_FILE, SETTINGS_FILE } from "./adapters/settings.mjs";
-import { VIDEO_EXTENSIONS_FILE } from "./adapters/data/video_extensions.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -81,13 +81,13 @@ const FIXTURE_FONT_FILES = fs
 // Each Fixture the Tests Read, and the Real File It Copies Byte for Byte
 const FIXTURE_COPIES = Object.freeze([
   ["allowed_values.json", TEMPLATE_ALLOWED_VALUES_FILE],
+  ["clip_extensions.json", TEMPLATE_CLIP_EXTENSIONS_FILE],
   ...FIXTURE_FONT_FILES.map((file) => [
     file,
     path.join(path.dirname(FONT_DIR), file),
   ]),
   ["scene_schema.json", SCENE_SCHEMA_FILE],
   ["scenes.json", SCENES_EXAMPLE_FILE],
-  ["video_extensions.json", VIDEO_EXTENSIONS_FILE],
 ]);
 
 // Kit Tests' Own Fixtures, Which `ace-weaver new` Copies Into Every Project

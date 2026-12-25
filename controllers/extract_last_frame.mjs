@@ -12,10 +12,7 @@ import { FFMPEG, publicPath } from "../project_paths.mjs";
 import { FOLDER } from "../strings.mjs";
 import { lastFrameName } from "../core/clip_name.mjs";
 import { NUMBERED_ORDER } from "../helpers/sort_orders.mjs";
-import {
-  readVideoExtensions,
-  VIDEO_EXTENSIONS_FILE,
-} from "../adapters/data/video_extensions.mjs";
+import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
 import { splitName } from "../helpers/file_name.mjs";
 import path from "node:path";
 
@@ -33,11 +30,12 @@ export function runExtractLastFrame({
   dryRun,
   extract,
   projectPath,
-  videoExtensionsFile = VIDEO_EXTENSIONS_FILE,
 }) {
   const clipsPath = publicPath(projectPath, "clips");
   assertDirectory(clipsPath, FOLDER.clips);
-  const extensions = readVideoExtensions(videoExtensionsFile);
+  const extensions = readClipExtensions(
+    path.join(projectPath, "remotion"),
+  ).video;
   const names = listFileNames(clipsPath)
     .filter((name) => extensions.includes(splitName(name).extension))
     .filter((name) => clips === null || clips.includes(`clips/${name}`))
