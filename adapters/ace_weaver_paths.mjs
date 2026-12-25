@@ -44,12 +44,6 @@ export const TEMPLATE_ALLOWED_VALUES_FILE = path.join(
   "allowed_values.json",
 );
 
-export const TEMPLATE_CLIP_EXTENSIONS_FILE = path.join(
-  TEMPLATE_DIR,
-  "src",
-  "clip_extensions.json",
-);
-
 export const TEMPLATE_KIT_VALUES_FILE = path.join(
   TEMPLATE_DIR,
   "src",

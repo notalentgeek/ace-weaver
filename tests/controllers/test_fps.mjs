@@ -1,15 +1,16 @@
 // Tests for `controllers/fps.mjs`
 // Run in the `ace-weaver` folder: `node --test tests/controllers/test_fps.mjs`
 
-import { describe } from "node:test";
-import { ERROR, says } from "../test-helpers/wording.mjs";
 import {
+  CLIP_EXTENSIONS,
   fakeProject,
   LIMIT,
   SETTINGS,
   tempDir,
   tempSettings,
 } from "../test-helpers/tools.mjs";
+import { describe } from "node:test";
+import { ERROR, says } from "../test-helpers/wording.mjs";
 import {
   FILES,
   KEPT,
@@ -33,6 +34,7 @@ describe("runFps", () => {
     const project = projectWith();
     assert.deepEqual(
       runFps({
+        clipExtensionsFile: CLIP_EXTENSIONS,
         ...tempSettings(),
         cwd: project,
       }),
@@ -43,6 +45,7 @@ describe("runFps", () => {
     const project = projectWith();
     assert.deepEqual(
       runFps({
+        clipExtensionsFile: CLIP_EXTENSIONS,
         ...tempSettings(),
         cwd: project,
         value: String(SECOND.fps),
@@ -54,6 +57,7 @@ describe("runFps", () => {
   test("a dry run changes nothing", LIMIT, () => {
     const project = projectWith();
     runFps({
+      clipExtensionsFile: CLIP_EXTENSIONS,
       ...tempSettings(),
       cwd: project,
       value: String(SECOND.fps),
@@ -66,6 +70,7 @@ describe("runFps", () => {
     const project = projectWith({ [mp4]: "", [mov]: "", [FILES.sidecar]: "" });
     const seen = [];
     const result = runFps({
+      clipExtensionsFile: CLIP_EXTENSIONS,
       ...tempSettings(),
       cwd: project,
       value: "auto",
@@ -85,6 +90,7 @@ describe("runFps", () => {
     assert.throws(
       () =>
         runFps({
+          clipExtensionsFile: CLIP_EXTENSIONS,
           ...tempSettings(),
           cwd: tempDir(),
         }),

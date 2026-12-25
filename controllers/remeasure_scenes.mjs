@@ -6,7 +6,7 @@ import { imageSeconds } from "./image_kinds.mjs";
 import { jsonText } from "../adapters/json_file.mjs";
 import { probeClip } from "../adapters/ffmpeg.mjs";
 import { publicPath } from "../project_paths.mjs";
-import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
+import { readClipExtensions } from "../adapters/data/clip_extensions.mjs";
 import {
   readDeliverables,
   readScene,
@@ -14,7 +14,6 @@ import {
 } from "../adapters/project/scene.mjs";
 import { readProject } from "../adapters/project/project.mjs";
 import { splitName } from "../helpers/file_name.mjs";
-import path from "node:path";
 
 /**
  * Run `ace-weaver retime`: measure every clip again and rewrite the frame
@@ -81,8 +80,7 @@ export function remeasureScenes({
 export function clipMeasurer(
   projectPath,
   fps,
-  imageExtensions = readClipExtensions(path.join(projectPath, "remotion"))
-    .image,
+  imageExtensions = readClipExtensions().image,
 ) {
   return (clipPath) => {
     const file = publicPath(projectPath, clipPath);

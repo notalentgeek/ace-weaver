@@ -43,6 +43,7 @@ Requirements:
 */
 
 import { anchorCodes } from "./core/clip_name.mjs";
+import { CLIP_EXTENSIONS_FILE } from "./adapters/data/clip_extensions.mjs";
 import { COLLATOR } from "./helpers/sort_orders.mjs";
 import { fileURLToPath } from "node:url";
 import {
@@ -52,7 +53,6 @@ import {
   README_FILE,
   SCENES_EXAMPLE_FILE,
   TEMPLATE_ALLOWED_VALUES_FILE,
-  TEMPLATE_CLIP_EXTENSIONS_FILE,
   TEMPLATE_KIT_VALUES_FILE,
 } from "./adapters/ace_weaver_paths.mjs";
 import { KEBAB } from "./core/project_name.mjs";
@@ -81,7 +81,7 @@ const FIXTURE_FONT_FILES = fs
 // Each Fixture the Tests Read, and the Real File It Copies Byte for Byte
 const FIXTURE_COPIES = Object.freeze([
   ["allowed_values.json", TEMPLATE_ALLOWED_VALUES_FILE],
-  ["clip_extensions.json", TEMPLATE_CLIP_EXTENSIONS_FILE],
+  ["clip_extensions.json", CLIP_EXTENSIONS_FILE],
   ...FIXTURE_FONT_FILES.map((file) => [
     file,
     path.join(path.dirname(FONT_DIR), file),

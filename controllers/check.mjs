@@ -8,6 +8,10 @@ import {
   readAllowedValues,
 } from "../adapters/project/allowed_values.mjs";
 import {
+  CLIP_EXTENSIONS_FILE,
+  readClipExtensions,
+} from "../adapters/data/clip_extensions.mjs";
+import {
   clipFindings,
   filesNamedBy,
   sceneFindings,
@@ -34,7 +38,6 @@ import {
   SIGN_OFF_FONT,
 } from "../project_paths.mjs";
 import { planFix } from "./fix.mjs";
-import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
 import { readKnownLists } from "./known_lists.mjs";
 import {
   readSceneSchema,
@@ -58,11 +61,10 @@ export function runCheck({
   settingsFile = SETTINGS_FILE,
   typeCheck = runTypeCheck,
   version = aceWeaverVersion(),
+  clipExtensionsFile = CLIP_EXTENSIONS_FILE,
 }) {
   const catalog = readShotTypes(settingsFile);
-  const extensions = readClipExtensions(
-    path.join(projectPath, "remotion"),
-  ).video;
+  const extensions = readClipExtensions(clipExtensionsFile).video;
   const { findings, settings } = checkProjectFile(
     projectPath,
     readKnownLists(settingsFile),

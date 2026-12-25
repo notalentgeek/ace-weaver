@@ -2,6 +2,7 @@
 // `node --test tests/controllers/test_enumerate.mjs`
 
 import {
+  CLIP_EXTENSIONS,
   clipContents,
   fakeProject,
   LIMIT,
@@ -37,6 +38,7 @@ describe("runEnumerate", () => {
         [FILES.sidecar]: CONTENT.standard,
       });
       runEnumerate({
+        clipExtensionsFile: CLIP_EXTENSIONS,
         ...tempSettings(),
         projectPath: project,
         dryRun: false,
@@ -56,6 +58,7 @@ describe("runEnumerate", () => {
       [`0-${CLIPS.standard}`]: CONTENT.standard,
     });
     runEnumerate({
+      clipExtensionsFile: CLIP_EXTENSIONS,
       ...tempSettings(),
       projectPath: project,
       dryRun: false,
@@ -69,6 +72,7 @@ describe("runEnumerate", () => {
     const files = { [ten]: CONTENT.standard, [nine]: CONTENT.second };
     const project = fakeProject(files);
     const { lines } = runEnumerate({
+      clipExtensionsFile: CLIP_EXTENSIONS,
       ...tempSettings(),
       projectPath: project,
       dryRun: true,
@@ -89,6 +93,7 @@ describe("runEnumerate", () => {
         { sport: KEPT.twoWordSport },
       );
       const { instructions } = runEnumerate({
+        clipExtensionsFile: CLIP_EXTENSIONS,
         ...tempSettings(),
         projectPath: project,
         dryRun: true,
@@ -109,6 +114,7 @@ describe("runEnumerate", () => {
     assert.throws(
       () =>
         runEnumerate({
+          clipExtensionsFile: CLIP_EXTENSIONS,
           ...tempSettings(),
           projectPath: tempDir(),
           dryRun: false,
@@ -129,6 +135,7 @@ describe("runEnumerate", () => {
       assert.throws(
         () =>
           runEnumerate({
+            clipExtensionsFile: CLIP_EXTENSIONS,
             ...tempSettings(),
             projectPath: project,
             dryRun: false,

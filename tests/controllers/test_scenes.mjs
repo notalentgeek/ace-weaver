@@ -3,6 +3,7 @@
 // `node --test tests/controllers/test_scenes.mjs`
 
 import {
+  CLIP_EXTENSIONS,
   clipContents,
   compIdOf,
   escape,
@@ -53,6 +54,7 @@ describe("runScenes", () => {
     );
   const scenes = (project, extra = {}) =>
     runScenes({
+      clipExtensionsFile: CLIP_EXTENSIONS,
       ...tempSettings(),
       projectPath: project,
       force: false,
@@ -250,6 +252,7 @@ describe("runScenes with a shot type no list holds", () => {
     );
   const scenes = (project, extra) =>
     runScenes({
+      clipExtensionsFile: CLIP_EXTENSIONS,
       ...tempSettings(),
       projectPath: project,
       force: true,
@@ -405,6 +408,7 @@ describe("runScenes with a shot type no list holds", () => {
         extra_shot_types: [UNLISTED.shotType],
       });
       const { instructions } = runEnumerate({
+        clipExtensionsFile: CLIP_EXTENSIONS,
         ...tempSettings(),
         projectPath: project,
         dryRun: true,

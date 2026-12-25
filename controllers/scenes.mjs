@@ -14,6 +14,10 @@ import {
   writeText,
 } from "../adapters/file_system.mjs";
 import { buildTimeline } from "../core/timeline.mjs";
+import {
+  CLIP_EXTENSIONS_FILE,
+  readClipExtensions,
+} from "../adapters/data/clip_extensions.mjs";
 import { clipMeasurer } from "./remeasure_scenes.mjs";
 import { compIdFor, titleFor } from "../core/project_name.mjs";
 import { ERROR } from "../log_strings.mjs";
@@ -23,7 +27,6 @@ import { noKeyboard } from "../adapters/terminal.mjs";
 import { offerShotTypes } from "./list_offer.mjs";
 import { publicPath } from "../project_paths.mjs";
 import { readAllowedValues } from "../adapters/project/allowed_values.mjs";
-import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
 import { readImageKinds } from "./image_kinds.mjs";
 import { readProject } from "../adapters/project/project.mjs";
 import { readScenePrompt } from "../adapters/data/scene_prompt.mjs";
@@ -46,6 +49,7 @@ export function runScenes({
   measure,
   projectPath,
   settingsFile = SETTINGS_FILE,
+  clipExtensionsFile = CLIP_EXTENSIONS_FILE,
 }) {
   if (projectPath === undefined) {
     throw new UsageError(ERROR.needsProjectFolder("scenes"));
@@ -58,9 +62,7 @@ export function runScenes({
   }
   const project = readProject(projectPath);
   const { sport, venue } = project;
-  const { image, video } = readClipExtensions(
-    path.join(projectPath, "remotion"),
-  );
+  const { image, video } = readClipExtensions(clipExtensionsFile);
   const catalog = readShotTypes(settingsFile);
   const allowed = readAllowedValues(path.join(projectPath, "remotion"));
 

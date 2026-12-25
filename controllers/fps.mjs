@@ -3,6 +3,10 @@
 import { AceWeaverError } from "../errors.mjs";
 import { assertDirectory, listFileNames } from "../adapters/file_system.mjs";
 import { autoFps } from "../core/timeline.mjs";
+import {
+  CLIP_EXTENSIONS_FILE,
+  readClipExtensions,
+} from "../adapters/data/clip_extensions.mjs";
 import { ERROR } from "../log_strings.mjs";
 import { FOLDER } from "../strings.mjs";
 import { inPublic, PROJECT_FILE, publicPath } from "../project_paths.mjs";
@@ -13,7 +17,6 @@ import {
 } from "../adapters/project/project.mjs";
 import { parseFps } from "../core/command_line.mjs";
 import { probeClip } from "../adapters/ffmpeg.mjs";
-import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
 import { splitName } from "../helpers/file_name.mjs";
 import path from "node:path";
 
@@ -23,7 +26,13 @@ import path from "node:path";
  * Only the `fps` key of `project.json` changes; every other key stays. `probe`
  * returns a clip's rate; tests replace the `ffprobe` call with it.
  */
-export function runFps({ cwd, dryRun, probe, value }) {
+export function runFps({
+  cwd,
+  dryRun,
+  probe,
+  value,
+  clipExtensionsFile = CLIP_EXTENSIONS_FILE,
+}) {
   if (!isProject(cwd)) {
     throw new AceWeaverError(ERROR.notAProject(cwd, inPublic(PROJECT_FILE)));
   }
@@ -33,7 +42,7 @@ export function runFps({ cwd, dryRun, probe, value }) {
   }
   let after;
   if (value === "auto") {
-    const extensions = readClipExtensions(path.join(cwd, "remotion")).video;
+    const extensions = readClipExtensions(clipExtensionsFile).video;
     const clipsPath = publicPath(cwd, "clips");
     assertDirectory(clipsPath, FOLDER.clips);
     const names = listFileNames(clipsPath).filter((name) =>
