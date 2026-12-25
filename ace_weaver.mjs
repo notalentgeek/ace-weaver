@@ -59,7 +59,7 @@ Commands:
              session type in turn, each from its list, with a last choice to
              type a new value; a --sport, --venue, or
              --session-type given skips its question.
-  enumerate  Rename every video in clips/ to <n>-.<ext>, in
+  enumerate  Rename every video and image in clips/ to <n>-.<ext>, in
              name order with numbers read as numbers, then print the label
              pattern. Labels already in the names are dropped, so run it
              before labeling. Running it twice changes nothing more.
@@ -266,10 +266,15 @@ Options:
 
   Behavior: A project folder that already exists is reused: ace-weaver new adds
   what is missing and never overwrites, moves, or renames a file or folder. A
-  video is a file whose extension, in any capitals, is in the video list of
-  the project's remotion/src/clip_extensions.json. enumerate lists every other
-  file as skipped and leaves it alone. Everything after a clip's layout token, and after its
-  anchor, is shot types joined by hyphens; the first is the primary shot type.
+  clip is a video or an image: a file whose extension, in any capitals, is in
+  a list of the project's remotion/src/clip_extensions.json. A -last.png is
+  never a clip. enumerate lists every other file as skipped and leaves it
+  alone. A still image, such as a PNG, a JPEG, or a GIF of one frame, shows
+  for the whole seconds its name gives after the fit, as 5 in
+  3-1-mc-fill-5-b-roll.png. An animated GIF, PNG, or WebP plays its own
+  length, like a video, and needs no seconds. Everything after a clip's fit,
+  or after a still's seconds, is shot types joined by hyphens; the first is
+  the primary shot type.
   At each position the known shot type with the most hyphen parts wins, and any
   other word is a new shot type. A sport, venue, session type, or shot type that
   no list in settings.json holds is used in the project first. ace-weaver then

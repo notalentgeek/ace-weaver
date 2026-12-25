@@ -238,8 +238,8 @@ ace-weaver config monogram ~/Pictures/my-logo.svg
 - **Scene Files Name Media Relative to `public/`** — Such as `clips/1-1-mc-fill-rally.mp4`. **Each command takes only its own options**, so `ace-weaver scenes --sport=tennis` is a usage error that names `--force` and `--dry-run`, the two options `ace-weaver scenes` takes.
 
 1. **`ace-weaver new [<slug>]`** — Creates `<index>-<date>-<slug>/` in the WIP root chosen from `settings.json`, or in the folder `--root` names, with the project folders, a copy of `templates/remotion/` without `node_modules/`, a copy of the Skills in `.claude/skills/`, a copy of `fonts/` with every license in `public/fonts/`, the sign-off logo in `public/monogram.svg`, and `public/project.json`. Then it copies Remotion and `ffmpeg-static` into the project's `remotion/node_modules/` from `~/.cache/ace-weaver/`, downloading them there first with `npm ci --no-bin-links` when they're missing. The slug is `<sport>-<venue>-<session-type>`. The index defaults to the highest sibling index plus 1, and the date to today; `--index` and `--date` set them by hand. See "The Project File" below for how the slug is split.
-2. **Export the Clips** — Export the cut clips from a video editor, such as DaVinci Resolve, into the flat `clips/` folder.
-3. **`ace-weaver enumerate [--dry-run]`** — Sorts every video in `clips/` by its name in lowercase kebab-case, reading numbers as numbers, renames each to `<n>-.<ext>`, and prints the label pattern with the project's shot types. Labels already in the names are dropped, and a second run changes nothing.
+2. **Export the Clips** — Export the cut clips from a video editor, such as DaVinci Resolve, into the flat `clips/` folder. A still image or an animated GIF, PNG, or WebP is a clip too, per "Clip Files" below.
+3. **`ace-weaver enumerate [--dry-run]`** — Sorts every video and image in `clips/` by its name in lowercase kebab-case, reading numbers as numbers, renames each to `<n>-.<ext>`, and prints the label pattern with the project's shot types. Labels already in the names are dropped, and a second run changes nothing.
 4. **Label Each Clip** — By filling in the name, per "Clip Names" below.
 5. **`ace-weaver scenes`** — Checks every name, lowercases the names on disk, measures every clip, and writes `scenes/scenes.json`. The sport, the venue, and the date in `project.json` build the composition id and the title. An existing `scenes.json` stops it unless `--force` is given, because the file may hold your own edits.
 6. **Arrange the Scenes** — Choose the opening clip and the order, split a long project into several deliverables, and replace the placeholder tiles. Edit the scene file by hand, copy the prompt `ace-weaver scenes` prints into a chat, such as Claude or ChatGPT, or run the `/draft-composition` Skill in Claude Code. See "Arranging Scenes in a Chat" and "The Skills" below.
@@ -308,7 +308,7 @@ Found 0 errors, 1 broken convention, and 1 warning.
 
 - **Exit Status** — An error or a broken convention exits 1. Warnings alone exit 0, because a warning such as a shot type the sport lacks can be on purpose. A project with no finding prints `No problems were found.`
 - **The Project File and Its Names** — `project.json` missing, not JSON, or lacking a key stops the check, since every later group reads it. A bad name part or an `fps` below 30 is an error, a name part no list holds is a warning, and each name `ace-weaver fix` would change is a broken convention.
-- **The Clips** — A name that doesn't parse and two clips with one number are errors. A file that isn't a video, a shot type the sport lacks, and a clip with no `-last.png` are warnings, the last because `ace-weaver render` makes that file. Clip names are read with every sport's shot types, so `off-the-glass` is named whole in a tennis project.
+- **The Clips** — A name that doesn't parse and two clips with one number are errors. An image that can't be read is an error too. A file that isn't a video or an image, a shot type the sport lacks, and a video with no `-last.png` are warnings, the last because `ace-weaver render` makes that file. An image needs no `-last.png`. Clip names are read with every sport's shot types, so `off-the-glass` is named whole in a tennis project.
 - **The Scene Files** — Each scene file is checked against `scene_schema.json`, then for a missing clip, background, or bed, a scene shorter than its longest clip, and a deliverable over 180 s, all errors. A deliverable over 170 s and a clip no scene file uses are warnings. An `fps` key is a broken convention, because `project.json` holds the frame rate. The frame counts are the ones stored in the file.
 - **The Remotion Folder** — A missing sign-off font, a missing `public/monogram.svg`, a missing `remotion/node_modules/`, and each type error from the project's own `tsc --noEmit` are errors. Without the packages, the type check doesn't run.
 - **The Project's Own Tests** — Every `test_*.mjs` file in `remotion/tests/` runs with `node --test` inside `remotion/`, against the project's own Kit and packages. A failing test is one error, such as `remotion/tests/` having 2 failed of 140 project tests, with the command that shows them. A project with no test file gets a warning.
@@ -347,23 +347,36 @@ Each font in `data/fonts/` keeps its own license, in the file beside it. `ace-we
 
 - **Both Notes Agree** — Every font states its license twice, in the file beside it and inside the font itself. Add a font only when the two say the same thing and allow anyone to share it.
 
-## Video Files
+## Clip Files
 
-| Extension | Source                                   |
-| --------- | ---------------------------------------- |
-| `mov`     | iPhone recordings                        |
-| `mp4`     | DaVinci Resolve exports, DJI action cams |
+**A clip is a video or an image.** The table lists every extension `ace-weaver` reads as a clip.
 
-- **The List Lives in `templates/remotion/src/clip_extensions.json`** — This table describes its `video` list, and a new format needs a row here and an entry there. Each project reads its own copy.
+| Extension     | Kind              | Source                                   |
+| ------------- | ----------------- | ---------------------------------------- |
+| `gif`         | Still or Animated | Phones, image editors, screen recorders  |
+| `jpeg`, `jpg` | Still             | Phones, cameras, image editors           |
+| `mov`         | Video             | iPhone recordings                        |
+| `mp4`         | Video             | DaVinci Resolve exports, DJI action cams |
+| `png`         | Still or Animated | Image editors, screenshots               |
+| `webp`        | Still or Animated | Image editors, web downloads             |
+
+- **The Lists Live in `templates/remotion/src/clip_extensions.json`** — Its `video` and `image` lists. A new format needs a row here and an entry there. Each project reads its own copy, and a project without one reads only `mov` and `mp4`.
 - **The Extension Is Kept in Lowercase** — `clip 9.MOV` becomes `1-.mov`.
 - **Everything Else Is Skipped and Listed** — Such as the `.LRF` low-resolution previews DJI cameras write beside each video.
+- **The Frames Decide the Kind, Never the Extension** — A GIF, PNG, or WebP with one frame is a still, and with more frames an animation. An animated PNG is also called APNG.
+- **A Still Shows for the Seconds Its Name Gives** — Such as 5 in `3-1-mc-fill-5-b-roll.png`, per "The Label Pattern" below.
+- **An Animation Plays Its Own Length, Like a Video** — Then it holds its last frame until its scene ends. Its name gives no seconds.
+- **A Frame Delay of 10 ms or Less Plays for 100 ms** — Browsers play such a frame that way, and `ace-weaver` counts the length the same way.
+- **An Image Needs No `-last.png`** — The Kit holds the image's own last frame.
+- **An Image Has No Sound** — It shows under the bed only.
+- **A `whole` Tile Keeps the Image's Shape** — Measured the way the browser draws it, so a phone photo stored sideways keeps its upright shape.
 
 ## Clip Names
 
 ### The Label Pattern
 
 ```
-<n>-<layout>-<anchor>-<fit>-<shot-types>.mp4
+<n>-<layout>-<anchor>-<fit>[-<seconds>]-<shot-types>.<ext>
 ```
 
 - **Every Section Is Required, in a Fixed Place** — So no word is ever read as two kinds, and a name states every choice made for the clip.
@@ -371,9 +384,10 @@ Each font in `data/fonts/` keeps its own license, in the file beside it. `ace-we
 - **`<layout>`** — The tile layout for the clip.
 - **`<anchor>`** — The part of the clip the tile keeps in view, per "Anchor Codes" below. `mc` is the middle.
 - **`<fit>`** — `fill` or `whole`, per "Tile Fits" below. `fill` is the usual one.
+- **`<seconds>`** — A still image only: how long it shows, as a whole number from 1 up, with no unit. A video or an animation plays its own length and gives none.
 - **`<shot-types>`** — One or more shot types joined by hyphens, the first being the primary shot type: `serve`, `lob-volley`, `drop-shot-volley`. A clip name holds shot types only, never a note such as `alex`.
 
-Examples: `1-3ah-mc-fill-serve.mp4`, `2-3av-lc-fill-serve.mp4`, `3-1-uc-fill-rally.mp4`, `4-1-mc-whole-forehand.mp4`.
+Examples: `1-3ah-mc-fill-serve.mp4`, `2-3av-lc-fill-serve.mp4`, `3-1-uc-fill-rally.mp4`, `4-1-mc-whole-forehand.mp4`, and the still `5-1-mc-fill-3-b-roll.png`.
 
 ### Layout Tokens
 
@@ -397,7 +411,7 @@ Examples: `1-3ah-mc-fill-serve.mp4`, `2-3av-lc-fill-serve.mp4`, `3-1-uc-fill-ral
   - `3-1-mc-fill-rally.mp4` — Anchor `mc`, fit `fill`, shot type `rally`.
   - `3-1-uc-whole-rally.mp4` — Anchor `uc`, fit `whole`, shot type `rally`.
 - **The Place in the Name Sets the Kind, Never the Spelling** — A shot type spelled like a code or a fit is still a shot type, because it sits after the fit. `check_lists.mjs` also keeps the 25 codes out of `settings.json`. No listed shot type then reads as an anchor.
-- **Every Word After the Fit Is a Shot Type** — The known shot types are the sport's list in `settings.json`, the universal list, and the project's `extra_shot_types`.
+- **Every Word After the Fit, or After a Still's Seconds, Is a Shot Type** — The known shot types are the sport's list in `settings.json`, the universal list, and the project's `extra_shot_types`.
 - **The Shot Type With the Most Hyphen Parts Wins** — At each position, `ace-weaver` tries the known shot types with the most hyphen parts first, then fewer. `4-2h-mc-fill-drop-shot-volley.mp4` gives `drop-shot`, then `volley`.
 - **A Word No List Holds Is a New Shot Type** — Such as `moonball` in `3-1-mc-fill-moonball.mp4`, which `ace-weaver scenes` offers to `settings.json`. See "A Value No List Holds" below. A new hyphenated shot type, such as `smash-out`, is added by editing `settings.json` by hand, because the offer takes one word at a time.
 - **A Shot Type Typo Arrives the Same Way** — `3-1-mc-fill-raly.mp4` gives the new word `raly`. A word one letter from a known shot type is named in the offer, such as "Did you mean `rally`?", so answer `n` and rename the clip.
@@ -410,6 +424,9 @@ Examples: `1-3ah-mc-fill-serve.mp4`, `2-3av-lc-fill-serve.mp4`, `3-1-uc-fill-ral
 
 - **A Missing or Unknown Layout Token** — `5-rally.mp4`, `5-2x-mc-fill-rally.mp4`.
 - **A Missing or Unknown Anchor or Fit** — `3-1-rally.mp4`, `3-1-mc-rally.mp4`, `3-1-mc-crop-rally.mp4`.
+- **A Still Image Without Its Seconds** — `3-1-mc-fill-logo.png` names the format, "is a still PNG, but its name gives no duration".
+- **Seconds on a Video or an Animation** — `4-1-mc-fill-3-serve.mp4`, because a video plays its own length.
+- **Seconds That Aren't a Whole Number From 1 Up** — `3-1-mc-fill-0-logo.png` and `3-1-mc-fill-2.5-logo.png`.
 - **A Wrong `h` and `v` Mix in a 3-Tile Group** — Two `3ah` clips in one `3a` scene, since a `3a` scene has one full-width tile.
 - **A New Shot Type That Isn't Lowercase Letters Only** — `3-1-mc-fill-d1nk.mp4`, because every listed shot type is lowercase letters and hyphens.
 - **A New Shot Type Without a Keyboard** — See "A Value No List Holds" below.

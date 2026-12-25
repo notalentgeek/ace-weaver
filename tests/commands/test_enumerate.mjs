@@ -31,7 +31,7 @@ describe("enumerateCommand", () => {
   test("an empty clips folder says to export first", LIMIT, () => {
     assert.match(
       run(["enumerate"], { cwd: fakeProject({}) }).stdout,
-      says(RESULT.noVideoToNumber),
+      says(RESULT.noClipToNumber),
     );
   });
   test(
