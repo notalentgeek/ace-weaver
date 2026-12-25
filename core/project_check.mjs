@@ -119,10 +119,16 @@ export function settingsFindings(settings, lists, version) {
 // Clips
 // ------------------------------------------------------------
 
-/** Check each file name in `clips/`. */
+/**
+ * Check each file name in `clips/`.
+ *
+ * `extensions` holds the project's `image` and `video` lists, and `kinds` maps
+ * each image's name to its kind, from `readImageKinds()`. An image missing from
+ * `kinds` couldn't be read, so the caller reports it and its name is skipped.
+ */
 export function clipFindings(
   files,
-  { allowed, catalog, extensions, settings },
+  { allowed, catalog, extensions, kinds = {}, settings },
 ) {
   const known = knownShotTypes(
     catalog,
@@ -144,12 +150,21 @@ export function clipFindings(
       continue;
     }
     const place = inPublic(`clips/${name}`);
-    if (!extensions.includes(splitName(name).extension)) {
-      findings.push(finding("warning", place, PROBLEM.notAVideo, FIX.moveOut));
+    const { extension } = splitName(name);
+    const isImage = extensions.image.includes(extension);
+    if (!isImage && !extensions.video.includes(extension)) {
+      findings.push(finding("warning", place, PROBLEM.notAClip, FIX.moveOut));
 
       continue;
     }
-    const clip = parseClipName(cleanClipName(name), context);
+    if (isImage && !(name in kinds)) {
+      continue;
+    }
+    const clean = cleanClipName(name);
+    const clip = parseClipName(clean, {
+      ...context,
+      kinds: { [clean]: kinds[name] },
+    });
     if (typeof clip === "string") {
       findings.push(finding("error", place, clip, FIX.renameToPattern));
     } else if (numbers.has(clip.number)) {
@@ -164,7 +179,9 @@ export function clipFindings(
     } else {
       numbers.set(clip.number, name);
     }
-    if (!present.has(lastFrameName(name))) {
+
+    // An image holds its own last frame, so it needs no `-last.png`.
+    if (!isImage && !present.has(lastFrameName(name))) {
       // This is only a warning, because `ace-weaver render` extracts every last
       // frame before it renders.
       findings.push(
@@ -186,19 +203,26 @@ export function clipFindings(
 
   return [
     ...findings,
-    ...shotTypeFindings(names, { allowed, readWith, settings, catalog }),
+    ...shotTypeFindings(names, {
+      allowed,
+      kinds,
+      readWith,
+      settings,
+      catalog,
+    }),
   ];
 }
 
 /**
  * Return a warning for each clip with a shot type the project's sport doesn't
  * list. Each name is read with the words in `readWith`, so a shot type such as
- * `off-the-glass` is named whole even when the sport doesn't list it. A name
- * that doesn't parse is left to `clipFindings()`.
+ * `off-the-glass` is named whole even when the sport doesn't list it, and
+ * `kinds` tells a still image's seconds from a shot type. A name that doesn't
+ * parse is left to `clipFindings()`.
  */
 export function shotTypeFindings(
   names,
-  { allowed, catalog, readWith, settings },
+  { allowed, catalog, kinds = {}, readWith, settings },
 ) {
   const known = knownShotTypes(
     catalog,
@@ -209,6 +233,7 @@ export function shotTypeFindings(
     layouts: allowed.layouts,
     anchors: anchorCodes(allowed),
     fits: allowed.tile_fits,
+    kinds,
     known: readWith,
   };
   const findings = [];
@@ -236,13 +261,19 @@ export function shotTypeFindings(
   return findings;
 }
 
-/** Return a warning for each clip no scene file uses. */
+/**
+ * Return a warning for each clip no scene file uses. `extensions` holds the
+ * `image` and `video` lists. A `-last.png` is a PNG but never a clip.
+ */
 export function unusedClipFindings(names, { extensions, used }) {
+  const clipExtensions = [...extensions.image, ...extensions.video];
+
   return [...names]
     .sort(NUMBERED_ORDER.compare)
     .filter(
       (name) =>
-        extensions.includes(splitName(name).extension) &&
+        clipExtensions.includes(splitName(name).extension) &&
+        !name.endsWith("-last.png") &&
         !used.has(`clips/${name}`),
     )
     .map((name) =>

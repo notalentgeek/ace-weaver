@@ -21,6 +21,7 @@ import {
 import {
   CLIPS,
   FILES,
+  IMAGES,
   KEPT,
   LISTS,
   SECOND,
@@ -42,7 +43,7 @@ const lists = {
 const allowed = JSON.parse(fs.readFileSync(ALLOWED_VALUES, "utf8"));
 const context = {
   allowed,
-  extensions: ["mp4"],
+  extensions: { image: IMAGES.extensions, video: ["mp4"] },
   settings: SETTINGS,
   catalog: LISTS.shotTypes,
 };
@@ -55,11 +56,13 @@ describe("settingsFindings", () => {
     () => {
       assert.deepEqual(settingsFindings(SETTINGS, lists, STANDARD.version), []);
       assert.deepEqual(
-        levels(settingsFindings(
+        levels(
+          settingsFindings(
             { ...SETTINGS, venue: UNLISTED.venue },
             lists,
             STANDARD.version,
-          )),
+          ),
+        ),
         ["warning"],
       );
     },
@@ -119,7 +122,7 @@ describe("clipFindings", () => {
     );
   });
   test(
-    "names a bad name, a repeated number, and a file that isn't a video",
+    "names a bad name, a repeated number, and a file that isn't a clip",
     LIMIT,
     () => {
       const problems = (names) =>
@@ -136,6 +139,37 @@ describe("clipFindings", () => {
       assert.deepEqual(levels(clipFindings([FILES.notVideo], context)), [
         "warning",
       ]);
+    },
+  );
+  test("passes image clips, which need no last frame", LIMIT, () => {
+    const { animated, still } = IMAGES.checkedClips;
+    const kinds = {
+      [still]: IMAGES.kinds.stillPng,
+      [animated]: { kind: "animated", format: "GIF" },
+    };
+    assert.deepEqual(
+      clipFindings([still, animated], { ...context, kinds }),
+      [],
+    );
+  });
+  test("calls a still image without its seconds an error", LIMIT, () => {
+    const name = IMAGES.checkedClips.noDuration;
+    const [only, ...rest] = clipFindings([name], {
+      ...context,
+      kinds: { [name]: IMAGES.kinds.stillPng },
+    });
+    assert.deepEqual(rest, []);
+    assert.equal(only.level, "error");
+    assert.equal(
+      only.problem,
+      PROBLEM.noDuration("PNG", IMAGES.checkedClips.still),
+    );
+  });
+  test(
+    "skips an image missing from kinds, which the caller reports",
+    LIMIT,
+    () => {
+      assert.deepEqual(clipFindings([IMAGES.checkedClips.still], context), []);
     },
   );
 });
@@ -185,14 +219,21 @@ describe("sceneFindings", () => {
 });
 
 describe("unusedClipFindings", () => {
-  test("names only videos no scene uses", LIMIT, () => {
-    const names = [CLIPS.standard, CLIPS.second, FILES.notVideo];
-    assert.equal(
+  test("names only clips no scene uses, never a last frame", LIMIT, () => {
+    const still = IMAGES.checkedClips.still;
+    const names = [
+      CLIPS.standard,
+      CLIPS.second,
+      FILES.notVideo,
+      still,
+      lastFrameName(CLIPS.second),
+    ];
+    assert.deepEqual(
       unusedClipFindings(names, {
         used: new Set([`clips/${CLIPS.standard}`]),
-        extensions: ["mp4"],
-      }).length,
-      1,
+        extensions: context.extensions,
+      }).map((f) => f.place),
+      [`public/clips/${CLIPS.second}`, `public/clips/${still}`],
     );
   });
 });
@@ -208,6 +249,19 @@ describe("shotTypeFindings", () => {
     const [warning, ...rest] = find([HYPHENATED_CLIP, CLIPS.second]);
     assert.deepEqual(rest, []);
     assert.equal(warning.level, "warning");
+    assert.equal(
+      warning.problem,
+      PROBLEM.unlistedShotTypes([UNLISTED.hyphenatedShotType], SETTINGS.sport),
+    );
+  });
+  test("reads a still image's seconds apart from its shot types", LIMIT, () => {
+    const name = `7-1-mc-fill-5-${UNLISTED.hyphenatedShotType}.png`;
+    const [warning, ...rest] = shotTypeFindings([name], {
+      ...context,
+      kinds: { [name]: IMAGES.kinds.stillPng },
+      readWith: [...LISTS.shotTypes.sports.padel, ...LISTS.shotTypes.universal],
+    });
+    assert.deepEqual(rest, []);
     assert.equal(
       warning.problem,
       PROBLEM.unlistedShotTypes([UNLISTED.hyphenatedShotType], SETTINGS.sport),
