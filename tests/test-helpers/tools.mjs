@@ -129,6 +129,7 @@ export function run(argv, overrides = {}) {
     skillsDir: fakeSkills(),
     monogramFile: MONOGRAM_EXAMPLE_FILE,
     ...tempSettings(),
+    clipExtensionsFile: CLIP_EXTENSIONS,
     freeSpace: PLENTY,
     ...overrides,
   });
@@ -302,16 +303,12 @@ export function fakeTemplate() {
 }
 
 /**
- * Make a fake template that also carries `allowed_values.json` and
- * `clip_extensions.json`, which the demo reads.
+ * Make a fake template that also carries `allowed_values.json`, which the
+ * demo's name check reads.
  */
 export function demoTemplate() {
   const dir = fakeTemplate();
   fs.copyFileSync(ALLOWED_VALUES, path.join(dir, "src", "allowed_values.json"));
-  fs.copyFileSync(
-    CLIP_EXTENSIONS,
-    path.join(dir, "src", "clip_extensions.json"),
-  );
 
   return dir;
 }
@@ -350,10 +347,6 @@ export function fakeProject(clips, name = DERIVED.folderName, settings = {}) {
   fs.copyFileSync(
     ALLOWED_VALUES,
     path.join(project, "remotion", "src", "allowed_values.json"),
-  );
-  fs.copyFileSync(
-    CLIP_EXTENSIONS,
-    path.join(project, "remotion", "src", "clip_extensions.json"),
   );
   for (const [file, content] of Object.entries(clips)) {
     fs.writeFileSync(path.join(project, "public", "clips", file), content);
@@ -479,6 +472,7 @@ export function check(project, extra = {}) {
   return runCheck({
     projectPath: project,
     ...tempSettings(),
+    clipExtensionsFile: CLIP_EXTENSIONS,
     sceneSchemaFile: SCENE_SCHEMA,
     typeCheck: passes,
     runTests: passes,
