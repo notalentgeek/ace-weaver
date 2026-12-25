@@ -211,6 +211,13 @@ export const RESULT = Object.freeze({
     : "Would measure every clip again, write the compositions, extract every `-last.png`, and test the finish step."),
   wouldStartUnit: (unit) => `Would start the unit \`${unit}\`.`,
 
+  // `ace-weaver starters`
+  startersNone: "No scene file names a bed or a background, so no recipe was copied.",
+  starterCopied: (dryRun, from, to) => `${dryRun ? "Would copy" : "Copied"} \`${from}\` to \`${to}\`.`,
+  starterSame: (to) => `Skipped \`${to}\`, which already holds the same recipe.`,
+  startersCommit: (root) => `The Skills changed. Commit the new starters in \`${root}\`.`,
+  startersSkipped: (root) => `Copied no recipe, because \`${root}\` isn't a Git checkout \`ace-weaver\` can write to, such as an npm install.`,
+
   // Files Written, Renamed, and Deleted
   createdSettings: (dryRun, file, example) => (dryRun ? `\`${file}\` is missing, so \`${example}\` is read instead.\n` : `Created \`${file}\` as a copy of \`${example}\`. Put your own folders, venues, and session types in it.\n`),
   framesAlreadyRight: "Every scene file's frame numbers were already right.\n",

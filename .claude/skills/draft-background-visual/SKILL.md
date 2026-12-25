@@ -34,7 +34,7 @@ Valid invocations:
 - **Sketch Home** — `<project>/public/backgrounds/recipe/<sketch-folder>/`.
   - Each sketch is its own folder holding `<sketch-folder>.pde`, because Processing requires the file to match its folder.
   - Shader outputs add a `data/<sketch-folder>.glsl` sibling file.
-- **Starter Sketch** — `paper_dots_ripple_portrait/`, beside this `SKILL.md`. A complete paper sketch that already loops seamlessly and reads the headless variables, to copy when a skeleton below isn't enough.
+- **Starter Sketches** — Every sketch folder beside this `SKILL.md`, one or more per finished project. `/wrap-video` copies each one here with `ace-weaver starters`, unchanged, so each one already loops seamlessly and reads the headless variables. Copy the one closest in family and motif when a skeleton below isn't enough. A new checkout may hold none, and the skeletons below are then the only source.
 - **The Project's FFmpeg** — `<project>/remotion/node_modules/ffmpeg-static/ffmpeg`, installed with the project's packages.
 
 ## Output Naming Convention
@@ -44,7 +44,7 @@ Valid invocations:
 - **Shader Extra File** — `data/<family>_<motif>_<palette-descriptor>_portrait.glsl`, for shader-family outputs only.
 - **`<family>`** — One of `paper`, `floodlight`, `shader`.
 - **`<motif>`** — A short geometry noun, kebab converted to snake_case — `dots_ripple`, `isolines_drift`, `truchet_quarter_arcs`, `hex_pulse`, `grid_pulse`, `chevron_drift`, `voronoi_breathing`, `ember_drift`, `bayer_wave`. Pick from the catalog below or invent a new one.
-- **`<palette-descriptor>`** — A 1-3-token snake_case string derived from the dominant sampled hue or from the message — `cool_midnight`, `cool_mist`, `tennis_dusk`, `squash_warm`, `court_neon`, `sodium_court`, `forest_chalk`.
+- **`<palette-descriptor>`** — A 1-3-token snake_case string derived from the dominant sampled hue or from the message — `cool_midnight`, `cool_mist`, `tennis_dusk`, `squash_warm`, `court_neon`, `sodium_court`, `forest_chalk`. Never a venue, a project number, or a date, because a finished sketch may be copied into these Skills as the next starter, and `ace-weaver` is public.
   - For a pure-random palette (no project, no message), pick a generic descriptor such as `random_<adjective>` (`random_dusk`, `random_indigo`).
 - **Length Cap** — The folder name stays under 50 characters, so the full path stays short on every system. Truncate `<motif>` first when needed.
 
@@ -72,7 +72,6 @@ Inlined skeleton. Paste it verbatim and vary only the four `color(...)` constant
 
 ```java
 // Paper <Motif> — Portrait
-// Created: <YYYY-MM-DD>
 //
 // <one-line description of the motif>
 //
@@ -221,7 +220,6 @@ Inlined skeleton:
 
 ```java
 // Floodlight <Motif> — Portrait
-// Created: <YYYY-MM-DD>
 //
 // <one-line description>
 //
@@ -357,7 +355,6 @@ Inlined `.pde` skeleton:
 
 ```java
 // Shader <Motif> — Portrait
-// Created: <YYYY-MM-DD>
 //
 // <one-line description>. Pattern lives in data/<sketch-name>.glsl.
 //
@@ -557,7 +554,7 @@ Derive a 1-3-token snake_case `<palette-descriptor>` from the dominant non-groun
 
 - **Dominant Hue → Noun** — `amber`, `forest`, `dusk`, `indigo`, `chalk`, `sodium`, `cool`
 - **Dominant Luminance → Adjective** — `midnight`, `mist`, `warm`, `dusk`, `noon`
-- **Optional Venue/Sport Hint From the Project Slug** — `squash`, `padel`, `tennis`, `north_court`
+- **Optional Sport Hint From the Project Slug** — `squash`, `padel`, `tennis`. Never the venue.
 
 Examples: `tennis_dusk`, `squash_warm`, `cool_midnight`, `sodium_court`, `forest_chalk`, `random_indigo`.
 

@@ -26,7 +26,7 @@ This is a living-document table — add rows as new contexts are identified.
 - **`<sketch>`** — A sketch folder holding `<folder name>.pde`, normally in the project's `public/backgrounds/recipe/`. Accept a full path or the folder name, and ask when a name matches more than one folder.
 - **`<project>`** — The `ace-weaver` project folder, the one holding `public/project.json`.
 - **`<seconds>`** — Optional. Left out, `ace-weaver background` renders the longest deliverable rounded up to a whole 10 s, which is the right length for nearly every background.
-- **`<name>`** — Optional. The mp4's name without `.mp4`. Default: the sketch folder's name.
+- **`<name>`** — Leave it out, so the mp4 takes the sketch folder's name, and a reader finds the source of any background by its name. Pass `--name` only when the operator asks for another name.
 
 ## Constraints
 
@@ -39,7 +39,7 @@ This is a living-document table — add rows as new contexts are identified.
 2. **Run the Command** — Inside the project folder:
 
    ```bash
-   ace-weaver background <sketch-folder> [--seconds=<s>] [--name=<stem>]
+   ace-weaver background <sketch-folder> [--seconds=<s>]
    ```
 
    It checks the `.pde`, draws the frames with Processing under `render/`, stitches them with the project's FFmpeg, and deletes the frames.

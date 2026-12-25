@@ -8,8 +8,8 @@ user_invocable: true
 
 Authoring step for the bed of an `ace-weaver` project. Produces a recipe for a seamless 30 s loop, plus a Markdown brief documenting the tempo, the chord progression, and the instruments. It is the drafting half of the bed track in `/build-video`.
 
-- **Self-Contained** — Every fact needed to write the recipe is in this file or in the starter recipe beside it.
-- **Starter Recipe** — `liquid_dnb_bed.scd`, beside this `SKILL.md`. A complete bed that already loops seamlessly, carries no crackle, and writes its render where `ace-weaver bed` looks for it.
+- **Self-Contained** — Every fact needed to write the recipe is in this file, and the starters beside it are working examples.
+- **Starter Recipes** — Every `.scd` beside this `SKILL.md`, one or more per finished project. `/wrap-video` copies each one here with `ace-weaver starters`, unchanged, so each one already loops seamlessly, carries no crackle, and writes its render where `ace-weaver bed` looks for it. A new checkout may hold none.
 
 ## Family
 
@@ -41,7 +41,7 @@ Resolve each argument from the operator's words:
 | jazzy                  | 80           | A minor      | Am7 → Dm7 → G7 → Cmaj7                  |
 | chiptune               | 88           | E minor      | Em → C → G → D, square-wave arpeggios   |
 | dub/half-time          | 72           | G minor      | Gm7 held, offbeat stabs through an echo |
-| fast/liquid            | 160          | G minor      | Gm9 → Ebmaj9, the starter recipe        |
+| fast/liquid            | 160          | G minor      | Gm9 → Ebmaj9, liquid drum and bass      |
 
 This is a living-document table — add rows as new contexts are identified.
 
@@ -57,9 +57,8 @@ Two files inside `<project>/public/audio/recipe/`, which is the recipe's only co
 Naming:
 
 - **Recipe Files Take the Motif Only** — The folder already names the project, so the recipe keeps only the motif: `dusk.scd` and `dusk-brief.md`.
-- **The Rendered `.wav` Takes the Full Dated Name** — `<YYYY_MM_DD>_<genre>_<sport>_<project index>_<motif>`, such as `2000_01_01_lo_fi_bed_padel_30_dusk`, because a scene file names its bed and the name must stay unique.
-  - **`<genre>` Names the Bed's Genre in snake_case** — `lo_fi_bed` for a lo-fi bed, or the genre itself, such as `dub_techno`, `synthwave`, or `liquid_dnb`.
-  - **Pass It to `/render-background-sound`** — As the bed's name.
+- **The Rendered `.wav` Takes the Recipe's Name** — `dusk.scd` renders to `dusk.wav`, so a reader finds the source of any bed by its name. `ace-weaver bed` names it so by default.
+- **No Personal Detail in a Name or a Comment** — No venue, project number, or date. A finished recipe may be copied into these Skills as the next starter, and `ace-weaver` is public.
 
 ## Guard Rails
 
@@ -75,7 +74,8 @@ Resolve the mood, the chord progression, and the project. Ask the operator whene
 
 ### Step 2 — Pick a Starting Recipe
 
-- **Default Source** — `liquid_dnb_bed.scd` beside this `SKILL.md`. Copy its structure: the SynthDefs, the score, the master chain, and the `recordNRT` call, then change the tempo, the key, the progression, and the voices to fit the mood.
+- **Default Source** — The starter beside this `SKILL.md` closest to the mood, judged by its header comment: genre, tempo, and key. When two fit equally, take the newest by `git log`. Copy its structure: the SynthDefs, the score, the master chain, and the `recordNRT` call, then change the tempo, the key, the progression, and the voices to fit the mood.
+- **No Starter** — Write the recipe from the rules in this file: one outer evaluation block, the 30 s loop sized in step 3, a master chain, and the `recordNRT` call in step 5.
 - **Another Source** — A recipe the operator names, such as one in an earlier project's `public/audio/recipe/`.
 
 ### Step 3 — Size the Loop to 30 s
@@ -107,7 +107,7 @@ Write no `\crackle` or `\hiss` SynthDef and no `\s_new` line for one, per the gu
 
 Place it at `<project>/public/audio/recipe/<motif>-brief.md`, with:
 
-- **H1 Heading** — `# <motif>`, followed by the full dated `.wav` name.
+- **H1 Heading** — `# <motif>`, followed by the `.wav` name, `<motif>.wav`.
 - **Core Parameters** — BPM, key, chord progression, and the bar count in the 30 s loop.
 - **Instruments** — The SynthDefs the recipe uses.
 - **Loop Check** — Each whole-loop modulator with its rate and its cycle count in 30 s.
@@ -117,18 +117,18 @@ Place it at `<project>/public/audio/recipe/<motif>-brief.md`, with:
 
 ## Report Findings
 
-Print the `.scd` path, the brief path, and the full dated `.wav` name, so the operator can review the draft or run `/render-background-sound` at once.
+Print the `.scd` path and the brief path, so the operator can review the draft or run `/render-background-sound` at once.
 
 ## Worked Example
 
 Operator: "Draft a dusk bed for padel-30."
 
 1. Resolve `padel-30` → the project folder. `dusk` → 80 BPM, D minor.
-2. Start from `liquid_dnb_bed.scd`, and slow it to 80 BPM with a pad, an upright bass, and a soft kit.
+2. Start from the closest starter, a fast drum-and-bass bed, and slow it to 80 BPM with a pad, an upright bass, and a soft kit.
 3. At 80 BPM a bar lasts 3 s, so 30 s holds 10 bars. Use a 5-bar chord pattern twice, with no closing tail.
 4. Set the tape wobble to 0.3 Hz (9 cycles in 30 s), and the flutter to a 0.2 Hz `SinOsc` (6 cycles).
 5. Set `recordNRT`'s path to `/project/rendered/dusk.wav` and its `duration` to 35, with no note after 30 s.
-6. Write `public/audio/recipe/dusk.scd` and `dusk-brief.md`, then print both paths and the `.wav` name `2000_01_01_lo_fi_bed_padel_30_dusk`.
+6. Write `public/audio/recipe/dusk.scd` and `dusk-brief.md`, then print both paths. The bed will be `dusk.wav`.
 
 ## Out of Scope
 

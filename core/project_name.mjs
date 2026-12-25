@@ -38,7 +38,7 @@ const PROJECT_FOLDERS = Object.freeze([
 // `remotion/node_modules/` stay outside it. Each `recipe/` folder holds the
 // code that made the media beside it: the Processing sketch of a background,
 // and the SuperCollider recipe of a bed. A recipe is small text, so the copy
-// Remotion makes costs nothing.
+// Remotion makes costs almost nothing.
 const PUBLIC_FOLDERS = Object.freeze([
   "audio",
   "audio/recipe",

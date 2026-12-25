@@ -257,8 +257,8 @@ describe("planNew", () => {
 
     // Key each step by its path inside the project, because `fonts` names two
     // steps and a base name can't tell `public/audio/recipe` from another
-    // `recipe`. The project folder itself has an empty path, so it keeps its
-    // name.
+    // `recipe`. The project folder itself has an empty path, so the project
+    // folder keeps its name as the key.
     const exists = Object.fromEntries(
       plan.steps.map((s) => [
         path.relative(path.join(PATHS.root, name), s.target) || name,

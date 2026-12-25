@@ -28,6 +28,7 @@ Usage:
   ace-weaver preview [--scenes=<n>,<n>] [--videos=<n>,<n>] [--concurrency=<n>]
                [--retries=<n>] [--frame-timeout=<s>] [--dry-run]
   ace-weaver clean [--yes] [--dry-run]
+  ace-weaver starters [--dry-run]
   ace-weaver retime [--dry-run]
   ace-weaver config [--dry-run]
   ace-weaver config monogram <file> [--dry-run]
@@ -183,6 +184,16 @@ Commands:
              in remotion/ brings it back. Refused while a render runs.
              Asks first, with no as the default; --yes skips the
              question.
+  starters   Copy the recipes the project's videos used into ace-weaver's
+             drafting Skills, beside the recipes of earlier projects: each
+             bed's audio/recipe/<stem>.scd and each background's
+             backgrounds/recipe/<stem>/ folder. /wrap-video runs it when a
+             project is done. Refused, before any copy, when a recipe is
+             missing, holds a venue, a date, or a project number, or has a
+             name an earlier project's recipe already holds. A recipe
+             already copied is skipped. On an npm install, or any ace-weaver
+             folder that isn't a Git checkout open for writing, nothing is
+             copied, and the reason is printed.
   check      Report everything wrong with the project and change nothing:
              project.json and every name derived from it, each clip's name, shot
              types, and -last.png, each scene file against the scene schema, the
@@ -318,6 +329,7 @@ import { renameCommand } from "./commands/rename.mjs";
 import { renderCommand } from "./commands/render.mjs";
 import { retimeCommand } from "./commands/retime.mjs";
 import { scenesCommand } from "./commands/scenes.mjs";
+import { startersCommand } from "./commands/starters.mjs";
 import { terminalAsk, terminalLine } from "./adapters/terminal.mjs";
 import fs from "node:fs";
 
@@ -344,6 +356,7 @@ const ROUTES = Object.freeze({
   render: renderCommand,
   retime: retimeCommand,
   scenes: scenesCommand,
+  starters: startersCommand,
 });
 
 // ------------------------------------------------------------

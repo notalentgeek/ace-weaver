@@ -4,14 +4,16 @@
 import {
   ACE_WEAVER_ROOT,
   aceWeaverVersion,
+  isWritableCheckout,
   shownPath,
   userCacheDir,
   userConfigDir,
 } from "../../adapters/ace_weaver_paths.mjs";
 import { CONFIG, KIT_SPEC, PATHS } from "../test-helpers/fixture_values.mjs";
 import { describe, test } from "node:test";
-import { LIMIT } from "../test-helpers/tools.mjs";
+import { LIMIT, tempDir } from "../test-helpers/tools.mjs";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 
 // The Kit loads every font by a path under the project's `fonts/`, and
@@ -141,5 +143,31 @@ describe("userCacheDir", () => {
 describe("aceWeaverVersion", () => {
   test("gives the version in MAJOR.MINOR.PATCH form", LIMIT, () => {
     assert.match(aceWeaverVersion(), /^\d+\.\d+\.\d+$/);
+  });
+});
+
+describe("isWritableCheckout", () => {
+  /** Return a Skills folder inside a fake tool folder, with `.git` or not. */
+  function skillsIn(withGit) {
+    const root = tempDir();
+    const skills = path.join(root, ".claude", "skills");
+    fs.mkdirSync(skills, { recursive: true });
+    if (withGit) {
+      fs.mkdirSync(path.join(root, ".git"));
+    }
+
+    return skills;
+  }
+  test("a Git checkout that can be written to is writable", LIMIT, () => {
+    assert.equal(isWritableCheckout(skillsIn(true)), true);
+  });
+  test("a folder without .git, such as an npm install, isn't", LIMIT, () => {
+    assert.equal(isWritableCheckout(skillsIn(false)), false);
+  });
+  test("a read-only Skills folder isn't", LIMIT, (t) => {
+    const skills = skillsIn(true);
+    fs.chmodSync(skills, 0o555);
+    t.after(() => fs.chmodSync(skills, 0o755));
+    assert.equal(isWritableCheckout(skills), false);
   });
 });

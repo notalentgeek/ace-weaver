@@ -15,7 +15,7 @@ Render a SuperCollider bed recipe and place the 30 s bed in `public/audio/`. It 
 
 - **`<scd>`** — A recipe, normally `public/audio/recipe/<motif>.scd` in the project. Accept a full path or the motif name, and ask when a name matches more than one recipe.
 - **`<project>`** — The `ace-weaver` project folder, the one holding `public/project.json`.
-- **`<name>`** — The bed's name without `.wav`. Pass the full dated name `/draft-background-sound` printed, because the recipe itself has a short name.
+- **`<name>`** — Leave it out, so the bed takes the recipe's name: `dusk.scd` renders to `dusk.wav`. Pass `--name` only when the operator asks for another name.
 - **`<no-fold>`** — Optional. Copy the render as it is, without the fold or the checks. Only for a recipe that renders a full-length bed with a closing tail.
 - **`<allow-crackle>`** — Optional. Skip the crackle check. Only for a bed that never goes through loudness normalization, and every `ace-weaver` deliverable does.
 
@@ -25,7 +25,7 @@ Render a SuperCollider bed recipe and place the 30 s bed in `public/audio/`. It 
 2. **Run the Command** — Inside the project folder:
 
    ```bash
-   ace-weaver bed <recipe.scd> --name=<full dated name> [--allow-crackle] [--no-fold]
+   ace-weaver bed <recipe.scd> [--allow-crackle] [--no-fold]
    ```
 
    It does 5 things in order:
@@ -53,8 +53,8 @@ Render a SuperCollider bed recipe and place the 30 s bed in `public/audio/`. It 
 Operator: "Render the dusk bed for padel-30."
 
 1. `dusk` → `public/audio/recipe/dusk.scd` in project 30, the only match.
-2. `ace-weaver bed public/audio/recipe/dusk.scd --name=2000_01_01_lo_fi_bed_padel_30_dusk` passes the crackle check, renders, folds, and passes both checks.
-3. The bed lands at `public/audio/2000_01_01_lo_fi_bed_padel_30_dusk.wav`, and the Skill names the listening file.
+2. `ace-weaver bed public/audio/recipe/dusk.scd` passes the crackle check, renders, folds, and passes both checks.
+3. The bed lands at `public/audio/dusk.wav`, and the Skill names the listening file.
 
 ## Out of Scope
 

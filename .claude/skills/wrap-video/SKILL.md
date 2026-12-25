@@ -1,6 +1,6 @@
 ---
 name: wrap-video
-description: Close out a reviewed ace-weaver project. Checks the deliverables, deletes the losing render tries, the logs, and the scratch files, deletes the packages with `ace-weaver clean`, and moves the project to the archive folder by copy, verify, delete. Pass `--no-archive` to leave the project where it is. Triggered by phrases like "wrap up padel-30", "wrap this project up", or "/wrap-video <project-folder>". Don't use it before the deliverables have been watched, because the cleanup deletes the spare batch tries that make a late fix cheap.
+description: Close out a reviewed ace-weaver project. Checks the deliverables, deletes the losing render tries, the logs, and the scratch files, deletes the packages with `ace-weaver clean`, copies the recipes the videos used into ace-weaver's drafting Skills with `ace-weaver starters`, and moves the project to the archive folder by copy, verify, delete. Pass `--no-archive` to leave the project where it is. Triggered by phrases like "wrap up padel-30", "wrap this project up", or "/wrap-video <project-folder>". Don't use it before the deliverables have been watched, because the cleanup deletes the spare batch tries that make a late fix cheap.
 user_invocable: true
 ---
 
@@ -9,7 +9,7 @@ user_invocable: true
 The last stage of an `ace-weaver` project: everything between a reviewed deliverable and an archived project.
 
 - **Entry Condition** — The operator has watched the `_declicked` files and is satisfied.
-- **Job** — Leave the project small, complete, and in the archive folder.
+- **Job** — Leave the project small, complete, and in the archive folder, and give its recipes to the drafting Skills as starters.
 - **Gate** — None. It runs to completion, and asks only where a judgement is the operator's.
 - **Self-Contained** — Every rule needed to run is inlined below.
 
@@ -20,7 +20,7 @@ The last stage of an `ace-weaver` project: everything between a reviewed deliver
 | `ace-weaver new`, `ace-weaver enumerate` | Scaffold and renumber, stop at labeling       |
 | `/build-video`                           | Scenes, layouts, assets, `ace-weaver preview` |
 | `ace-weaver render`                      | Overnight render under memory caps, finish    |
-| **`/wrap-video`**                        | **Cleanup and archive**                       |
+| **`/wrap-video`**                        | **Cleanup, starters, and archive**            |
 
 This is a fixed table — don't add rows.
 
@@ -72,8 +72,12 @@ Delete:
 1. **Verify the Ship** — Confirm 3 files exist per deliverable and that the `_declicked` one is the newest. Report each duration.
 2. **Confirm the Review** — Establish that the deliverables were watched. Ask when unclear.
 3. **Clean** — Apply the delete list above, and report the counts and the space freed. Name anything unclear instead of removing it.
-4. **Archive** — Unless `--no-archive`, move the project per "Archiving" below.
-5. **Report** — Print the summary below.
+4. **Copy the Recipes Back** — Run `ace-weaver starters --dry-run`, then `ace-weaver starters`, inside the project. Report each copied or skipped recipe.
+   - **A Refusal Doesn't Change Anything** — A missing recipe, a personal detail, or a name clash stops `ace-weaver starters` before any copy. Report the refusal. When the fix is a comment, fix the recipe in the project and run `ace-weaver starters` again. Ask the operator before renaming a recipe, because a scene file refers to its render.
+   - **An npm Install Gets No Copy** — `ace-weaver starters` says so and exits 0. Continue with the archive.
+   - **`ace-weaver starters` Doesn't Commit** — Tell the operator that the new starters wait in the `ace-weaver` checkout for a commit.
+5. **Archive** — Unless `--no-archive`, move the project per "Archiving" below.
+6. **Report** — Print the summary below.
 
 ## Archiving
 
@@ -88,6 +92,7 @@ Delete:
 
 - **Shipped** — Deliverable count, file names, and durations.
 - **Cleaned** — What was deleted, and the space freed.
+- **Starters** — The recipes copied into the Skills, the ones skipped, or why none were copied.
 - **Location** — The archive path, or where the project stays and why.
 - **Left for You** — Anything named rather than resolved.
 
@@ -104,7 +109,8 @@ Invocation: `/wrap-video padel-30`
 1. Six files are verified across two cuts, and the `_declicked` files are the newest.
 2. The operator confirms they watched both.
 3. The spare tries, the logs, the preview batches, and `node_modules/` are deleted, freeing 11 GB.
-4. The project is copied to `$ARCHIVE_ROOT/30-…/`, the second `rsync` lists nothing, and the original is deleted.
+4. `ace-weaver starters` copies `dusk.scd` and `floodlight_hex_pulse_dusk_portrait/` into the Skills, beside the earlier projects' recipes.
+5. The project is copied to `$ARCHIVE_ROOT/30-…/`, the second `rsync` lists nothing, and the original is deleted.
 
 ## Out of Scope
 

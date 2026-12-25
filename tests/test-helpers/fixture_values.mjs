@@ -802,6 +802,35 @@ export const MEDIA = freeze({
   },
 });
 
+/** Invented Recipes `ace-weaver starters` Copies and Searches */
+export const STARTERS = freeze({
+  bed: "dusk",
+  secondBed: "glow",
+  background: "paper_dots_drift_portrait",
+  clean: "// A slow dot drift over a dark ground.\n",
+  other: "// A recipe of an earlier project.\n",
+  shader: "void main() {}\n",
+  shaderFile: "wave.glsl",
+
+  // A venue whose words are also common words, and text that uses the words
+  // without the venue.
+  commonVenue: "city-center",
+  commonText: "// The dots sit in the center of the frame.\n",
+
+  // One personal detail of each kind, with the match the check reports.
+  personal: [
+    { text: "// Sampled at north court.\n", match: "north court" },
+    { text: "// The north_court palette.\n", match: "north_court" },
+    { text: "// Made for north-court.\n", match: "north-court" },
+    { text: "// The north end of the hall.\n", match: "north" },
+    { text: "// Made on 2000-01-01.\n", match: "2000-01-01" },
+    { text: '"2000_01_01_dusk.wav"\n', match: "2000_01_01" },
+    { text: "// Stamp 20000101.\n", match: "20000101" },
+    { text: "// The bed of project 7.\n", match: "project 7" },
+    { text: "// No bed of projects 3 to 9.\n", match: "projects 3" },
+  ],
+});
+
 /** Freeze `value` and everything inside it. */
 function freeze(value) {
   if (value !== null && typeof value === "object" && !(value instanceof Date)) {

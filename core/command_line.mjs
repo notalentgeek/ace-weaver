@@ -63,6 +63,7 @@ export const COMMAND_OPTIONS = Object.freeze({
   ],
   retime: ["dry-run"],
   scenes: ["force", "dry-run"],
+  starters: ["dry-run"],
   version: [],
 });
 

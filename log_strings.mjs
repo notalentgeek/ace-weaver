@@ -43,6 +43,11 @@ export const ERROR = Object.freeze({
   noRecipe: (file) => missing(file),
   noSketch: (folder, name) => `\`${folder}\` has no \`${name}\`. Processing needs a \`.pde\` named after its folder.`,
 
+  // Starters
+  startersClash: (items) => `A starter of another project has the same name, so nothing was changed:${list(items)}`,
+  startersMissing: (items) => `The recipes of these renders are missing, so nothing was changed:${list(items)}`,
+  startersPersonal: (items) => `These recipes hold a personal detail, so nothing was changed. Remove each one, because the Skills are public:${list(items)}`,
+
   // Clips and Scene Files
   noLabeledClip: "No labeled clip is in `public/clips/`.",
   noSceneFile: "`public/scenes/` has no scene file. Run `ace-weaver scenes` first.",
