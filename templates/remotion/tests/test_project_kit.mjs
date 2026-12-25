@@ -533,6 +533,129 @@ describe("calculateMetadata on whole tiles", () => {
   );
 });
 
+describe("calculateMetadata on image clips", () => {
+  const { still, animated, delays, width, height } = KEPT.imageClips;
+  const decoded = [];
+
+  // Chrome's decoder and image loader, which only a browser has. The decoder
+  // reports the animated clip's delays in microseconds, and a still with no
+  // duration, as Chrome does.
+  beforeEach(() => {
+    decoded.length = 0;
+    globalThis.ImageDecoder = class {
+      constructor({ data }) {
+        this.path = data.path;
+        const count = this.path === animated ? delays.length : 1;
+        this.tracks = {
+          ready: Promise.resolve(),
+          selectedTrack: { frameCount: count },
+        };
+      }
+
+      async decode({ frameIndex }) {
+        decoded.push(this.path);
+        const duration =
+          this.path === animated ? delays[frameIndex] * 1000 : null;
+
+        return { image: { duration, close: () => {} } };
+      }
+
+      close() {}
+    };
+    globalThis.Image = class {
+      naturalWidth = width;
+      naturalHeight = height;
+
+      async decode() {}
+    };
+    for (const clipPath of [still, animated]) {
+      served[`/static/${clipPath}`] = {
+        ok: true,
+        status: 200,
+        body: { path: clipPath },
+        headers: new Headers({ "content-type": "image/gif" }),
+      };
+    }
+  });
+
+  // A scene file whose first two scenes show the animated clip and the still.
+  const withImages = (changes = {}) => {
+    const scenes = timeline().scenes;
+    Object.assign(scenes[0].tiles[0], { clip_path: animated }, changes);
+    scenes[1].tiles[0].clip_path = still;
+
+    return timeline({ scenes });
+  };
+
+  test(
+    "reads each image clip's frame delays, and no video's",
+    TIME_LIMIT,
+    async () => {
+      serve(withImages());
+      const { imageDelays } = (await run()).props;
+      assert.deepEqual(imageDelays, { [animated]: delays, [still]: [0] });
+    },
+  );
+
+  test(
+    "sizes a whole image tile by the browser, not the media parser",
+    TIME_LIMIT,
+    async () => {
+      serve(withImages({ fit: "whole" }));
+      globalThis.parseMediaStub = async (options) => {
+        assert.ok(!options.fields.dimensions, "asked the media parser");
+
+        return { durationInSeconds: KEPT.mediaSeconds };
+      };
+      const { clipAspects } = (await run()).props;
+      assert.deepEqual(clipAspects, { [animated]: width / height });
+    },
+  );
+
+  test(
+    "stops on an image clip the decoder can't read",
+    TIME_LIMIT,
+    async () => {
+      serve(withImages());
+      globalThis.ImageDecoder = class {
+        constructor() {
+          throw new Error("not an image");
+        }
+      };
+      await rejectsWith(
+        /clip clips\/2-1-mc-fill-b-roll\.gif could not be decoded/,
+      );
+    },
+  );
+});
+
+describe("isImageClip", () => {
+  test("knows an image by its extension, in any capitals", () => {
+    const { still, animated } = KEPT.imageClips;
+    for (const clipPath of [still, animated, still.toUpperCase()]) {
+      assert.equal(kit.isImageClip(clipPath), true);
+    }
+    assert.equal(kit.isImageClip("clips/1-1-mc-fill-rally.mp4"), false);
+  });
+});
+
+describe("playedDelays", () => {
+  test("plays a delay of 10 ms or less as 100 ms", () => {
+    const { delays, played } = KEPT.shortDelays;
+    assert.deepEqual(kit.playedDelays(delays), played);
+  });
+});
+
+describe("imageFrameAt", () => {
+  for (const { delays, cases } of KEPT.imageFrames) {
+    for (const [seconds, index] of cases) {
+      test(`shows frame ${index} of [${delays}] at ${seconds} s`, () => {
+        assert.equal(kit.imageFrameAt(delays, seconds), index);
+      });
+    }
+  }
+});
+
 describe("fitRect", () => {
   const safeArea = () => kit.getTileRect("1", 1);
 

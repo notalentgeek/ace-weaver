@@ -3,6 +3,7 @@
 
 import {
   CLIPS,
+  IMAGES,
   PATHS,
   SCRATCH,
   SPEC,
@@ -83,9 +84,37 @@ describe("filesNeeded", () => {
   );
 });
 
+describe("filesNeeded on an image clip", () => {
+  test("names no last frame for an image", LIMIT, () => {
+    const image = `clips/${IMAGES.still.name}`;
+    const files = filesNeeded(
+      scenes({
+        scenes: [{ scene_index: 1, tiles: [{ clip_path: image }] }],
+      }),
+      KIT,
+      IMAGES.extensions,
+    );
+    assert.ok(files.includes(image));
+    assert.ok(!files.includes(lastFramePath(image)));
+  });
+});
+
 describe("launchCheck", () => {
   test("a complete project passes", LIMIT, () => {
     assert.deepEqual(check(), { refusals: [], missing: [], extract: false });
+  });
+  test("an image clip needs no extraction", LIMIT, () => {
+    const image = `clips/${IMAGES.still.name}`;
+    const withImage = scenes({
+      scenes: [{ scene_index: 1, tiles: [{ clip_path: image }] }],
+    });
+    const present = new Set([...everything(), image]);
+    assert.equal(
+      check({ scenes: withImage, present, imageExtensions: IMAGES.extensions })
+        .extract,
+      false,
+    );
+    assert.equal(check({ scenes: withImage, present }).extract, true);
   });
   test("a file without a fallback refuses the launch", LIMIT, () => {
     assert.equal(check({ hasPackages: false }).refusals.length, 1);

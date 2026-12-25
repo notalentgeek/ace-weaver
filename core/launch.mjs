@@ -8,6 +8,7 @@ import { filesNamedBy, placeholderScenes } from "./project_check.mjs";
 import { inPublic } from "../project_paths.mjs";
 import { lastFramePath } from "./clip_name.mjs";
 import { PROBLEM, WARNING } from "../log_strings.mjs";
+import { splitName } from "../helpers/file_name.mjs";
 import { TEMP_BYTES_PER_FRAME } from "../values.mjs";
 
 // ------------------------------------------------------------
@@ -21,10 +22,13 @@ import { TEMP_BYTES_PER_FRAME } from "../values.mjs";
  * The result has three parts. `refusals` holds the problems that stop the
  * launch. `missing` holds each file that starts with a fallback, as
  * `{ path, fallback }`. `extract` says whether any `-last.png` is missing.
+ * An image clip, by its extension in `imageExtensions`, needs none, because it
+ * shows for the tile's whole time on screen.
  */
 export function launchCheck({
   allowNull,
   hasPackages,
+  imageExtensions = [],
   kit,
   present,
   scenes,
@@ -79,7 +83,7 @@ export function launchCheck({
   return {
     refusals,
     missing,
-    extract: clips.some(
+    extract: videoClips(clips, imageExtensions).some(
       (clip) => present.has(clip) && !present.has(lastFramePath(clip)),
     ),
   };
@@ -120,10 +124,11 @@ function missingSignOffAndFonts(kit, present) {
 // ------------------------------------------------------------
 
 /**
- * Return every file a render reads, relative to `public/`, the last frames
- * included.
+ * Return every file a render reads, relative to `public/`, the last frames of
+ * the video clips included. An image clip, by its extension in
+ * `imageExtensions`, has no last frame.
  */
-export function filesNeeded(scenes, kit) {
+export function filesNeeded(scenes, kit, imageExtensions = []) {
   const clips = clipsOf(scenes);
   const media = scenes.flatMap(({ timeline }) => filesNamedBy(timeline).media);
   const signOffAndTitle = [
@@ -132,7 +137,19 @@ export function filesNeeded(scenes, kit) {
     ...(kit?.TITLE_FONTS ?? []).map((font) => font.path),
   ].filter((file) => typeof file === "string");
 
-  return [...clips, ...clips.map(lastFramePath), ...media, ...signOffAndTitle];
+  return [
+    ...clips,
+    ...videoClips(clips, imageExtensions).map(lastFramePath),
+    ...media,
+    ...signOffAndTitle,
+  ];
+}
+
+// Return the clips whose extension isn't an image's.
+function videoClips(clips, imageExtensions) {
+  return clips.filter(
+    (clip) => !imageExtensions.includes(splitName(clip).extension),
+  );
 }
 
 function clipsOf(scenes) {

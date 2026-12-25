@@ -13,7 +13,7 @@ import {
   webpDelays,
 } from "../../core/image_frames.mjs";
 import { gifBytes, pngBytes, webpBytes } from "../test-helpers/images.mjs";
-import { IMAGES } from "../test-helpers/fixture_values.mjs";
+import { IMAGES, KIT_SPEC } from "../test-helpers/fixture_values.mjs";
 import { LIMIT } from "../test-helpers/tools.mjs";
 import assert from "node:assert/strict";
 
@@ -46,10 +46,13 @@ describe("frameDelays", () => {
 
 describe("playedSeconds", () => {
   test("adds the delays as seconds", LIMIT, () => {
-    assert.equal(playedSeconds(delays.png), 0.15);
+    assert.equal(playedSeconds(delays.png, KIT_SPEC), 0.15);
   });
   test("counts a delay of 10 ms or less as 100 ms", LIMIT, () => {
-    assert.equal(playedSeconds(IMAGES.shortDelays), IMAGES.shortSeconds);
+    assert.equal(
+      playedSeconds(IMAGES.shortDelays, KIT_SPEC),
+      IMAGES.shortSeconds,
+    );
   });
 });
 

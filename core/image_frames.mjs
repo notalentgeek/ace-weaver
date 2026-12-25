@@ -22,13 +22,6 @@ const GIF_IMAGE = 0x2c;
 const GIF_TRAILER = 0x3b;
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
-// A browser plays a frame of 10 ms or less for 100 ms, because old GIFs were
-// made with tiny delays that would otherwise play far too fast.
-// `<AnimatedImage>` plays in the browser, so the length counts each frame the
-// same way.
-const SHORT_DELAY_MS = 10;
-const SHORT_DELAY_PLAYED_MS = 100;
-
 // ------------------------------------------------------------
 // Functions
 // ------------------------------------------------------------
@@ -75,15 +68,17 @@ export function frameDelays(bytes, extension) {
 }
 
 /**
- * Return how long an animation plays in seconds, with each delay of 10 ms or
- * less counted as 100 ms, the way a browser plays it.
+ * Return how long an animation plays in seconds, the way the Kit plays it: a
+ * delay of `SHORT_DELAY_MS` or less counts as `SHORT_DELAY_PLAYED_MS`, as in a
+ * browser. `kit` holds those two values from the project's `kit_values.json`,
+ * the one file the Kit reads them from too.
  *
- * `playedSeconds([0, 0, 40])` gives `0.24`.
+ * With the Kit's 10 and 100, `playedSeconds([0, 10, 40], kit)` gives `0.24`.
  */
-export function playedSeconds(delays) {
+export function playedSeconds(delays, kit) {
   const total = delays.reduce(
     (sum, delay) =>
-      sum + (delay <= SHORT_DELAY_MS ? SHORT_DELAY_PLAYED_MS : delay),
+      sum + (delay <= kit.SHORT_DELAY_MS ? kit.SHORT_DELAY_PLAYED_MS : delay),
     0,
   );
 

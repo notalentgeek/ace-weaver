@@ -22,6 +22,7 @@ import {
   FILES,
   IMAGES,
   KEPT,
+  KIT_SPEC,
   LISTS,
   SECOND,
   STANDARD,
@@ -142,7 +143,7 @@ describe("runScenes", () => {
       assert.deepEqual(frames, {
         [`clips/${still}`]: IMAGES.still.seconds * fps,
         [`clips/${animated}`]: Math.floor(
-          playedSeconds(IMAGES.delays.webp) * fps,
+          playedSeconds(IMAGES.delays.webp, KIT_SPEC) * fps,
         ),
       });
     },

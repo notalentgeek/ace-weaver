@@ -60,6 +60,8 @@ export const SPEC = freeze({
   CLIP_VOLUME_FIRST: 1.0,
   CLIP_VOLUME_TITLE: 0,
   CLIP_VOLUME_OTHER: 0.3,
+  SHORT_DELAY_MS: 10,
+  SHORT_DELAY_PLAYED_MS: 100,
   BED_FADE_SECONDS: 0.3,
   BED_VOLUME: 1,
   DEFAULT_ANCHOR: "mc",
@@ -170,6 +172,49 @@ export const KEPT = freeze({
   // Clip sizes for `whole` tiles, each with the box it gets in its slot at
   // the spec values. The 4:5 clip is as wide as the safe area, the 9:21 clip
   // as tall, and in a `2h` half the 4:5 clip is as tall as the half.
+  // Image Clips: Two Paths, the Frame Delays in Milliseconds of the Animated
+  // One, and the Size the Browser Reports for Each
+  imageClips: {
+    still: "clips/1-1-mc-fill-5-b-roll.png",
+    animated: "clips/2-1-mc-fill-b-roll.gif",
+    delays: [40, 60],
+    width: 720,
+    height: 900,
+  },
+
+  // Delays Below and at the Short-Delay Line, Just Above It, and Long, With
+  // the Delays a Browser Plays for Them
+  shortDelays: { delays: [0, 10, 11, 100], played: [100, 100, 11, 100] },
+
+  // Animations and the Frame Each Shows at a Time in Seconds: Just Before and
+  // at Each Frame's Start, Then Past the End
+  imageFrames: [
+    {
+      delays: [100, 200, 300],
+      cases: [
+        [0, 0],
+        [0.099, 0],
+        [0.1, 1],
+        [0.299, 1],
+        [0.3, 2],
+        [0.599, 2],
+        [0.6, 2],
+        [5, 2],
+      ],
+    },
+    {
+      delays: [0, 10, 500],
+      cases: [
+        [0, 0],
+        [0.099, 0],
+        [0.1, 1],
+        [0.199, 1],
+        [0.2, 2],
+        [0.7, 2],
+      ],
+    },
+  ],
+
   wholeClips: {
     wide: {
       width: 720,

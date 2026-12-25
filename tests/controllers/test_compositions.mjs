@@ -102,6 +102,7 @@ describe("runCompositions", () => {
           "allowed_values.json",
           "clip_extensions.json",
           "deliverables.json",
+          "kit_values.json",
         ].sort(),
       );
     },

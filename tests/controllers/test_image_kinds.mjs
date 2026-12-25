@@ -5,7 +5,7 @@
 import { AceWeaverError } from "../../errors.mjs";
 import { describe, test } from "node:test";
 import { gifBytes, pngBytes, webpBytes } from "../test-helpers/images.mjs";
-import { IMAGES } from "../test-helpers/fixture_values.mjs";
+import { IMAGES, KIT_SPEC } from "../test-helpers/fixture_values.mjs";
 import {
   imageSeconds,
   readFrameDelays,
@@ -69,7 +69,7 @@ describe("imageSeconds", () => {
   test("reads a still's seconds from its name", LIMIT, () => {
     const folder = folderWith({ [IMAGES.still.name]: pngBytes() });
     assert.equal(
-      imageSeconds(path.join(folder, IMAGES.still.name)),
+      imageSeconds(path.join(folder, IMAGES.still.name), KIT_SPEC),
       IMAGES.still.seconds,
     );
   });
@@ -77,15 +77,15 @@ describe("imageSeconds", () => {
     const { name } = IMAGES.animated;
     const folder = folderWith({ [name]: webpBytes(IMAGES.delays.webp) });
     assert.equal(
-      imageSeconds(path.join(folder, name)),
-      playedSeconds(IMAGES.delays.webp),
+      imageSeconds(path.join(folder, name), KIT_SPEC),
+      playedSeconds(IMAGES.delays.webp, KIT_SPEC),
     );
   });
   test("refuses a still whose name gives no seconds", LIMIT, () => {
     const [{ name }] = IMAGES.refused;
     const folder = folderWith({ [name]: gifBytes([0]) });
     assert.throws(
-      () => imageSeconds(path.join(folder, name)),
+      () => imageSeconds(path.join(folder, name), KIT_SPEC),
       (error) =>
         error instanceof AceWeaverError && /no duration/.test(error.message),
     );
