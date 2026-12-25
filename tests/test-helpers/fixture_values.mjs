@@ -910,6 +910,11 @@ export const IMAGES = freeze({
     still: "1-1-mc-fill-5-b-roll.png",
     animated: "2-1-mc-fill-b-roll.webp",
   },
+  checkedClips: {
+    still: "7-1-mc-fill-5-b-roll.png",
+    noDuration: "7-1-mc-fill-b-roll.png",
+    animated: "8-1-mc-fill-b-roll.gif",
+  },
 });
 
 /** Freeze `value` and everything inside it. */

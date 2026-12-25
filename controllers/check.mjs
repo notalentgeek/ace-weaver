@@ -2,6 +2,7 @@
 // and changes nothing. Where another command already detects a problem, the
 // check uses that command's detector, so a rule lives in one function.
 
+import { AceWeaverError } from "../errors.mjs";
 import { aceWeaverVersion } from "../adapters/ace_weaver_paths.mjs";
 import {
   allowedValuesFile,
@@ -24,6 +25,7 @@ import {
 } from "../adapters/file_system.mjs";
 import { finding } from "../core/finding.mjs";
 import { FIX, PROBLEM } from "../log_strings.mjs";
+import { formatName, imageKind } from "../core/image_frames.mjs";
 import {
   inPublic,
   MONOGRAM,
@@ -35,6 +37,7 @@ import {
 } from "../project_paths.mjs";
 import { planFix } from "./fix.mjs";
 import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
+import { readFrameDelays } from "./image_kinds.mjs";
 import { readKnownLists } from "./known_lists.mjs";
 import {
   readSceneSchema,
@@ -43,6 +46,7 @@ import {
 import { readShotTypes, SETTINGS_FILE } from "../adapters/settings.mjs";
 import { runProjectTests, runTypeCheck } from "../adapters/remotion.mjs";
 import { sceneFiles } from "../adapters/project/scene.mjs";
+import { splitName } from "../helpers/file_name.mjs";
 import path from "node:path";
 
 // Allowed Values File, Relative to the Project
@@ -60,9 +64,7 @@ export function runCheck({
   version = aceWeaverVersion(),
 }) {
   const catalog = readShotTypes(settingsFile);
-  const extensions = readClipExtensions(
-    path.join(projectPath, "remotion"),
-  ).video;
+  const extensions = readClipExtensions(path.join(projectPath, "remotion"));
   const { findings, settings } = checkProjectFile(
     projectPath,
     readKnownLists(settingsFile),
@@ -167,12 +169,59 @@ function checkClips(projectPath, settings, { catalog, extensions }) {
     ];
   }
 
-  return clipFindings(listFileNames(clipsPath), {
-    allowed: readAllowedValues(remotionPath),
-    extensions,
-    settings,
-    catalog,
-  });
+  const names = listFileNames(clipsPath);
+  const { kinds, unreadable } = readableImageKinds(
+    clipsPath,
+    names,
+    extensions.image,
+  );
+
+  return [
+    ...unreadable,
+    ...clipFindings(names, {
+      allowed: readAllowedValues(remotionPath),
+      extensions,
+      kinds,
+      settings,
+      catalog,
+    }),
+  ];
+}
+
+/**
+ * Read the kind of each image among `names`, as `readImageKinds()` does, but
+ * turn an unreadable image into an error finding instead of stopping, so the
+ * check still reports everything else.
+ */
+function readableImageKinds(clipsPath, names, imageExtensions) {
+  const kinds = {};
+  const unreadable = [];
+  for (const name of names) {
+    const { extension } = splitName(name);
+    if (!imageExtensions.includes(extension) || name.endsWith("-last.png")) {
+      continue;
+    }
+    try {
+      kinds[name] = imageKind(
+        extension,
+        readFrameDelays(path.join(clipsPath, name)),
+      );
+    } catch (error) {
+      if (!(error instanceof AceWeaverError)) {
+        throw error;
+      }
+      unreadable.push(
+        finding(
+          "error",
+          inPublic(`clips/${name}`),
+          PROBLEM.unreadableImage(formatName(extension)),
+          FIX.exportImageAgain,
+        ),
+      );
+    }
+  }
+
+  return { kinds, unreadable };
 }
 
 /**
@@ -187,8 +236,12 @@ export function clipShotTypeFindings(projectPath, readWith, settings, catalog) {
     return [];
   }
 
-  return shotTypeFindings(listFileNames(clipsPath), {
+  const names = listFileNames(clipsPath);
+  const { image } = readClipExtensions(remotionPath);
+
+  return shotTypeFindings(names, {
     allowed: readAllowedValues(remotionPath),
+    kinds: readableImageKinds(clipsPath, names, image).kinds,
     readWith,
     settings,
     catalog,

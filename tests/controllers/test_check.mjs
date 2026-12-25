@@ -19,6 +19,7 @@ import {
 import {
   CLIPS,
   FILES,
+  IMAGES,
   KEPT,
   LISTS,
   SCRATCH,
@@ -33,6 +34,7 @@ import {
 } from "../../values.mjs";
 import { describe, test } from "node:test";
 import { FIX, PROBLEM, says, WARNING } from "../test-helpers/wording.mjs";
+import { gifBytes, pngBytes } from "../test-helpers/images.mjs";
 import { lastFrameName } from "../../core/clip_name.mjs";
 import {
   MONOGRAM,
@@ -203,10 +205,46 @@ describe("runCheck clips", () => {
       );
     },
   );
-  test("a file that isn't a video is a warning", LIMIT, () => {
+  test("a file that isn't a video or an image is a warning", LIMIT, () => {
     const project = cleanProject();
     fs.writeFileSync(path.join(project, "public", "clips", FILES.notVideo), "");
-    assert.deepEqual(levels(clipFinding(project, FILES.notVideo)), ["warning"]);
+    assert.deepEqual(
+      clipFinding(project, FILES.notVideo).map((f) => f.problem),
+      [PROBLEM.notAClip],
+    );
+  });
+  test(
+    "image clips need no -last.png, and a still needs its seconds",
+    LIMIT,
+    () => {
+      const project = cleanProject();
+      const clips = path.join(project, "public", "clips");
+      const { animated, noDuration, still } = IMAGES.checkedClips;
+      fs.writeFileSync(path.join(clips, still), pngBytes());
+      fs.writeFileSync(path.join(clips, animated), gifBytes(IMAGES.delays.gif));
+      const problems = (name) =>
+        clipFinding(project, name).map((f) => f.problem);
+      assert.deepEqual(problems(still), [PROBLEM.unusedClip]);
+      assert.deepEqual(problems(animated), [PROBLEM.unusedClip]);
+      fs.renameSync(path.join(clips, still), path.join(clips, noDuration));
+      assert.deepEqual(problems(noDuration), [
+        PROBLEM.noDuration("PNG", still),
+        PROBLEM.unusedClip,
+      ]);
+    },
+  );
+  test("an unreadable image is an error, and the check goes on", LIMIT, () => {
+    const project = cleanProject();
+    const name = IMAGES.checkedClips.animated;
+    fs.writeFileSync(path.join(project, "public", "clips", name), "");
+    const found = clipFinding(project, name);
+    assert.deepEqual(
+      found.map((f) => [f.level, f.problem, f.fix]),
+      [
+        ["error", PROBLEM.unreadableImage("GIF"), FIX.exportImageAgain],
+        ["warning", PROBLEM.unusedClip, FIX.addOrMoveOut],
+      ],
+    );
   });
   test(
     "a shot type of another sport is a warning that names the shot type whole",
