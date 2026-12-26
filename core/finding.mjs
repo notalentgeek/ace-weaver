@@ -1,16 +1,16 @@
-// This file holds the findings of `ace-weaver check`. A finding is an error, a
-// broken convention, or a warning, and it names the place, the problem, and the
-// fix.
+// This file holds the findings of `ace-weaver render check`. A finding is an
+// error, which stops a render, or a warning, which doesn't, and it names the
+// place, the problem, and the fix.
 
 import { ERROR } from "../log_strings.mjs";
 import { pluralPredicate, pluralPronouns } from "../helpers/text.mjs";
 import { RESULT } from "../strings.mjs";
 
-export const FINDING_LEVELS = Object.freeze(["error", "convention", "warning"]);
+export const FINDING_LEVELS = Object.freeze(["error", "warning"]);
 
 /**
  * Return one finding. An unknown level is refused, because `checkStatus()` and
- * the counts look for the three names. A misspelled level would print its
+ * the counts look for the two names. A misspelled level would print its
  * problem and still report success.
  */
 export function finding(level, place, problem, fix) {
@@ -26,7 +26,8 @@ export function finding(level, place, problem, fix) {
  * the count last.
  *
  * Findings with the same problem and fix print once, as a count and a list of
- * places, when `pluralPredicate()` can word the problem for several places.
+ * places, when `pluralPredicate()` can word the problem for several places,
+ * with `it` as `them` as in the fix.
  * Each fix prints once, under the run of findings it answers, with `it` as
  * `them` when the run holds several places.
  */
@@ -53,21 +54,17 @@ export function checkReport(findings) {
     });
   }
   const count = (level) => findings.filter((f) => f.level === level).length;
-  lines.push(
-    RESULT.findingCount(count("error"), count("convention"), count("warning")),
-  );
+  lines.push(RESULT.findingCount(count("error"), count("warning")));
 
   return lines;
 }
 
 /**
- * Return the exit status for these findings: 1 when any is an error or a broken
- * convention, 0 for warnings alone, because a warning can be there on purpose.
+ * Return the exit status for these findings: 1 when any is an error, because
+ * the render can't run, and 0 otherwise, warnings included.
  */
 export function checkStatus(findings) {
-  return findings.some((f) => f.level === "error" || f.level === "convention")
-    ? 1
-    : 0;
+  return findings.some((f) => f.level === "error") ? 1 : 0;
 }
 
 /**
@@ -104,7 +101,8 @@ function reportEntries(found) {
   return [...groups.values()]
     .sort((a, b) => fixOrder.indexOf(a.fix) - fixOrder.indexOf(b.fix))
     .flatMap(({ fix, places, problem }) => {
-      const plural = places.length > 1 ? pluralPredicate(problem) : null;
+      const predicate = places.length > 1 ? pluralPredicate(problem) : null;
+      const plural = predicate === null ? null : pluralPronouns(predicate);
       if (plural === null) {
         return places.map((place) => ({
           fix,

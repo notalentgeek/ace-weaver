@@ -19,15 +19,16 @@ Usage:
   ace-weaver rename [--index=<n>] [--date=<YYYY-MM-DD>] [--sport=<sport>]
                     [--venue=<venue>] [--session-type=<type>] [--yes]
                     [--dry-run]
-  ace-weaver check
   ace-weaver render [--videos=<n>,<n>] [--concurrency=<n>] [--retries=<n>]
                     [--tries=<n>]
               [--finish-retries=<n>] [--frame-timeout=<s>] [--dry-run]
+  ace-weaver render check
   ace-weaver render stop [--force]
   ace-weaver render status
   ace-weaver preview [--scenes=<n>,<n>] [--videos=<n>,<n>] [--concurrency=<n>]
                [--retries=<n>] [--frame-timeout=<s>] [--dry-run]
   ace-weaver clean [--yes] [--dry-run]
+  ace-weaver check
   ace-weaver starters [--dry-run]
   ace-weaver retime [--dry-run]
   ace-weaver config [--dry-run]
@@ -161,6 +162,14 @@ Commands:
              a finish pass failed. A render in a terminal, without
              systemd, ends after its batch too, and Ctrl+C there
              stops it at once.
+             `render check` says whether the render can run, and
+             changes nothing. Errors are what stops a render: what
+             render refuses before it starts, a file it would replace
+             with a fallback, a bad project.json or scene file, and an
+             image a scene uses that can't be measured. Everything
+             else is a warning, such as a name ace-weaver fix would
+             change, a clip no scene uses, a type error, or a failing
+             project test. It exits 1 on an error.
   preview    Render only chosen scenes, to check the anchors before a
              long render: every scene with layout 2h, 2v, 3a, 3b, or
              4, or the scenes --scenes names, such as --scenes=4,7,11. With
@@ -194,14 +203,8 @@ Commands:
              already copied is skipped. On an npm install, or any ace-weaver
              folder that isn't a Git checkout open for writing, nothing is
              copied, and the reason is printed.
-  check      Report everything wrong with the project and change nothing:
-             project.json and every name derived from it, each clip's name, shot
-             types, and -last.png, each scene file against the scene schema, the
-             files it names, and the length rules, and in remotion/ the
-             packages, the sign-off font, the type check, and the project's own
-             tests in remotion/tests/, which ace-weaver new copies from the
-             template. Each finding is an error, a broken convention, or a
-             warning, with the place, the problem, and the fix.
+  check      The old name of render check, kept for one more version. It
+             runs the same check after a warning on standard error.
   config     Alone, run a wizard in the manner of `rclone config`: print the WIP
              roots, then offer a) add, d) delete, s) set the default, o) order a
              list, and q) quit, saving each change at once. `config wip-roots`
@@ -297,9 +300,9 @@ Options:
   downloads them there with `npm ci --no-bin-links`, which needs the network.
 
 Exit status:
-  0  Success. check: no error and no broken convention, warnings allowed.
-  1  Failure, such as a missing root or a failed copy. check: at least
-     one error or broken convention.
+  0  Success. render check: the render can run, warnings allowed.
+  1  Failure, such as a missing root or a failed copy. render check: at
+     least one error, so the render can't run.
   2  Usage error: an unknown command or option, or a bad argument.
 
 Callers:

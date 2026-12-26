@@ -1,10 +1,12 @@
-// Route of `ace-weaver render`, `ace-weaver render stop`, and
-// `ace-weaver render status`
+// Route of `ace-weaver render` and its actions: `ace-weaver render check`,
+// `ace-weaver render stop`, and `ace-weaver render status`
 
+import { checkReport, checkStatus } from "../core/finding.mjs";
 import { ERROR } from "../log_strings.mjs";
 import { parseVideosOption, RENDER_DEFAULTS } from "../core/command_line.mjs";
 import { pick } from "../helpers/object.mjs";
 import { quoted } from "../helpers/text.mjs";
+import { runCheck } from "../controllers/check.mjs";
 import { runRender } from "../controllers/render.mjs";
 import {
   runRenderStatus,
@@ -13,8 +15,8 @@ import {
 import { UsageError } from "../errors.mjs";
 
 /**
- * Run `ace-weaver render` or one of its two actions, and return the exit
- * status.
+ * Run `ace-weaver render` or one of its three actions, and return the exit
+ * status. `render check` returns 1 when the render couldn't run.
  */
 export function renderCommand({
   askToStop,
@@ -27,7 +29,7 @@ export function renderCommand({
   const [action, ...rest] = positionals;
   if (
     rest.length > 0 ||
-    (action !== undefined && action !== "stop" && action !== "status")
+    (action !== undefined && !RENDER_ACTIONS.includes(action))
   ) {
     throw new UsageError(ERROR.unknownRenderAction);
   }
@@ -48,6 +50,9 @@ export function renderCommand({
   return status;
 }
 
+// The Actions `ace-weaver render` Takes After Its Name
+const RENDER_ACTIONS = Object.freeze(["check", "status", "stop"]);
+
 // Each action takes fewer options than the render itself.
 function refuseOptions(action, options) {
   const own = action === "stop" ? [] : ["force"];
@@ -65,7 +70,7 @@ function refuseOptions(action, options) {
     throw new UsageError(
       action === "stop"
         ? ERROR.takesOnly("render stop", "`--force`", flags)
-        : ERROR.takesNoOption("render status", flags),
+        : ERROR.takesNoOption(`render ${action}`, flags),
     );
   }
   if (options.force && action !== "stop") {
@@ -83,6 +88,14 @@ function linesFor(
       projectPath: findProject(),
       force: options.force,
     });
+  }
+  if (action === "check") {
+    const findings = runCheck({ ...overrides, projectPath: findProject() });
+    if (checkStatus(findings) !== 0) {
+      reportFailure();
+    }
+
+    return checkReport(findings);
   }
   if (action === "status") {
     return runRenderStatus({

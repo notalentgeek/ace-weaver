@@ -5,11 +5,16 @@
 
 import { batchFrameCount } from "./batch.mjs";
 import { filesNamedBy, placeholderScenes } from "./project_check.mjs";
-import { inPublic } from "../project_paths.mjs";
+import { FIX, PROBLEM, WARNING } from "../log_strings.mjs";
+import {
+  inPublic,
+  KIT_VALUES_FILE,
+  PACKAGES_FOLDER,
+} from "../project_paths.mjs";
 import { lastFramePath } from "./clip_name.mjs";
-import { PROBLEM, WARNING } from "../log_strings.mjs";
 import { splitName } from "../helpers/file_name.mjs";
 import { TEMP_BYTES_PER_FRAME } from "../values.mjs";
+import path from "node:path";
 
 // ------------------------------------------------------------
 // Whether a Render May Start
@@ -20,8 +25,10 @@ import { TEMP_BYTES_PER_FRAME } from "../values.mjs";
  * needed files that exist.
  *
  * The result has three parts. `refusals` holds the problems that stop the
- * launch. `missing` holds each file that starts with a fallback, as
- * `{ path, fallback }`. `extract` says whether any `-last.png` is missing.
+ * launch, each as `{ place, problem, fix }`. `missing` holds each file that
+ * starts with a fallback, as `{ path, fallback, fix }`. `extract` says whether
+ * any `-last.png` is missing. `ace-weaver render` prints the refusals with
+ * `refusalLines()`, and `ace-weaver render check` lists both kinds.
  * An image clip, by its extension in `imageExtensions`, needs none, because it
  * shows for the tile's whole time on screen.
  */
@@ -37,15 +44,21 @@ export function launchCheck({
   const refusals = [];
   const missing = [];
   if (!hasPackages) {
-    refusals.push(PROBLEM.noPackagesLine);
+    refusals.push({
+      place: `${PACKAGES_FOLDER}/`,
+      problem: PROBLEM.missing,
+      fix: FIX.installPackages,
+    });
   }
   for (const { scenePath, timeline } of scenes) {
     for (const key of ["background", "bed"]) {
       const file = timeline[key];
       if (file === null && !allowNull) {
-        refusals.push(
-          PROBLEM.atPlaceLine(inPublic(scenePath), PROBLEM.noMedia(key)),
-        );
+        refusals.push({
+          place: inPublic(scenePath),
+          problem: PROBLEM.noMedia(key),
+          fix: FIX.setMedia(key),
+        });
       } else if (
         typeof file === "string" &&
         !present.has(file) &&
@@ -54,30 +67,45 @@ export function launchCheck({
         missing.push({
           path: file,
           fallback: key === "bed" ? PROBLEM.playsSilence : PROBLEM.showsBlack,
+          fix: FIX.renderMedia(key, path.dirname(file)),
         });
       }
     }
   }
   for (const { scenePath, timeline } of allowNull ? [] : scenes) {
     for (const scene of placeholderScenes(timeline)) {
-      refusals.push(
-        PROBLEM.atPlaceLine(inPublic(scenePath), PROBLEM.hasPlaceholder(scene)),
-      );
+      refusals.push({
+        place: inPublic(scenePath),
+        problem: PROBLEM.hasPlaceholder(scene),
+        fix: FIX.arrangeScenes,
+      });
     }
   }
   const clips = clipsOf(scenes);
   for (const clip of clips) {
     if (!present.has(clip)) {
-      refusals.push(PROBLEM.atPlaceLine(inPublic(clip), PROBLEM.clipMissing));
+      refusals.push({
+        place: inPublic(clip),
+        problem: PROBLEM.clipMissing,
+        fix: FIX.runScenesOrFixPath,
+      });
     }
   }
   if (kit === null) {
-    refusals.push(PROBLEM.noKitValuesLine);
+    refusals.push({
+      place: KIT_VALUES_FILE,
+      problem: PROBLEM.missing,
+      fix: FIX.copyFromTemplate,
+    });
   } else {
     missing.push(...missingSignOffAndFonts(kit, present));
   }
   for (const link of symlinks) {
-    refusals.push(PROBLEM.atPlaceLine(inPublic(link), PROBLEM.symlink));
+    refusals.push({
+      place: inPublic(link),
+      problem: PROBLEM.symlink,
+      fix: FIX.replaceSymlink,
+    });
   }
 
   return {
@@ -99,6 +127,7 @@ function missingSignOffAndFonts(kit, present) {
     missing.push({
       path: kit.MONOGRAM_PATH,
       fallback: PROBLEM.monogramLeftOut,
+      fix: FIX.runNewForMonogram,
     });
   }
   if (
@@ -108,11 +137,16 @@ function missingSignOffAndFonts(kit, present) {
     missing.push({
       path: kit.SIGN_OFF_FONT_PATH,
       fallback: PROBLEM.defaultSignOffFont,
+      fix: FIX.runNewForFonts,
     });
   }
   for (const { path: font } of kit.TITLE_FONTS ?? []) {
     if (typeof font === "string" && !present.has(font)) {
-      missing.push({ path: font, fallback: PROBLEM.fontLeftOut });
+      missing.push({
+        path: font,
+        fallback: PROBLEM.fontLeftOut,
+        fix: FIX.runNewForFonts,
+      });
     }
   }
 
@@ -177,5 +211,13 @@ export function diskWarning({ folder, fps, free }) {
 export function fallbackLines(missing) {
   return missing.map(({ fallback, path: file }) =>
     WARNING.shown(WARNING.fallback(inPublic(file), fallback)),
+  );
+}
+
+/** Return one sentence per refusal of `launchCheck()`, with its fix. */
+export function refusalLines(refusals) {
+  return refusals.map(
+    ({ fix, place, problem }) =>
+      `${PROBLEM.atPlaceLine(place, problem)} ${fix}`,
   );
 }

@@ -41,7 +41,7 @@ export const GUIDE = Object.freeze({
     "  2. Paste it into the chat, and answer its questions.",
     "  3. Save each file it returns in `public/scenes/`, under the name it gives.",
     "  4. Set `background` and `bed` in each file, such as `audio/bed.wav`.",
-    "  5. Run `ace-weaver retime`, `ace-weaver fix`, `ace-weaver compositions`, and `ace-weaver check`.",
+    "  5. Run `ace-weaver retime`, `ace-weaver fix`, `ace-weaver compositions`, and `ace-weaver render check`.",
     "  6. Run `ace-weaver preview` to see the result.",
     "",
     marker("START: COPY FROM THE NEXT LINE"),
@@ -114,12 +114,12 @@ export const RESULT = Object.freeze({
   bedPlan: (recipe, work, output) => `Rendering \`${recipe}\` in \`${work}\`, folded into \`${output}\`.`,
   frameCount: (count) => `The sketch wrote ${counted(count, "frame")}.`,
 
-  // `ace-weaver check`
+  // `ace-weaver render check`
   noProblems: "No problems were found.",
-  findingCount: (errors, conventions, warnings) => `Found ${counted(errors, "error")}, ${counted(conventions, "broken convention")}, and ${counted(warnings, "warning")}.`,
+  findingCount: (errors, warnings) => `Found ${counted(errors, "error")} and ${counted(warnings, "warning")}.`,
   findingFix: (fix) => `    → ${fix}`,
   findingGroup: (count, noun, predicate) => `  ${counted(count, noun)} ${predicate}:`,
-  findingHeading: (level) => ({ error: "Errors:", convention: "Broken conventions:", warning: "Warnings:" })[level],
+  findingHeading: (level) => ({ error: "Errors:", warning: "Warnings:" })[level],
   findingLine: (place, problem) => `  \`${place}\` ${sentence(problem)}`,
   findingPlace: (place) => `    \`${place}\``,
 

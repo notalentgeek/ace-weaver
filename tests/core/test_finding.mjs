@@ -15,7 +15,7 @@ import { pluralPredicate, pluralPronouns } from "../../helpers/text.mjs";
 import assert from "node:assert/strict";
 
 describe("finding", () => {
-  test("takes each of the three levels", LIMIT, () => {
+  test("takes each of the two levels", LIMIT, () => {
     const { problem, fix } = KEPT.finding;
     for (const level of FINDING_LEVELS) {
       assert.deepEqual(finding(level, CLIPS.standard, problem, fix), {
@@ -42,11 +42,10 @@ describe("finding", () => {
 });
 
 describe("checkStatus", () => {
-  // Every Combination of the Three Levels Being Present or Absent
-  for (let mask = 0; mask < 8; mask += 1) {
+  // Every Combination of the Two Levels Being Present or Absent
+  for (let mask = 0; mask < 4; mask += 1) {
     const present = FINDING_LEVELS.filter((_, i) => mask & (1 << i));
-    const expected =
-      present.includes("error") || present.includes("convention") ? 1 : 0;
+    const expected = present.includes("error") ? 1 : 0;
     test(
       `findings at ${present.join(" and ") || "no level"} exit ${expected}`,
       LIMIT,
@@ -77,7 +76,7 @@ describe("checkReport", () => {
           RESULT.findingLine(CLIPS.standard, problem),
           RESULT.findingFix(fix),
           "",
-          RESULT.findingCount(1, 0, 0),
+          RESULT.findingCount(1, 0),
         ],
       );
     },
@@ -99,7 +98,7 @@ describe("checkReport", () => {
           ...places.map((place) => RESULT.findingPlace(place)),
           RESULT.findingFix(pluralPronouns(fix)),
           "",
-          RESULT.findingCount(0, 0, 2),
+          RESULT.findingCount(0, 2),
         ],
       );
     },
@@ -122,7 +121,7 @@ describe("checkReport", () => {
           RESULT.findingLine(CLIPS.second, other),
           RESULT.findingFix(pluralPronouns(fix)),
           "",
-          RESULT.findingCount(2, 0, 0),
+          RESULT.findingCount(2, 0),
         ],
       );
     },
@@ -159,20 +158,16 @@ describe("checkReport", () => {
       RESULT.findingGroup(2, "place", pluralPredicate(problem)),
     );
   });
-  test(
-    "levels print in order: errors, conventions, then warnings",
-    LIMIT,
-    () => {
-      const { problem, fix } = KEPT.finding;
-      const headings = checkReport(
-        ["warning", "convention", "error"].map((level) =>
-          finding(level, CLIPS.standard, problem, fix),
-        ),
-      ).filter((line) => line.endsWith(":") && !line.startsWith(" "));
-      assert.deepEqual(
-        headings,
-        FINDING_LEVELS.map((level) => RESULT.findingHeading(level)),
-      );
-    },
-  );
+  test("levels print in order: errors, then warnings", LIMIT, () => {
+    const { problem, fix } = KEPT.finding;
+    const headings = checkReport(
+      ["warning", "error"].map((level) =>
+        finding(level, CLIPS.standard, problem, fix),
+      ),
+    ).filter((line) => line.endsWith(":") && !line.startsWith(" "));
+    assert.deepEqual(
+      headings,
+      FINDING_LEVELS.map((level) => RESULT.findingHeading(level)),
+    );
+  });
 });

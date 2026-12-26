@@ -164,8 +164,8 @@ export function userCacheDir({ env, home, platform }) {
 
 /**
  * Return whether `skillsDir` sits in a Git checkout and can be written to.
- * An npm install has no `.git` and is often read-only, so `ace-weaver
- * starters` copies nothing there.
+ * An npm install has no `.git` and is often read-only, so
+ * `ace-weaver starters` copies nothing there.
  */
 export function isWritableCheckout(skillsDir = SKILLS_DIR) {
   const root = path.dirname(path.dirname(skillsDir));

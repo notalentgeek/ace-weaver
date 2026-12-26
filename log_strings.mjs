@@ -1,6 +1,6 @@
 // This file holds every message `ace-weaver` writes that has a level: an error,
 // a warning, an info line of the render log, or a finding of
-// `ace-weaver check`.
+// `ace-weaver render check`.
 //
 // Reuse one of these patterns when it fits, so one idea has one wording:
 //
@@ -64,7 +64,7 @@ export const ERROR = Object.freeze({
   forceBelongsToStop: "`--force` belongs to `ace-weaver render stop`.",
   noCommand: "No command was given. Run `ace-weaver help` for the commands.",
   noWizardAction: `Choose ${ORDER_ACTIONS}.`,
-  unknownRenderAction: "`render` takes `stop`, `status`, or nothing. Run `ace-weaver render` inside the project folder.",
+  unknownRenderAction: "`render` takes `check`, `stop`, `status`, or nothing. Run `ace-weaver render` inside the project folder.",
   backgroundTakesOne: (count) => takes("background", "one sketch folder", counted(count, "argument")),
   badDate: (value) => mustBe("--date", "a real day as YYYY-MM-DD", value),
   badFrameRate: (lowest, value) => mustBe("fps", `a whole number of ${lowest} or more, or \`auto\``, value),
@@ -198,30 +198,34 @@ export const FAILURE = Object.freeze({
   stitchFailed: (video, reason) => `FAIL Video ${video} failed \`stitch\`: ${sentence(reason)}`,
 });
 
-// `ace-weaver check` prints the fix under its finding.
+// `ace-weaver render check` prints the fix under its finding.
 export const FIX = Object.freeze({
-  arrangeScenes: "Choose a layout with as many tiles as the scene has clips.",
   addOrMoveOut: "Add it to a scene, or move it out of `public/clips/`.",
+  arrangeScenes: "Choose a layout with as many tiles as the scene has clips.",
   copyFromTemplate: "Copy it from the template of `ace-weaver`.",
   copyTests: "Copy `tests/` from the template of `ace-weaver` into `remotion/`.",
   editSceneFile: "Edit the scene file, or run `ace-weaver scenes --force`.",
-  extractLastFrame: "`ace-weaver render` makes it, and `ace-weaver extract-last-frame` makes it now.",
   exportImageAgain: "Export it again, or give it the extension of its real format.",
+  exportOrRename: "Export it again, or rename it with its seconds after the fit.",
+  extractLastFrame: "`ace-weaver render` makes it, and `ace-weaver extract-last-frame` makes it now.",
   fixJson: "Fix the JSON by hand.",
   fixNamedFile: "Fix the file named above first.",
   fixSceneJson: "Fix the JSON by hand, or run `ace-weaver scenes --force`.",
   fixTypeScript: "Fix the TypeScript the line names.",
+  installForTypeCheck: "Run `npm ci --no-bin-links` in `remotion/` to run them now.",
   installPackages: "Run `npm ci --no-bin-links` in `remotion/`.",
   moveOut: "Move it out of `public/clips/`.",
   renameOrRunScenes: "Rename the clip, or run `ace-weaver scenes`, which offers the shot type to the list.",
   renameToPattern: "Rename the clip to <n>-<layout>-<anchor>-<fit>-<shot-types>.<ext>. `ace-weaver enumerate` prints the pattern.",
   renumber: "Renumber one of them by hand.",
+  replaceSymlink: "Replace it with a copy of the file it points at.",
   runFix: "Run `ace-weaver fix`.",
   runFixToOffer: "Run `ace-weaver fix`, which offers it to its list.",
   runFps: "Run `ace-weaver fps <n>` or `ace-weaver fps auto`.",
   runNewForFolders: "Run `ace-weaver new <slug> --index=<n> --date=<YYYY-MM-DD>` in the parent folder, which adds what is missing.",
-  runNewForMonogram: "Run `ace-weaver new <slug> --index=<n> --date=<YYYY-MM-DD>` in the parent folder, which copies the monogram.",
   runNewForFonts: "Run `ace-weaver new <slug> --index=<n> --date=<YYYY-MM-DD>` in the parent folder, which copies the fonts.",
+  runNewForMonogram: "Run `ace-weaver new <slug> --index=<n> --date=<YYYY-MM-DD>` in the parent folder, which copies the monogram.",
+  runScenes: "Run `ace-weaver scenes`.",
   runScenesOrFixPath: "Run `ace-weaver scenes --force`, or fix the path.",
   shortenOrSplit: "Shorten it, or split it into two deliverables.",
   split: "Split it into two deliverables.",
@@ -231,6 +235,7 @@ export const FIX = Object.freeze({
   edit: (file) => `Edit \`${file}\`.`,
   renderMedia: (kind, folder) => `Render the ${kind} into \`${folder}/\`, or fix the path.`,
   runTests: (command) => `Run \`${command}\` in \`remotion/\` to see them.`,
+  setMedia: (key) => `Set \`${key}\` in the scene file to a file in \`public/\`.`,
   updateAceWeaver: (version) => `Update \`ace-weaver\` to ${version} or later.`,
 });
 
@@ -280,10 +285,9 @@ export const PROBLEM = Object.freeze({
   // Project Folder and Its Files
   missing: "is missing",
   noAllowedValues: "is missing, so no clip name can be read",
-  noPackages: "is missing, so nothing can render or be type-checked",
   noProjectTests: "holds no `test_*.mjs` file, so the project's code is untested",
-  noMonogram: "is missing, so the sign-off would show only its text",
-  noSignOffFont: "is missing, so the sign-off would render in a fallback font",
+  noSceneFile: "has no scene file",
+  packagesComeBack: "is missing, so the type check and the tests can't run, but `ace-weaver render` copies it in first",
   cantCompare: (file, reason) => `can't be compared with \`${file}\`: ${reason}`,
   compilerExited: (status) => `tsc ended with exit status ${status}`,
   nameDiffers: (before, file, after) => `is \`${before}\`, but \`${file}\` asks for \`${after}\``,
@@ -324,11 +328,9 @@ export const PROBLEM = Object.freeze({
   compIdRepeated: (name) => `has the \`comp_id\` \`${name}\`, like another scene file`,
   fpsInSceneFile: (file) => `has an \`fps\` key, but \`${file}\` holds the frame rate`,
   groupLine: (clips, problem) => `The group ${quoted(clips)} ${sentence(problem)}`,
-  mediaAbsent: (kind, file) => `names the ${kind} \`${file}\`, which doesn't exist`,
   nearCeiling: (seconds, left, ceiling) => `lasts ${seconds} s, within ${left} s of the ${ceiling} s ceiling`,
   noMedia: (kind) => `has no ${kind}. A final render needs one, and \`ace-weaver preview\` renders without`,
   overCeiling: (seconds, ceiling) => `lasts ${seconds} s, over the ${ceiling} s ceiling`,
-  sceneClipAbsent: (scene, clip) => `names \`${clip}\` in scene ${scene}, which doesn't exist`,
   sceneTooShort: (scene, frames, clip, clipFrames) => `has ${counted(frames, "frame")} in scene ${scene}, shorter than \`${clip}\` at ${clipFrames}`,
   tooManyFullTiles: (count) => `has ${counted(count, "clip")} that ask for the one full-width tile`,
   tooManyOtherTiles: (count) => `has ${counted(count, "clip")} that ask for the two other tiles`,
@@ -347,12 +349,12 @@ export const PROBLEM = Object.freeze({
   hasPlaceholder: (scene) => `has a tile in scene ${scene} that only repeats a clip to fill the layout, so a final render refuses it`,
   monogramLeftOut: "leaves the monogram out of the sign-off",
   defaultSignOffFont: "draws the sign-off in the browser's default font",
-  fontLeftOut: "leaves this font out of the title's reroll pool",
-  noKitValuesLine: `${missing("remotion/src/kit_values.json")} Copy it from the template of \`ace-weaver\`.`,
-  noPackagesLine: `${missing("remotion/node_modules/")} Run \`npm ci --no-bin-links\` in \`remotion/\` first.`,
+  fontLeftOut: "leaves it out of the title's reroll pool",
   playsSilence: "plays silence",
   showsBlack: "shows black under the tiles",
   symlink: "is a symlink, but Remotion needs a real file",
+  cantMeasure: (reason) => `can't be measured: ${reason}`,
+  missingWithFallback: (fallback) => `is missing, so the render ${fallback}`,
 });
 
 export const WARNING = Object.freeze({
@@ -360,6 +362,7 @@ export const WARNING = Object.freeze({
   logged: (text) => `WARN ${text}`,
   shown: (text) => `Warning: ${text}`,
 
+  checkMoved: "`ace-weaver render check` is now `ace-weaver render check`, and the old name goes in a later version.",
   addedByDefault: (value, what, hint) => `\`${value}\` isn't ${what}, and no keyboard is attached to ask, so it was added by default.${hint} Remove it from \`settings.json\` if it is wrong.`,
   batchGaveUp: (name, first, last, retries) => `${name}, frames ${first} to ${last}, failed after ${counted(retries, "retry")}.`,
   fallback: (file, fallback = "uses its fallback") => `\`${file}\` is missing, so the render ${fallback}.`,

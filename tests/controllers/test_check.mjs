@@ -96,7 +96,7 @@ describe("runCheck", () => {
     assert.match(only.problem, says(PROBLEM.keysMissing(["fps"])));
   });
   test(
-    "an impossible date and a frame rate below the floor are errors",
+    "an impossible date is a warning, and a frame rate below the floor an error",
     LIMIT,
     () => {
       const project = cleanProject();
@@ -105,7 +105,7 @@ describe("runCheck", () => {
         fps: MIN_FPS - 1,
       });
       const findings = check(project);
-      assert.deepEqual(levels(findings), ["error", "error"]);
+      assert.deepEqual(levels(findings), ["warning", "error"]);
       assert.match(findings[0].problem, says(PROBLEM.badDateLine));
       assert.match(findings[1].problem, says(PROBLEM.badFpsLine));
     },
@@ -132,18 +132,18 @@ describe("runCheck", () => {
     },
   );
   test(
-    "a sport changed by hand gives one broken convention per name ace-weaver fix would change",
+    "a sport changed by hand gives one warning per name ace-weaver fix would change",
     LIMIT,
     () => {
       const project = cleanProject();
       editSettings(project, { sport: SECOND.sport });
-      const names = check(project).filter((f) => f.level === "convention");
+      const names = check(project).filter((f) => f.fix === FIX.runFix);
       const changes = planFix(project);
       assert.deepEqual(
         names.map((f) => f.place),
         changes.map((c) => c.place),
       );
-      assert.ok(names.every((f) => f.fix === FIX.runFix));
+      assert.ok(names.every((f) => f.level === "warning"));
     },
   );
 });
@@ -152,7 +152,7 @@ describe("runCheck clips", () => {
   const clipFinding = (project, name) =>
     check(project).filter((f) => f.place === `public/clips/${name}`);
 
-  test("a clip name that doesn't parse is an error", LIMIT, () => {
+  test("a clip name that doesn't parse is a warning", LIMIT, () => {
     const project = cleanProject();
     const [number, , ...rest] = CLIPS.standard.split("-");
     const name = `${number}0-${rest.join("-")}`;
@@ -161,13 +161,16 @@ describe("runCheck clips", () => {
       path.join(project, "public", "clips", lastFrameName(name)),
       "",
     );
-    assert.deepEqual(levels(clipFinding(project, name)), ["error", "warning"]);
+    assert.deepEqual(levels(clipFinding(project, name)), [
+      "warning",
+      "warning",
+    ]);
     assert.match(
       clipFinding(project, name)[0].problem,
       says(PROBLEM.unknownLayout),
     );
   });
-  test("two clips with one number are an error on the second", LIMIT, () => {
+  test("two clips with one number are a warning on the second", LIMIT, () => {
     const project = cleanProject();
     const [first] = timelineClips(FIXTURE_TIMELINE)
       .map((p) => path.basename(p))
@@ -179,12 +182,10 @@ describe("runCheck clips", () => {
       path.join(project, "public", "clips", lastFrameName(twin)),
       "",
     );
-    const found = check(project).filter((f) => f.level === "error");
-    assert.equal(found.length, 1);
-    assert.match(
-      found[0].problem,
-      says(PROBLEM.repeatedNumber(first.split("-")[0], twin)),
+    const found = check(project).filter((f) =>
+      f.problem.includes(PROBLEM.repeatedNumber(first.split("-")[0], twin)),
     );
+    assert.deepEqual(levels(found), ["warning"]);
   });
   test(
     "a clip with no -last.png is a warning, because ace-weaver render makes it",
@@ -234,19 +235,43 @@ describe("runCheck clips", () => {
       ]);
     },
   );
-  test("an unreadable image is an error, and the check goes on", LIMIT, () => {
-    const project = cleanProject();
-    const name = IMAGES.checkedClips.animated;
-    fs.writeFileSync(path.join(project, "public", "clips", name), "");
-    const found = clipFinding(project, name);
-    assert.deepEqual(
-      found.map((f) => [f.level, f.problem, f.fix]),
-      [
-        ["error", PROBLEM.unreadableImage("GIF"), FIX.exportImageAgain],
-        ["warning", PROBLEM.unusedClip, FIX.addOrMoveOut],
-      ],
-    );
-  });
+  test(
+    "an unreadable image no scene uses is a warning, and the check goes on",
+    LIMIT,
+    () => {
+      const project = cleanProject();
+      const name = IMAGES.checkedClips.animated;
+      fs.writeFileSync(path.join(project, "public", "clips", name), "");
+      const found = clipFinding(project, name);
+      assert.deepEqual(
+        found.map((f) => [f.level, f.problem, f.fix]),
+        [
+          ["warning", PROBLEM.unreadableImage("GIF"), FIX.exportImageAgain],
+          ["warning", PROBLEM.unusedClip, FIX.addOrMoveOut],
+        ],
+      );
+    },
+  );
+  test(
+    "an image a scene uses that can't be measured is an error",
+    LIMIT,
+    () => {
+      const project = cleanProject();
+      const name = IMAGES.checkedClips.animated;
+      fs.writeFileSync(path.join(project, "public", "clips", name), "");
+      editTimeline(project, (t) => {
+        t.scenes[0].tiles[0].clip_path = `clips/${name}`;
+      });
+      const errors = clipFinding(project, name).filter(
+        (f) => f.level === "error",
+      );
+      assert.deepEqual(
+        errors.map((f) => f.fix),
+        [FIX.exportOrRename],
+      );
+      assert.match(errors[0].problem, /^can't be measured: /);
+    },
+  );
   test(
     "a shot type of another sport is a warning that names the shot type whole",
     LIMIT,
@@ -310,14 +335,24 @@ describe("runCheck clips", () => {
 });
 
 describe("runCheck scene files", () => {
-  test("an fps key is a broken convention and nothing else", LIMIT, () => {
+  test("a project with no scene file is an error", LIMIT, () => {
+    const project = cleanProject();
+    fs.rmSync(path.join(project, "public", "scenes"), { recursive: true });
+    fs.mkdirSync(path.join(project, "public", "scenes"));
+    const errors = check(project).filter((f) => f.level === "error");
+    assert.deepEqual(
+      errors.map((f) => [f.place, f.problem, f.fix]),
+      [["public/scenes/", PROBLEM.noSceneFile, FIX.runScenes]],
+    );
+  });
+  test("an fps key is a warning and nothing else", LIMIT, () => {
     const project = cleanProject();
     editTimeline(project, (t) => {
       t.fps = STANDARD.fps;
     });
     assert.deepEqual(
       check(project).map((f) => [f.level, f.place]),
-      [["convention", "public/scenes/scenes.json"]],
+      [["warning", "public/scenes/scenes.json"]],
     );
   });
   test(
@@ -335,46 +370,56 @@ describe("runCheck scene files", () => {
       assert.ok(errors.some((f) => /bed/.test(f.problem)));
     },
   );
-  test("a missing clip and a missing bed are errors", LIMIT, () => {
-    const project = cleanProject();
-    const clipPath = timelineClips(FIXTURE_TIMELINE)[0];
-    fs.rmSync(path.join(project, "public", clipPath));
-    fs.rmSync(path.join(project, "public", FIXTURE_TIMELINE.bed));
-    const problems = check(project)
-      .filter((f) => f.place === "public/scenes/scenes.json")
-      .map((f) => f.problem);
-    assert.ok(
-      problems.some((p) => p.includes(`names \`${clipPath}\` in scene `)),
-    );
-    assert.ok(
-      problems.some((p) =>
-        p.includes(PROBLEM.mediaAbsent("bed", FIXTURE_TIMELINE.bed)),
-      ),
-    );
-  });
-  test("a scene shorter than its longest clip is an error", LIMIT, () => {
+  test(
+    "a missing clip and a missing bed are errors, as the render's own check finds them",
+    LIMIT,
+    () => {
+      const project = cleanProject();
+      const clipPath = timelineClips(FIXTURE_TIMELINE)[0];
+      fs.rmSync(path.join(project, "public", clipPath));
+      fs.rmSync(path.join(project, "public", FIXTURE_TIMELINE.bed));
+      const errors = check(project).filter((f) => f.level === "error");
+      assert.deepEqual(
+        errors.map((f) => [f.place, f.problem]),
+        [
+          [`public/${clipPath}`, PROBLEM.clipMissing],
+          [
+            `public/${FIXTURE_TIMELINE.bed}`,
+            PROBLEM.missingWithFallback(PROBLEM.playsSilence),
+          ],
+        ],
+      );
+    },
+  );
+  test("a scene shorter than its longest clip is a warning", LIMIT, () => {
     const project = cleanProject();
     editTimeline(project, (t) => {
       t.scenes[0].tiles[0].clip_frames += 1;
     });
     const [only] = check(project);
-    assert.equal(only.level, "error");
+    assert.equal(only.level, "warning");
     assert.match(only.problem, /^has \d+ frames in scene 1, shorter than/);
   });
   test(
-    "over the ceiling is an error, and inside the warning band a warning",
+    "over the ceiling and inside the warning band are warnings, because a render still runs",
     LIMIT,
     () => {
       const over = cleanProject();
       editTimeline(over, (t) => {
         t.total_frames = (DELIVERABLE_CEILING_SECONDS + 1) * STANDARD.fps;
       });
-      assert.deepEqual(levels(check(over)), ["error"]);
+      assert.deepEqual(
+        check(over).map((f) => [f.level, f.fix]),
+        [["warning", FIX.split]],
+      );
       const near = cleanProject();
       editTimeline(near, (t) => {
         t.total_frames = (DELIVERABLE_WARNING_SECONDS + 1) * STANDARD.fps;
       });
-      assert.deepEqual(levels(check(near)), ["warning"]);
+      assert.deepEqual(
+        check(near).map((f) => [f.level, f.fix]),
+        [["warning", FIX.shortenOrSplit]],
+      );
       const at = cleanProject();
       editTimeline(at, (t) => {
         t.total_frames = DELIVERABLE_WARNING_SECONDS * STANDARD.fps;
@@ -432,6 +477,28 @@ describe("runCheck remotion", () => {
     },
   );
   test(
+    "missing packages with a lock file are a warning, because the render copies them in",
+    LIMIT,
+    () => {
+      const project = cleanProject();
+      fs.rmSync(path.join(project, "remotion", "node_modules"), {
+        recursive: true,
+      });
+      fs.writeFileSync(
+        path.join(project, "remotion", "package-lock.json"),
+        "{}",
+      );
+      const findings = check(project, {
+        typeCheck: () => assert.fail("type-checked"),
+        runTests: () => assert.fail("tested"),
+      });
+      assert.deepEqual(
+        findings.map((f) => [f.level, f.problem, f.fix]),
+        [["warning", PROBLEM.packagesComeBack, FIX.installForTypeCheck]],
+      );
+    },
+  );
+  test(
     "runs every test_*.mjs file in remotion/tests/ inside remotion/",
     LIMIT,
     () => {
@@ -457,7 +524,7 @@ describe("runCheck remotion", () => {
     },
   );
   test(
-    "a failing project test is one error with the counts and the command",
+    "a failing project test is one warning with the counts and the command",
     LIMIT,
     () => {
       const findings = check(cleanProject(), {
@@ -467,7 +534,7 @@ describe("runCheck remotion", () => {
         findings.map((f) => [f.level, f.place, f.problem, f.fix]),
         [
           [
-            "error",
+            "warning",
             `${PROJECT_TESTS_DIR}/`,
             PROBLEM.projectTestsFailed(2, CLIPS.frames),
             FIX.runTests(`node --test tests/${PROJECT_TEST}`),
@@ -476,10 +543,11 @@ describe("runCheck remotion", () => {
       );
     },
   );
-  test("a test run that ends before any test is still an error", LIMIT, () => {
+  test("a test run that ends before any test is still a warning", LIMIT, () => {
     const [only] = check(cleanProject(), {
       runTests: () => ({ status: 1, output: "" }),
     });
+    assert.equal(only.level, "warning");
     assert.equal(only.problem, PROBLEM.projectTestsDidntRun(1));
   });
   test("a project with no test file gets a warning", LIMIT, () => {
@@ -493,16 +561,20 @@ describe("runCheck remotion", () => {
       [["warning", `${PROJECT_TESTS_DIR}/`]],
     );
   });
-  test("each type error line is one error", LIMIT, () => {
-    const lines = KEPT.typeErrorLines;
-    const findings = check(cleanProject(), {
-      typeCheck: () => ({ status: 2, output: `${lines.join("\n")}\n` }),
-    });
-    assert.deepEqual(
-      findings.map((f) => f.problem),
-      lines.map((line) => PROBLEM.typeError(line)),
-    );
-  });
+  test(
+    "each type error line is one warning, because Remotion bundles without type-checking",
+    LIMIT,
+    () => {
+      const lines = KEPT.typeErrorLines;
+      const findings = check(cleanProject(), {
+        typeCheck: () => ({ status: 2, output: `${lines.join("\n")}\n` }),
+      });
+      assert.deepEqual(
+        findings.map((f) => [f.level, f.problem]),
+        lines.map((line) => ["warning", PROBLEM.typeError(line)]),
+      );
+    },
+  );
 });
 
 describe("clipShotTypeFindings", () => {

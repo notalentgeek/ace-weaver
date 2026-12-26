@@ -21,7 +21,6 @@ import { NUMBERED_ORDER } from "../helpers/sort_orders.mjs";
 import { projectProblems, unlistedNameParts } from "./project_name.mjs";
 import { schemaProblems } from "./schema.mjs";
 import { splitName } from "../helpers/file_name.mjs";
-import path from "node:path";
 
 // ------------------------------------------------------------
 // Settings
@@ -45,7 +44,7 @@ export function settingsFindings(settings, lists, version) {
   }
   const findings = projectProblems(settings).map((problem) =>
     finding(
-      "error",
+      "warning",
       PROJECT_FILE,
       PROBLEM.wrong(problem),
       FIX.edit(PROJECT_FILE),
@@ -66,7 +65,7 @@ export function settingsFindings(settings, lists, version) {
   if (!Array.isArray(settings.extra_shot_types)) {
     findings.push(
       finding(
-        "error",
+        "warning",
         PROJECT_FILE,
         PROBLEM.wrong(
           PROBLEM.badExtraShotTypesLine(
@@ -82,7 +81,7 @@ export function settingsFindings(settings, lists, version) {
   }
   const stamp = settings.ace_weaver;
   if (stamp === undefined) {
-    return [finding("error", PROJECT_FILE, PROBLEM.noStamp, FIX.runFix)];
+    return [finding("warning", PROJECT_FILE, PROBLEM.noStamp, FIX.runFix)];
   }
   const stampFindings =
     typeof stamp.updated_with === "string" &&
@@ -166,11 +165,11 @@ export function clipFindings(
       kinds: { [clean]: kinds[name] },
     });
     if (typeof clip === "string") {
-      findings.push(finding("error", place, clip, FIX.renameToPattern));
+      findings.push(finding("warning", place, clip, FIX.renameToPattern));
     } else if (numbers.has(clip.number)) {
       findings.push(
         finding(
-          "error",
+          "warning",
           place,
           PROBLEM.repeatedNumber(clip.number, numbers.get(clip.number)),
           FIX.renumber,
@@ -300,7 +299,7 @@ export function sceneShapeFindings(scenePath, timeline, schema) {
   if (isObject && "fps" in timeline) {
     findings.push(
       finding(
-        "convention",
+        "warning",
         inPublic(scenePath),
         PROBLEM.fpsInSceneFile(PROJECT_FILE),
         FIX.deleteFpsKey(PROJECT_FILE),
@@ -331,51 +330,19 @@ export function sceneShapeFindings(scenePath, timeline, schema) {
 }
 
 /**
- * Check one scene file whose shape is right: the files it names, against
- * `present`, and its lengths. The frame counts are the ones stored in the file,
- * at the project's frame rate.
+ * Check the lengths of one scene file whose shape is right, as warnings. The
+ * frame counts are the ones stored in the file, at the project's frame rate.
+ * `ace-weaver render` measures the clips again first, so a stale count doesn't
+ * stop it. The files a scene file names are checked by `launchCheck()`.
  */
-export function sceneFindings(scenePath, timeline, { fps, present }) {
+export function sceneFindings(scenePath, timeline, { fps }) {
   const place = inPublic(scenePath);
   const findings = [];
-  for (const key of ["background", "bed"]) {
-    const file = timeline[key];
-    if (typeof file === "string" && !present.has(file)) {
-      findings.push(
-        finding(
-          "error",
-          place,
-          PROBLEM.mediaAbsent(key, file),
-          FIX.renderMedia(key, path.dirname(file)),
-        ),
-      );
-    }
-  }
-  for (const scene of placeholderScenes(timeline)) {
-    findings.push(
-      finding(
-        "warning",
-        place,
-        PROBLEM.hasPlaceholder(scene),
-        FIX.arrangeScenes,
-      ),
-    );
-  }
   for (const scene of timeline.scenes) {
     const sceneFrames = scene.comp_end_frame - scene.comp_start_frame;
     for (const tile of scene.tiles) {
       if (tile.placeholder || typeof tile.clip_path !== "string") {
         continue;
-      }
-      if (!present.has(tile.clip_path)) {
-        findings.push(
-          finding(
-            "error",
-            place,
-            PROBLEM.sceneClipAbsent(scene.scene_index, tile.clip_path),
-            FIX.runScenesOrFixPath,
-          ),
-        );
       }
       if (tile.clip_frames > sceneFrames) {
         const problem = PROBLEM.sceneTooShort(
@@ -384,7 +351,7 @@ export function sceneFindings(scenePath, timeline, { fps, present }) {
           tile.clip_path,
           tile.clip_frames,
         );
-        findings.push(finding("error", place, problem, FIX.widenScene));
+        findings.push(finding("warning", place, problem, FIX.widenScene));
       }
     }
   }
@@ -392,7 +359,7 @@ export function sceneFindings(scenePath, timeline, { fps, present }) {
   if (seconds > DELIVERABLE_CEILING_SECONDS) {
     findings.push(
       finding(
-        "error",
+        "warning",
         place,
         PROBLEM.overCeiling(seconds.toFixed(1), DELIVERABLE_CEILING_SECONDS),
         FIX.split,
