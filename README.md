@@ -111,6 +111,7 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
 - **`package.json`** — The Node.js version, the `ace-weaver` command, and the scripts `npm run setup`, which installs the template's packages for the tests, `npm test`, and `npm run check`. `ace-weaver` itself needs no package.
 - **`README.md`** — This documentation.
 - **`scenes.json.example`** — A complete, render-ready scene file. See "The Example File" below.
+- **`starter/`** — Each finished project's recipes, copied by `/wrap-video`. Git ignores the folder, so it exists only on the machine that made the videos. See "The Skills" below.
 - **`settings.json.example`** — The public copy of the settings, with every key and a neutral value.
 - **`tests/`** — One suite per code file, at the same path. Run them all with `npm test` in this folder, after `npm run setup`. The invented values and the other files only the tests use are in `tests/test-helpers/`, and the suites of `helpers/` are in `tests/helpers/`. A suite is a file whose name starts with `test_`.
 - **`templates/remotion/`** — The Remotion project `ace-weaver new` copies into every video project, the Kit included. Its `src/kit_values.json` holds the Kit's spec values, see "Values Files" below. Its `src/clip_extensions.json` lists the file extensions of a video clip and of an image clip, matched without regard to capitals, see "Video Files" below. Its `src/deliverables.json` is the example list `Root.tsx` reads, which `ace-weaver compositions` rewrites in each project.
@@ -256,11 +257,7 @@ ace-weaver config monogram ~/Pictures/my-logo.svg
    - **Run It Again After Any Change** — A batch is one 10 s part of a video. `ace-weaver render` keeps a finished batch only while nothing it shows or plays has changed, so an edited scene costs only its own batches, and a stopped render goes on where it ended. `_fingerprints.json` beside the batches holds what each one was made from.
    - **Exit Status** — 1 when a video isn't finished, in a terminal render. A render in a systemd unit runs on its own, so look at `ace-weaver render status`.
    - **The Free Space Is Checked First** — Remotion's temporary files for one batch go to `~/.cache/ace-weaver-render/<index>-<code>/`, on the local disk even when the project sits on an external drive. With less free than 27 MB per frame of a batch, 8.1 GB at 30 fps, `ace-weaver render` and `ace-weaver preview` warn, name both sizes, and ask whether to stop. The warning is also in the status file, so `ace-weaver render status` shows it.
-10. **Wrap the Project** — After the deliverables are watched, the `/wrap-video` Skill deletes the spare tries and the logs, runs `ace-weaver starters`, and archives the project.
-   - **`ace-weaver starters [--dry-run]`** — Copies the recipes the project's videos used into `ace-weaver`'s own Skills: each bed's `audio/recipe/<stem>.scd` into `draft-background-sound/`, and each background's `backgrounds/recipe/<stem>/` folder into `draft-background-visual/`. The stem comes from the `bed` and `background` in the scene files, because a render takes its source's name. A recipe already copied is skipped, and an earlier project's recipe is never deleted.
-   - **Refused Before Any Copy** — A missing recipe, a recipe with a venue, a date, or a project number in its name or text, and a name an earlier project's recipe already holds with other content. The Skills are public, so a recipe there carries no personal detail.
-   - **Skipped on an npm Install** — `ace-weaver starters` copies only into a Git checkout of `ace-weaver` that it can write to. Otherwise the command says why and exits 0.
-   - **No Commit** — `ace-weaver starters` never commits, so the new starters wait in the checkout for a commit.
+10. **Wrap the Project** — After the deliverables are watched, the `/wrap-video` Skill deletes the spare tries and the logs, copies the project's recipes into `starter/`, and archives the project.
 
 ## The Skills
 
@@ -278,10 +275,11 @@ ace-weaver config monogram ~/Pictures/my-logo.svg
 
 This is a living-document table — add rows as new contexts are identified.
 
-- **Every Project Gets a Copy** — `ace-weaver new` copies `.claude/skills/` into the project's `.claude/skills/`, and nothing else into `.claude/`. A Skill file the project already has is kept, so a project's own edits survive, and the project keeps the Skills it was made with.
-- **Claude Code Finds Them by Folder** — A session started in the `ace-weaver` folder or in a project folder loads that folder's `.claude/skills/`.
+- **Every Project Gets a Copy** — `ace-weaver new` copies `.claude/skills/` into the project's `.claude/skills/`, and nothing else into `.claude/`. A Skill file the project already has is kept, so a project's own edits survive. `/wrap-video` stays out of the copy: it ends by deleting the project folder, so it runs only from a session in the `ace-weaver` folder.
+- **Two Places to Start Claude Code** — The `ace-weaver` folder, or a project folder. An npm install hides the `ace-weaver` folder, so its user starts in the project folder. Each Skill takes the project folder as an argument and runs every `ace-weaver` command in that folder, so it works from either place.
+- **`starter/` Exists Only in a Git Checkout** — `/wrap-video` copies into `starter/` of the `ace-weaver` checkout it finds, and skips the copy with a note when there is none, such as on an npm install.
 - **Only `.claude/skills/` Is Tracked** — Claude Code writes its own files in `.claude/` while it runs, such as `settings.local.json` and `worktrees/`. `.gitignore` ignores all of `.claude/` except `skills/`, so those never reach Git.
-- **Each Finished Project Adds Its Recipes as Starters** — `ace-weaver starters`, run by `/wrap-video`, copies a finished project's bed recipes into `draft-background-sound/` and its sketch folders into `draft-background-visual/`, unchanged and with the same names. The drafting Skills start from the closest one. A new checkout may hold none, and the Skills then write from their own rules.
+- **Each Finished Project Leaves Its Recipes in `starter/`** — `/wrap-video` copies a finished project's bed recipes into `starter/sound/` and its sketch folders into `starter/visual/`, unchanged and with the same names, and the project's own recipes stay in place. The drafting Skills start from the closest one. Git ignores `starter/`, so a fresh install has none, and the Skills then write from their own rules.
 
 ## Keeping Names in Sync
 

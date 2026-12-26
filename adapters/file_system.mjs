@@ -6,7 +6,7 @@ import { AceWeaverError } from "../errors.mjs";
 import { createHash } from "node:crypto";
 import { ERROR } from "../log_strings.mjs";
 import { NUMBERED_ORDER } from "../helpers/sort_orders.mjs";
-import { RENDER_LOCK_FILE } from "../project_paths.mjs";
+import { CHECKOUT_ONLY_SKILLS, RENDER_LOCK_FILE } from "../project_paths.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -217,6 +217,10 @@ export function applyStep(
         recursive: true,
         force: false,
         errorOnExist: false,
+        filter: (source) =>
+          !CHECKOUT_ONLY_SKILLS.includes(
+            path.relative(skillsDir, source).split(path.sep)[0],
+          ),
       });
       ownerWritable(step.target);
 
@@ -286,61 +290,6 @@ export function copyFilter(templateDir, source) {
 }
 
 /** Copy a folder and everything in it. An existing target is refused. */
-export function copyFolder(from, to) {
-  fs.cpSync(from, to, { recursive: true, errorOnExist: true, force: false });
-}
-
-/**
- * Give a copied file, or every file under a copied folder, mode 644 and every
- * folder mode 755. A file from an exFAT drive shows as executable, and a
- * recipe isn't a program, so without the change Git records the recipe as
- * executable.
- */
-export function makePlainFiles(target) {
-  if (!fs.statSync(target).isDirectory()) {
-    fs.chmodSync(target, 0o644);
-
-    return;
-  }
-  fs.chmodSync(target, 0o755);
-  for (const entry of fs.readdirSync(target, { withFileTypes: true })) {
-    makePlainFiles(path.join(target, entry.name));
-  }
-}
-
-/**
- * Return the path of every file under `folder`, relative to it and sorted, so
- * two folders compare file by file.
- */
-export function filesUnder(folder) {
-  return fs
-    .readdirSync(folder, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) =>
-      path.relative(folder, path.join(entry.parentPath, entry.name)),
-    )
-    .sort();
-}
-
-/**
- * Return whether two files, or two folders, hold the same content. Two folders
- * match when they hold the same file names and every pair of files matches.
- */
-export function sameContent(first, second) {
-  if (!fs.statSync(first).isDirectory()) {
-    return fs.readFileSync(first).equals(fs.readFileSync(second));
-  }
-  const names = filesUnder(first);
-  if (names.join("\n") !== filesUnder(second).join("\n")) {
-    return false;
-  }
-
-  return names.every((name) =>
-    fs
-      .readFileSync(path.join(first, name))
-      .equals(fs.readFileSync(path.join(second, name))),
-  );
-}
 
 /** Rename or move a file or a folder. */
 export function move(from, to) {

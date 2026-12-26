@@ -22,10 +22,10 @@ Render a SuperCollider bed recipe and place the 30 s bed in `public/audio/`. It 
 ## Execution
 
 1. **Resolve Every Argument** — Concrete paths. Ask before running when any argument is unclear.
-2. **Run the Command** — Inside the project folder:
+2. **Run the Command** — In the project folder:
 
    ```bash
-   ace-weaver bed <recipe.scd> [--allow-crackle] [--no-fold]
+   cd <project> && ace-weaver bed <recipe.scd> [--allow-crackle] [--no-fold]
    ```
 
    It does 5 things in order:

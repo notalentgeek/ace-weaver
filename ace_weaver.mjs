@@ -29,7 +29,6 @@ Usage:
                [--retries=<n>] [--frame-timeout=<s>] [--dry-run]
   ace-weaver clean [--yes] [--dry-run]
   ace-weaver check
-  ace-weaver starters [--dry-run]
   ace-weaver retime [--dry-run]
   ace-weaver config [--dry-run]
   ace-weaver config monogram <file> [--dry-run]
@@ -50,9 +49,10 @@ Commands:
   new        Create <root>/<index>-<date>-<slug>/ with the project folders, a
              copy of the Remotion template, ace-weaver's Skills in
              .claude/skills/, ace-weaver's fonts in public/fonts/, and
-             public/project.json, which holds the index, the date, the
-             sport, the venue, the session type, and the frame rate. Every later
-             command reads these from project.json, never from the folder name.
+             public/project.json, which holds the index,
+             the date, the sport, the venue, the session type, and the frame
+             rate. Every later command reads these from project.json, never
+             from the folder name.
              With --demo, also write 15 numbered placeholder clips (one group of
              each layout), a timecoded background, a 30 s bed, a ready
              scenes/scenes.json, and the deliverable file, using ace-weaver's
@@ -193,16 +193,6 @@ Commands:
              in remotion/ brings it back. Refused while a render runs.
              Asks first, with no as the default; --yes skips the
              question.
-  starters   Copy the recipes the project's videos used into ace-weaver's
-             drafting Skills, beside the recipes of earlier projects: each
-             bed's audio/recipe/<stem>.scd and each background's
-             backgrounds/recipe/<stem>/ folder. /wrap-video runs it when a
-             project is done. Refused, before any copy, when a recipe is
-             missing, holds a venue, a date, or a project number, or has a
-             name an earlier project's recipe already holds. A recipe
-             already copied is skipped. On an npm install, or any ace-weaver
-             folder that isn't a Git checkout open for writing, nothing is
-             copied, and the reason is printed.
   check      The old name of render check, kept for one more version. It
              runs the same check after a warning on standard error.
   config     Alone, run a wizard in the manner of `rclone config`: print the WIP
@@ -337,7 +327,6 @@ import { renameCommand } from "./commands/rename.mjs";
 import { renderCommand } from "./commands/render.mjs";
 import { retimeCommand } from "./commands/retime.mjs";
 import { scenesCommand } from "./commands/scenes.mjs";
-import { startersCommand } from "./commands/starters.mjs";
 import { terminalAsk, terminalLine } from "./adapters/terminal.mjs";
 import fs from "node:fs";
 
@@ -364,7 +353,6 @@ const ROUTES = Object.freeze({
   render: renderCommand,
   retime: retimeCommand,
   scenes: scenesCommand,
-  starters: startersCommand,
 });
 
 // ------------------------------------------------------------

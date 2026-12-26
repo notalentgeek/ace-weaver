@@ -24,3 +24,8 @@ Thumbs.db
 # Personal Settings
 data/svg/monogram.svg
 settings.json
+
+# Local Recipe Models
+# `/wrap-video` copies each finished project's recipes here. They stay on this
+# machine and are never published.
+starter/

@@ -34,7 +34,8 @@ Valid invocations:
 - **Sketch Home** — `<project>/public/backgrounds/recipe/<sketch-folder>/`.
   - Each sketch is its own folder holding `<sketch-folder>.pde`, because Processing requires the file to match its folder.
   - Shader outputs add a `data/<sketch-folder>.glsl` sibling file.
-- **Starter Sketches** — Every sketch folder beside this `SKILL.md`, one or more per finished project. `/wrap-video` copies each one here with `ace-weaver starters`, unchanged, so each one already loops seamlessly and reads the headless variables. Copy the one closest in family and motif when a skeleton below isn't enough. A new checkout may hold none, and the skeletons below are then the only source.
+- **Starter Sketches** — Every sketch folder in `starter/visual/` of the `ace-weaver` folder, one or more per finished project. `/wrap-video` copies each one there, unchanged, so each one already loops seamlessly and reads the headless variables. Copy the one closest in family and motif when a skeleton below isn't enough. Git ignores `starter/`, so a fresh install has none, and the skeletons below are then the only source.
+  - **Finding the Folder** — `"$(dirname "$(readlink -f "$(command -v ace-weaver)")")/starter/visual"`. The path resolves through the `ace-weaver` command, so it works from a session in a project folder too.
 - **The Project's FFmpeg** — `<project>/remotion/node_modules/ffmpeg-static/ffmpeg`, installed with the project's packages.
 
 ## Output Naming Convention
@@ -659,7 +660,7 @@ Show a table with one row per output:
 | - | ------ | ------ | ----- | ------------------ | ----- |
 ```
 
-Close with the next step: `/render-background-visual` renders the chosen candidate with `ace-weaver background public/backgrounds/recipe/<chosen-folder>`. The operator deletes the rejected sketches at their leisure.
+Close with the next step: `/render-background-visual` renders the chosen candidate with `cd <project> && ace-weaver background public/backgrounds/recipe/<chosen-folder>`. The operator deletes the rejected sketches at their leisure.
 
 ## Rules Baked In
 

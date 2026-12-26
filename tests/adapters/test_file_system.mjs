@@ -9,19 +9,16 @@ import {
   assertDirectory,
   copyFile,
   copyFilter,
-  copyFolder,
   createText,
   exists,
   fileBytes,
   fileStamp,
-  filesUnder,
   folderBytes,
   freeBytes,
   isFolderOnDisk,
   listFileNames,
   listNames,
   makeFolder,
-  makePlainFiles,
   makePrivateFolder,
   makeTempFolder,
   move,
@@ -34,7 +31,6 @@ import {
   renameCase,
   renderingProcess,
   renderTempDir,
-  sameContent,
   searchText,
   symlinksUnder,
   takeRenderLock,
@@ -63,7 +59,11 @@ import {
   tempDir,
 } from "../test-helpers/tools.mjs";
 import { FOLDER } from "../../strings.mjs";
-import { PROJECT_FILE, RENDER_LOCK_FILE } from "../../project_paths.mjs";
+import {
+  CHECKOUT_ONLY_SKILLS,
+  PROJECT_FILE,
+  RENDER_LOCK_FILE,
+} from "../../project_paths.mjs";
 import { TEMPLATE_DIR } from "../../adapters/ace_weaver_paths.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -447,6 +447,19 @@ describe("applyStep", () => {
       CONTENT.standard,
     );
   });
+  test("leaves the checkout-only Skills out of the copy", LIMIT, () => {
+    const skillsDir = fakeSkills();
+    for (const name of CHECKOUT_ONLY_SKILLS) {
+      fs.mkdirSync(path.join(skillsDir, name));
+      fs.writeFileSync(
+        path.join(skillsDir, name, "SKILL.md"),
+        CONTENT.standard,
+      );
+    }
+    const target = path.join(tempDir(), "skills");
+    applyStep({ kind: "skills", target }, { skillsDir });
+    assert.deepEqual(fs.readdirSync(target), [FAKE_TEMPLATE.skill]);
+  });
   test(
     "a template copied from a read-only install is writable by its owner",
     LIMIT,
@@ -524,96 +537,6 @@ describe("copyFile", () => {
     assert.equal(
       fs.readFileSync(path.join(dir, "b"), "utf8"),
       CONTENT.standard,
-    );
-  });
-});
-
-describe("copyFolder", () => {
-  test("copies a folder with its nested files", LIMIT, () => {
-    const dir = tempDir();
-    fs.mkdirSync(path.join(dir, "a", "data"), { recursive: true });
-    fs.writeFileSync(path.join(dir, "a", "data", "f"), CONTENT.standard);
-    copyFolder(path.join(dir, "a"), path.join(dir, "b"));
-    assert.equal(
-      fs.readFileSync(path.join(dir, "b", "data", "f"), "utf8"),
-      CONTENT.standard,
-    );
-  });
-  test("refuses a target that exists, and keeps its file", LIMIT, () => {
-    const dir = tempDir();
-    fs.mkdirSync(path.join(dir, "a"));
-    fs.writeFileSync(path.join(dir, "a", "f"), CONTENT.standard);
-    fs.mkdirSync(path.join(dir, "b"));
-    fs.writeFileSync(path.join(dir, "b", "f"), CONTENT.second);
-    assert.throws(() => copyFolder(path.join(dir, "a"), path.join(dir, "b")));
-    assert.equal(
-      fs.readFileSync(path.join(dir, "b", "f"), "utf8"),
-      CONTENT.second,
-    );
-  });
-});
-
-describe("makePlainFiles", () => {
-  test("gives a file mode 644", LIMIT, () => {
-    const file = path.join(tempDir(), "f");
-    fs.writeFileSync(file, "", { mode: 0o755 });
-    makePlainFiles(file);
-    assert.equal(fs.statSync(file).mode & 0o777, 0o644);
-  });
-  test("gives nested files 644 and folders 755", LIMIT, () => {
-    const dir = tempDir();
-    fs.mkdirSync(path.join(dir, "data"), { mode: 0o700 });
-    fs.writeFileSync(path.join(dir, "data", "f"), "", { mode: 0o755 });
-    makePlainFiles(dir);
-    assert.equal(fs.statSync(path.join(dir, "data")).mode & 0o777, 0o755);
-    assert.equal(fs.statSync(path.join(dir, "data", "f")).mode & 0o777, 0o644);
-  });
-});
-
-describe("filesUnder", () => {
-  test("lists every file at every depth, sorted, and no folder", LIMIT, () => {
-    const dir = tempDir();
-    fs.mkdirSync(path.join(dir, "data"));
-    fs.writeFileSync(path.join(dir, "z"), "");
-    fs.writeFileSync(path.join(dir, "data", "a"), "");
-    assert.deepEqual(filesUnder(dir), [path.join("data", "a"), "z"]);
-  });
-});
-
-describe("sameContent", () => {
-  /** Return a folder holding `files`, an object of names and texts. */
-  function folderOf(files) {
-    const dir = tempDir();
-    for (const [name, text] of Object.entries(files)) {
-      fs.writeFileSync(path.join(dir, name), text);
-    }
-
-    return dir;
-  }
-  test(
-    "two files with the same bytes match, and other bytes don't",
-    LIMIT,
-    () => {
-      const dir = folderOf({
-        a: CONTENT.standard,
-        b: CONTENT.standard,
-        c: CONTENT.second,
-      });
-      assert.equal(sameContent(path.join(dir, "a"), path.join(dir, "b")), true);
-      assert.equal(
-        sameContent(path.join(dir, "a"), path.join(dir, "c")),
-        false,
-      );
-    },
-  );
-  test("two folders match only with the same names and bytes", LIMIT, () => {
-    const first = folderOf({ f: CONTENT.standard });
-    assert.equal(sameContent(first, folderOf({ f: CONTENT.standard })), true);
-    assert.equal(sameContent(first, folderOf({ f: CONTENT.second })), false);
-    assert.equal(sameContent(first, folderOf({ g: CONTENT.standard })), false);
-    assert.equal(
-      sameContent(first, folderOf({ f: CONTENT.standard, g: "" })),
-      false,
     );
   });
 });

@@ -8,8 +8,9 @@ user_invocable: true
 
 Authoring step for the bed of an `ace-weaver` project. Produces a recipe for a seamless 30 s loop, plus a Markdown brief documenting the tempo, the chord progression, and the instruments. It is the drafting half of the bed track in `/build-video`.
 
-- **Self-Contained** — Every fact needed to write the recipe is in this file, and the starters beside it are working examples.
-- **Starter Recipes** — Every `.scd` beside this `SKILL.md`, one or more per finished project. `/wrap-video` copies each one here with `ace-weaver starters`, unchanged, so each one already loops seamlessly, carries no crackle, and writes its render where `ace-weaver bed` looks for it. A new checkout may hold none.
+- **Self-Contained** — Every fact needed to write the recipe is in this file, and the starter recipes are working examples.
+- **Starter Recipes** — Every `.scd` in `starter/sound/` of the `ace-weaver` folder, one or more per finished project. `/wrap-video` copies each one there, unchanged, so each one already loops seamlessly, carries no crackle, and writes its render where `ace-weaver bed` looks for it. Git ignores `starter/`, so the starters stay on this machine, and a fresh install has none.
+  - **Finding the Folder** — `"$(dirname "$(readlink -f "$(command -v ace-weaver)")")/starter/sound"`. The path resolves through the `ace-weaver` command, so it works from a session in a project folder too.
 
 ## Family
 
@@ -49,7 +50,7 @@ When the mood phrase matches no row, pick the closest one and note the departure
 
 ## Output Artifacts
 
-Two files inside `<project>/public/audio/recipe/`, which is the recipe's only copy:
+Two files inside `<project>/public/audio/recipe/`, the recipe's home:
 
 - **`<motif>.scd`** — The SuperCollider score. `/render-background-sound` renders it with `ace-weaver bed`.
 - **`<motif>-brief.md`** — The brief: tempo, key, chord progression, bar count, the 30 s loop, instruments, each whole-loop modulator's rate and cycle count, and departures from the starter.
@@ -58,7 +59,6 @@ Naming:
 
 - **Recipe Files Take the Motif Only** — The folder already names the project, so the recipe keeps only the motif: `dusk.scd` and `dusk-brief.md`.
 - **The Rendered `.wav` Takes the Recipe's Name** — `dusk.scd` renders to `dusk.wav`, so a reader finds the source of any bed by its name. `ace-weaver bed` names it so by default.
-- **No Personal Detail in a Name or a Comment** — No venue, project number, or date. A finished recipe may be copied into these Skills as the next starter, and `ace-weaver` is public.
 
 ## Guard Rails
 
@@ -74,7 +74,7 @@ Resolve the mood, the chord progression, and the project. Ask the operator whene
 
 ### Step 2 — Pick a Starting Recipe
 
-- **Default Source** — The starter beside this `SKILL.md` closest to the mood, judged by its header comment: genre, tempo, and key. When two fit equally, take the newest by `git log`. Copy its structure: the SynthDefs, the score, the master chain, and the `recordNRT` call, then change the tempo, the key, the progression, and the voices to fit the mood.
+- **Default Source** — The starter in `starter/sound/` closest to the mood, judged by its header comment: genre, tempo, and key. When two fit equally, take the newest file. Copy its structure: the SynthDefs, the score, the master chain, and the `recordNRT` call, then change the tempo, the key, the progression, and the voices to fit the mood.
 - **No Starter** — Write the recipe from the rules in this file: one outer evaluation block, the 30 s loop sized in step 3, a master chain, and the `recordNRT` call in step 5.
 - **Another Source** — A recipe the operator names, such as one in an earlier project's `public/audio/recipe/`.
 

@@ -53,6 +53,11 @@ export const PROJECT_TESTS_DIR = "remotion/tests";
 // such as `settings.local.json`, and those stay out of the copy.
 export const PROJECT_SKILLS_FOLDER = path.join(".claude", "skills");
 
+// Skills `ace-weaver new` leaves out of the copy. `/wrap-video` ends by
+// deleting the project folder, so a session started inside it would delete
+// its own working folder.
+export const CHECKOUT_ONLY_SKILLS = Object.freeze(["wrap-video"]);
+
 // The list of deliverables the template's `Root.tsx` reads, which
 // `ace-weaver compositions` writes from the scene files.
 export const DELIVERABLES_FILE = path.join(

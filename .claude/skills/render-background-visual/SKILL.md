@@ -36,10 +36,10 @@ This is a living-document table — add rows as new contexts are identified.
 ## Execution
 
 1. **Resolve Every Input** — A concrete sketch path, and the project. Ask before running when any input is unclear.
-2. **Run the Command** — Inside the project folder:
+2. **Run the Command** — In the project folder:
 
    ```bash
-   ace-weaver background <sketch-folder> [--seconds=<s>]
+   cd <project> && ace-weaver background <sketch-folder> [--seconds=<s>]
    ```
 
    It checks the `.pde`, draws the frames with Processing under `render/`, stitches them with the project's FFmpeg, and deletes the frames.
