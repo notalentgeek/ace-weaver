@@ -18,6 +18,7 @@ import {
   fallbackLines,
   filesNeeded,
   launchCheck,
+  refusalLines,
 } from "../core/launch.mjs";
 import { ERROR, WARNING } from "../log_strings.mjs";
 import {
@@ -280,7 +281,7 @@ function readState(kind, { options, projectPath }) {
     allowNull: kind.allowsNull,
   });
   if (refusals.length > 0) {
-    throw new AceWeaverError(ERROR.cantStart(refusals));
+    throw new AceWeaverError(ERROR.cantStart(refusalLines(refusals)));
   }
 
   return {

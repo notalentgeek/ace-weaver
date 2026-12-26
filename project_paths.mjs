@@ -61,6 +61,10 @@ export const DELIVERABLES_FILE = path.join(
   "deliverables.json",
 );
 
+// The spec values the Kit draws with, such as the slide length. Both the Kit
+// and `ace-weaver` read it, so each project's copy is the only one.
+export const KIT_VALUES_FILE = path.join("remotion", "src", "kit_values.json");
+
 // ------------------------------------------------------------
 // Public Folder
 // ------------------------------------------------------------

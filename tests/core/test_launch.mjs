@@ -14,11 +14,12 @@ import {
   fallbackLines,
   filesNeeded,
   launchCheck,
+  refusalLines,
 } from "../../core/launch.mjs";
+import { FIX, PROBLEM, WARNING } from "../test-helpers/wording.mjs";
 import { FIXTURE_TIMELINE, LIMIT } from "../test-helpers/tools.mjs";
-import { inPublic, MONOGRAM } from "../../project_paths.mjs";
+import { inPublic, MONOGRAM, PACKAGES_FOLDER } from "../../project_paths.mjs";
 import { lastFramePath } from "../../core/clip_name.mjs";
-import { PROBLEM, WARNING } from "../test-helpers/wording.mjs";
 import assert from "node:assert/strict";
 
 const CLIP = `clips/${CLIPS.standard}`;
@@ -135,6 +136,10 @@ describe("launchCheck", () => {
         missing.map((m) => m.path),
         [file],
       );
+      assert.ok(
+        missing.every((m) => typeof m.fix === "string"),
+        file,
+      );
     }
   });
   test("an empty bed refuses a final render and not a preview", LIMIT, () => {
@@ -148,10 +153,11 @@ describe("launchCheck", () => {
     const tiles = [{ clip_path: CLIP }, { clip_path: CLIP, placeholder: true }];
     const filled = scenes({ scenes: [{ scene_index: 4, tiles }] });
     assert.deepEqual(check({ scenes: filled }).refusals, [
-      PROBLEM.atPlaceLine(
-        inPublic("scenes/scenes.json"),
-        PROBLEM.hasPlaceholder(4),
-      ),
+      {
+        place: inPublic("scenes/scenes.json"),
+        problem: PROBLEM.hasPlaceholder(4),
+        fix: FIX.arrangeScenes,
+      },
     ]);
     assert.deepEqual(check({ scenes: filled, allowNull: true }).refusals, []);
   });
@@ -179,6 +185,22 @@ describe("diskWarning", () => {
       }
     },
   );
+});
+
+describe("refusalLines", () => {
+  test("gives each refusal as one sentence with its fix", LIMIT, () => {
+    const [line] = refusalLines([
+      {
+        place: PACKAGES_FOLDER,
+        problem: PROBLEM.missing,
+        fix: FIX.installPackages,
+      },
+    ]);
+    assert.equal(
+      line,
+      `${PROBLEM.atPlaceLine(PACKAGES_FOLDER, PROBLEM.missing)} ${FIX.installPackages}`,
+    );
+  });
 });
 
 describe("fallbackLines", () => {

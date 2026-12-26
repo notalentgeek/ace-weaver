@@ -26,18 +26,18 @@ import {
 import { finding } from "../core/finding.mjs";
 import { FIX, PROBLEM } from "../log_strings.mjs";
 import { formatName, imageKind } from "../core/image_frames.mjs";
+import { imageKit } from "./remeasure_scenes.mjs";
+import { imageSeconds, readFrameDelays } from "./image_kinds.mjs";
 import {
   inPublic,
-  MONOGRAM,
   PACKAGES_FOLDER,
   PROJECT_FILE,
   PROJECT_TESTS_DIR,
   publicPath,
-  SIGN_OFF_FONT,
 } from "../project_paths.mjs";
 import { planFix } from "./fix.mjs";
+import { preLaunchCheck } from "./render_launch.mjs";
 import { readClipExtensions } from "../adapters/project/clip_extensions.mjs";
-import { readFrameDelays } from "./image_kinds.mjs";
 import { readKnownLists } from "./known_lists.mjs";
 import {
   readSceneSchema,
@@ -53,7 +53,9 @@ import path from "node:path";
 const ALLOWED_VALUES_NAME = "remotion/src/allowed_values.json";
 
 /**
- * Run `ace-weaver check` on a project and return every finding, in group order.
+ * Run `ace-weaver render check` on a project and return every finding, in
+ * group order. An error is what stops `ace-weaver render`; everything else is a
+ * warning.
  */
 export function runCheck({
   projectPath,
@@ -115,7 +117,10 @@ function checkProjectFile(projectPath, lists, version) {
   };
 }
 
-/** Return one broken convention per name `ace-weaver fix` would change. */
+/**
+ * Return one warning per name `ace-weaver fix` would change. A name that
+ * differs doesn't stop a render.
+ */
 function checkNames(projectPath, settings) {
   let changes;
   try {
@@ -123,7 +128,7 @@ function checkNames(projectPath, settings) {
   } catch (error) {
     return [
       finding(
-        "error",
+        "warning",
         "names",
         PROBLEM.cantCompare(PROJECT_FILE, error.message),
         FIX.fixNamedFile,
@@ -133,7 +138,7 @@ function checkNames(projectPath, settings) {
 
   return changes.map((c) =>
     finding(
-      "convention",
+      "warning",
       c.place,
       PROBLEM.nameDiffers(c.before, PROJECT_FILE, c.after),
       FIX.runFix,
@@ -151,7 +156,7 @@ function checkClips(projectPath, settings, { catalog, extensions }) {
   if (!exists(clipsPath)) {
     return [
       finding(
-        "error",
+        "warning",
         inPublic("clips/"),
         PROBLEM.missing,
         FIX.runNewForFolders,
@@ -190,8 +195,9 @@ function checkClips(projectPath, settings, { catalog, extensions }) {
 
 /**
  * Read the kind of each image among `names`, as `readImageKinds()` does, but
- * turn an unreadable image into an error finding instead of stopping, so the
- * check still reports everything else.
+ * turn an unreadable image into a warning instead of stopping, so the check
+ * still reports everything else. An unreadable image a scene file uses is an
+ * error too, from `sceneImageFindings()`.
  */
 function readableImageKinds(clipsPath, names, imageExtensions) {
   const kinds = {};
@@ -212,7 +218,7 @@ function readableImageKinds(clipsPath, names, imageExtensions) {
       }
       unreadable.push(
         finding(
-          "error",
+          "warning",
           inPublic(`clips/${name}`),
           PROBLEM.unreadableImage(formatName(extension)),
           FIX.exportImageAgain,
@@ -249,13 +255,20 @@ export function clipShotTypeFindings(projectPath, readWith, settings, catalog) {
 }
 
 /**
- * Check each scene file against the scene schema, the files it names, and the
- * length rules, then name every clip no scene file uses.
+ * Check each scene file against the scene schema and the length rules, then,
+ * when every scene file reads, check what `ace-weaver render` checks before it
+ * starts, and name every clip no scene file uses.
  */
 function checkScenes(projectPath, settings, { extensions, schema }) {
+  const files = sceneFiles(projectPath);
+  if (files.length === 0) {
+    return [
+      finding("error", inPublic("scenes/"), PROBLEM.noSceneFile, FIX.runScenes),
+    ];
+  }
   const findings = [];
   const used = new Set();
-  const files = sceneFiles(projectPath);
+  let allRead = true;
   for (const scenePath of files) {
     let timeline;
     try {
@@ -269,79 +282,118 @@ function checkScenes(projectPath, settings, { extensions, schema }) {
           FIX.fixSceneJson,
         ),
       );
+      allRead = false;
 
       continue;
     }
     const shapeFindings = sceneShapeFindings(scenePath, timeline, schema);
     findings.push(...shapeFindings);
     if (shapeFindings.some((f) => f.level === "error")) {
+      allRead = false;
+
       continue;
     }
-    const named = filesNamedBy(timeline);
-    for (const clip of named.clips) {
+    for (const clip of filesNamedBy(timeline).clips) {
       used.add(clip);
     }
-    const present = new Set(
-      [...named.clips, ...named.media].filter((file) =>
-        exists(publicPath(projectPath, file)),
-      ),
-    );
-    findings.push(
-      ...sceneFindings(scenePath, timeline, { present, fps: settings.fps }),
-    );
+    findings.push(...sceneFindings(scenePath, timeline, { fps: settings.fps }));
   }
-  if (files.length > 0) {
-    const clipsPath = publicPath(projectPath, "clips");
-    const clipNames = exists(clipsPath) ? listFileNames(clipsPath) : [];
-    findings.push(
-      ...unusedClipFindings(clipNames, {
-        used,
-        extensions,
-      }),
-    );
+  if (allRead) {
+    findings.push(...launchFindings(projectPath, files));
+    findings.push(...sceneImageFindings(projectPath, used, extensions.image));
+  }
+  const clipsPath = publicPath(projectPath, "clips");
+  const clipNames = exists(clipsPath) ? listFileNames(clipsPath) : [];
+  findings.push(...unusedClipFindings(clipNames, { used, extensions }));
+
+  return findings;
+}
+
+/**
+ * Return the refusals of `preLaunchCheck()` as errors, the same function
+ * `ace-weaver render` runs before it starts, so the two never disagree. A file
+ * with a fallback is an error too, because the render then asks whether to
+ * stop, and stopping is the default answer.
+ */
+function launchFindings(projectPath, files) {
+  const { missing, refusals } = preLaunchCheck(
+    projectPath,
+    files.map((scenePath) => ({ scenePath })),
+  );
+
+  return [
+    ...refusals.map(({ fix, place, problem }) =>
+      finding("error", place, problem, fix),
+    ),
+    ...missing.map(({ fallback, fix, path: file }) =>
+      finding(
+        "error",
+        inPublic(file),
+        PROBLEM.missingWithFallback(fallback),
+        fix,
+      ),
+    ),
+  ];
+}
+
+/**
+ * Return an error for each image clip a scene file uses that the render
+ * couldn't measure: an unreadable file, or a still whose name gives no seconds.
+ * `ace-weaver render` measures every clip again before it starts, so either
+ * stops it.
+ */
+function sceneImageFindings(projectPath, used, imageExtensions) {
+  const findings = [];
+  for (const clip of used) {
+    const file = publicPath(projectPath, clip);
+    if (!imageExtensions.includes(splitName(clip).extension) || !exists(file)) {
+      continue;
+    }
+    try {
+      imageSeconds(file, imageKit(projectPath));
+    } catch (error) {
+      if (!(error instanceof AceWeaverError)) {
+        throw error;
+      }
+      findings.push(
+        finding(
+          "error",
+          inPublic(clip),
+          PROBLEM.cantMeasure(error.message),
+          FIX.exportOrRename,
+        ),
+      );
+    }
   }
 
   return findings;
 }
 
 /**
- * Check `remotion/`: the packages, the sign-off font, the monogram, the type
- * check, and the project's own tests. `typeCheck` runs `tsc --noEmit` and
- * `runTests` runs the tests, each returning a status and the output; tests
- * replace both, because the real ones need the project's packages.
+ * Check `remotion/`: the type check and the project's own tests, as warnings,
+ * because Remotion bundles without type-checking and a render doesn't run the
+ * tests. Without the packages neither can run.
+ *
+ * `typeCheck` runs `tsc --noEmit` and `runTests` runs the tests, each returning
+ * a status and the output; tests replace both, because the real ones need the
+ * project's packages.
  */
 function checkRemotion(projectPath, { runTests, typeCheck }) {
   const findings = [];
-  if (!exists(publicPath(projectPath, SIGN_OFF_FONT))) {
-    findings.push(
-      finding(
-        "error",
-        inPublic(SIGN_OFF_FONT),
-        PROBLEM.noSignOffFont,
-        FIX.runNewForFonts,
-      ),
-    );
-  }
-  if (!exists(publicPath(projectPath, MONOGRAM))) {
-    findings.push(
-      finding(
-        "error",
-        inPublic(MONOGRAM),
-        PROBLEM.noMonogram,
-        FIX.runNewForMonogram,
-      ),
-    );
-  }
   const remotionPath = path.join(projectPath, "remotion");
   if (!exists(path.join(projectPath, PACKAGES_FOLDER))) {
-    findings.push(
-      finding(
-        "error",
-        "remotion/node_modules/",
-        PROBLEM.noPackages,
-        FIX.installPackages,
-      ),
-    );
+    // Without a lock file `launchFindings()` names the missing packages as an
+    // error. With one, `ace-weaver render` copies them in before it starts.
+    if (exists(path.join(remotionPath, "package-lock.json"))) {
+      findings.push(
+        finding(
+          "warning",
+          `${PACKAGES_FOLDER}/`,
+          PROBLEM.packagesComeBack,
+          FIX.installForTypeCheck,
+        ),
+      );
+    }
 
     return findings;
   }
@@ -355,7 +407,7 @@ function checkRemotion(projectPath, { runTests, typeCheck }) {
       : [result.output.trim() || PROBLEM.compilerExited(result.status)]) {
       findings.push(
         finding(
-          "error",
+          "warning",
           "remotion/",
           PROBLEM.typeError(line.trim()),
           FIX.fixTypeScript,
@@ -391,7 +443,12 @@ function checkRemotion(projectPath, { runTests, typeCheck }) {
         : PROBLEM.projectTestsDidntRun(tests.status);
     const command = `node --test ${files.map((f) => `tests/${f}`).join(" ")}`;
     findings.push(
-      finding("error", `${PROJECT_TESTS_DIR}/`, problem, FIX.runTests(command)),
+      finding(
+        "warning",
+        `${PROJECT_TESTS_DIR}/`,
+        problem,
+        FIX.runTests(command),
+      ),
     );
   }
 

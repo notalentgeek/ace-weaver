@@ -30,12 +30,11 @@ import {
 import {
   ERROR,
   INFO,
-  PROBLEM,
   RESULT,
   says,
   WARNING,
 } from "../test-helpers/wording.mjs";
-import { fallbackLines } from "../../core/launch.mjs";
+import { fallbackLines, refusalLines } from "../../core/launch.mjs";
 import { lastFramePath } from "../../core/clip_name.mjs";
 import { PACKAGES_FOLDER, RENDER_STATUS_FILE } from "../../project_paths.mjs";
 import {
@@ -458,9 +457,10 @@ describe("preLaunchCheck", () => {
       );
       const { refusals } = check(project);
       assert.equal(refusals.length, 3);
-      assert.match(refusals.join("\n"), says(PROBLEM.noPackagesLine));
-      assert.match(refusals.join("\n"), says(`\`public/${clip}\` is missing`));
-      assert.match(refusals.join("\n"), /is a symlink/);
+      const lines = refusalLines(refusals).join("\n");
+      assert.match(lines, says(`\`${PACKAGES_FOLDER}/\` is missing`));
+      assert.match(lines, says(`\`public/${clip}\` is missing`));
+      assert.match(lines, /is a symlink/);
     },
   );
   test("a null bed or background stops a final render", LIMIT, () => {
@@ -469,8 +469,9 @@ describe("preLaunchCheck", () => {
       Object.assign(t, { bed: null, background: null }),
     );
     assert.equal(
-      check(project).refusals.filter((r) => /has no (bed|background)/.test(r))
-        .length,
+      check(project).refusals.filter((r) =>
+        /has no (bed|background)/.test(r.problem),
+      ).length,
       2,
     );
   });
@@ -518,7 +519,7 @@ describe("preLaunchCheck", () => {
           "plays silence",
           "leaves the monogram out of the sign-off",
           "draws the sign-off in the browser's default font",
-          "leaves this font out of the title's reroll pool",
+          "leaves it out of the title's reroll pool",
         ],
       );
     },

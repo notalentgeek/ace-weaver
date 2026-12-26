@@ -22,6 +22,7 @@ This is a fixed table — don't add rows.
 - **`ace-weaver version` Prints It** — `ace-weaver --version` does the same.
 - **0.2.0 Was Breaking** — Clip names gained the mandatory anchor and fit, and the scene file the required `fit` key. `ace-weaver fix` migrates a 0.1.0 project.
 - **0.2.1 Added Image Clips** — A still or animated GIF, PNG, or WebP, and a still JPEG, can be a clip. A 0.2.0 project renders as before, so the change isn't breaking.
+- **0.3.0 Was Breaking** — `ace-weaver check` became `ace-weaver render check`, and it exits 1 only when the render can't run. A broken convention, a type error, or a failing project test exited 1 before and is a warning now. The old name still works for one more version.
 
 ## Requirements
 
@@ -102,7 +103,7 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
   - **`svg/monogram.svg.example`** — A plain square, the logo `ace-weaver new` copies when you haven't saved your own. See "Your Logo" below.
 - **Beside `ace_weaver.mjs`** — Files every layer may import, because importing one opens nothing.
   - **`errors.mjs`** — The two kinds of error.
-  - **`log_strings.mjs`** — Every message with a level: errors, warnings, the lines of the render log, and the findings of `ace-weaver check`. The file's header lists the patterns a message follows.
+  - **`log_strings.mjs`** — Every message with a level: errors, warnings, the lines of the render log, and the findings of `ace-weaver render check`. The file's header lists the patterns a message follows.
   - **`project_paths.mjs`** — The names and places inside a video project.
   - **`strings.mjs`** — Every other text a person reads: questions, results, and short guides.
   - **`values.mjs`** — The fixed numbers, such as the 30 fps floor and the 180 s ceiling. See "Values Files" below.
@@ -113,7 +114,7 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
 - **`settings.json.example`** — The public copy of the settings, with every key and a neutral value.
 - **`tests/`** — One suite per code file, at the same path. Run them all with `npm test` in this folder, after `npm run setup`. The invented values and the other files only the tests use are in `tests/test-helpers/`, and the suites of `helpers/` are in `tests/helpers/`. A suite is a file whose name starts with `test_`.
 - **`templates/remotion/`** — The Remotion project `ace-weaver new` copies into every video project, the Kit included. Its `src/kit_values.json` holds the Kit's spec values, see "Values Files" below. Its `src/clip_extensions.json` lists the file extensions of a video clip and of an image clip, matched without regard to capitals, see "Video Files" below. Its `src/deliverables.json` is the example list `Root.tsx` reads, which `ace-weaver compositions` rewrites in each project.
-- **`templates/remotion/tests/`** — The Kit tests, with their values in `test-helpers/fixture_values.mjs`, their data files in `test-helpers/kit-fixtures/`, and the Kit loader in `test-helpers/load_kit.mjs`. `ace-weaver new` copies the folder into every project, and `ace-weaver check` runs it there. The tests live in the template rather than under `tests/`, because a copy under `tests/` couldn't travel with a project. `node check_lists.mjs` checks that each fixture still equals its real file.
+- **`templates/remotion/tests/`** — The Kit tests, with their values in `test-helpers/fixture_values.mjs`, their data files in `test-helpers/kit-fixtures/`, and the Kit loader in `test-helpers/load_kit.mjs`. `ace-weaver new` copies the folder into every project, and `ace-weaver render check` runs it there. The tests live in the template rather than under `tests/`, because a copy under `tests/` couldn't travel with a project. `node check_lists.mjs` checks that each fixture still equals its real file.
 
 ## Where New Code Goes
 
@@ -249,7 +250,7 @@ ace-weaver config monogram ~/Pictures/my-logo.svg
    - **`ace-weaver background <sketch-folder> [--seconds=<s>] [--name=<stem>] [--dry-run]`** — Renders a portrait Processing sketch to `backgrounds/<stem>.mp4` at 30 fps. The length is the longest deliverable rounded up to a whole 10 s, unless `--seconds` sets it. The sketch draws its frames under `render/`, the project's FFmpeg stitches them, and the frames are deleted. The sketch must hold `<folder name>.pde` and read `RENDER_FRAMES`, `RENDER_OUTPUT`, and `RENDER_FPS`. A starter sketch in `.claude/skills/draft-background-visual/` shows how. Keep a sketch in `backgrounds/recipe/`, beside the video it makes.
    - **`ace-weaver bed <recipe.scd> [--name=<stem>] [--allow-crackle] [--no-fold] [--dry-run]`** — Renders a SuperCollider recipe in Docker, in `render/bed-check/<recipe>/`, outside `public/`. The recipe renders 35 s: the 30 s loop plus 5 s of ringing. `ace-weaver bed` adds the last 5 s onto the first 5 s and cuts the file to exactly 30 s. Then it checks the length and the join, and writes `audio/<stem>.wav` only when both pass. The recipe's `recordNRT` path must be `rendered/<recipe>.wav`, and a recipe whose `\crackle` doesn't set amp 0.0 is refused unless `--allow-crackle`, because loudness normalization turns its ticks into clicks. `render/bed-check/<recipe>/<recipe>_x3.wav` holds 3 loops to listen to once. Keep a recipe in `audio/recipe/`.
    - **Neither Overwrites** — A taken name gets `_v2`, then `_v3`, so 2 renders can be compared.
-8. **`ace-weaver preview`** — Renders only the scenes with several tiles, to check the crops before the long render. `ace-weaver check` reports every problem without rendering.
+8. **`ace-weaver preview`** — Renders only the scenes with several tiles, to check the crops before the long render. `ace-weaver render check` reports every problem without rendering.
 9. **`ace-weaver render`** — Renders every deliverable into three files in `render/`: the plain one, `_normalized.mp4` with even loudness, and `_declicked.mp4`, the one to publish. Before each render it measures every clip again and extracts the `<stem>-last.png` of every clip a scene uses, the frame a tile holds after its clip ends. `ace-weaver extract-last-frame` runs that extraction by hand. It also writes `remotion/src/deliverables.json` from the scene files and copies the template's `Root.tsx`, which reads that list, the step `ace-weaver compositions` runs by hand. `ace-weaver` writes only the list, never code. A deliverable file an older `ace-weaver` wrote is listed and deleted only on a person's yes.
    - **`ace-weaver render --videos=1,3,5`** — Renders, checks, and finishes only the deliverables it names, in project order. One number works too, and a number the project doesn't have stops the command before anything renders. `ace-weaver preview` takes the same option. A problem in another deliverable doesn't stop the render, and the files of the others stay as they are.
    - **Run It Again After Any Change** — A batch is one 10 s part of a video. `ace-weaver render` keeps a finished batch only while nothing it shows or plays has changed, so an edited scene costs only its own batches, and a stopped render goes on where it ended. `_fingerprints.json` beside the batches holds what each one was made from.
@@ -289,7 +290,7 @@ This is a living-document table — add rows as new contexts are identified.
 - **`ace-weaver fix [--yes] [--dry-run]`** — Compares every derived name with the name on disk, prints every difference as one table, and asks once whether to fix them all. The folder is renamed last, and the run ends with the `cd` into the new folder. Afterwards it searches every text file for the old composition-id prefix and the old render slug, and exits 1 naming each place still holding one.
 - **`ace-weaver rename [--index=<n>] [--date=<YYYY-MM-DD>] [--sport=<s>] [--venue=<v>] [--session-type=<t>] [--yes] [--dry-run]`** — Sets the given name parts, then runs the same sync. The `project.json` rows come first in the table, and `project.json` is written only when the sync goes ahead, so a no, a dry run, or a taken target changes nothing. A part not given keeps its value, and giving none is a usage error.
 - **Unlisted Values** — Both commands offer a sport, venue, or session type no list holds to its list, once you agree to the changes, under "A Value No List Holds" below.
-- **A Clip the New Sport Doesn't Fit** — `ace-weaver rename` prints a warning for each clip with a shot type the new sport doesn't list, such as a tennis `slice` clip in a squash project. The rename still goes ahead, and `ace-weaver check` reports the same warning in the same words.
+- **A Clip the New Sport Doesn't Fit** — `ace-weaver rename` prints a warning for each clip with a shot type the new sport doesn't list, such as a tennis `slice` clip in a squash project. The rename still goes ahead, and `ace-weaver render check` reports the same warning in the same words.
 - **Never During a Render** — Both commands refuse while the project renders, because the render writes into the same folder. Two finished videos that would get one new name stop the run too, before any change.
 - **No Keyboard** — Without `--yes`, the table prints, nothing changes, and the run exits 1 with the command to run again with `--yes`.
 - **A Project Made by an Older `ace-weaver`** — `ace-weaver fix` brings it up to date in the same table: each clip name gets the anchor and the fit it meant, `mc` and `fill` where it left them out, together with its `-last.png`; every tile gets `"fit": "fill"` and its new `clip_path`; the project's `allowed_values.json` gets `tile_fits: ["fill"]`, because the project's own older Kit can only fill; and the version stamp is set.
@@ -297,35 +298,39 @@ This is a living-document table — add rows as new contexts are identified.
 
 ## Checking a Project
 
-**`ace-weaver check` reports everything wrong with a project and changes nothing.** It runs inside the project folder and takes no option. Findings are listed under their level, each with its place and its problem, and the fix follows an arrow:
+**`ace-weaver render check` says whether `ace-weaver render` can run, and changes nothing.** It runs inside the project folder and takes no option. An error is something that stops the render, and everything else is a warning:
 
 ```text
-Broken conventions:
+Errors:
 
-  `folder name` is `1-2000-01-01-tennis-north-court-group-session`, but `project.json` asks for `1-2000-01-01-squash-north-court-group-session`.
-    → Run `ace-weaver fix`.
+  `public/clips/3-1-mc-fill-serve.mp4` is missing, and a scene names it.
+    → Run `ace-weaver scenes --force`, or fix the path.
 
 Warnings:
 
-  `public/clips/5-2v-mc-fill-slice.mp4` has the shot type `slice`, which `squash` doesn't list.
-    → Rename the clip, or run `ace-weaver scenes`, which offers the shot type to the list.
+  `folder name` is `1-2000-01-01-tennis-north-court-group-session`, but `project.json` asks for `1-2000-01-01-squash-north-court-group-session`.
+    → Run `ace-weaver fix`.
 
   2 files are used by no scene file:
     `public/clips/7-1-mc-fill-b-roll.mp4`
     `public/clips/8-1-mc-fill-3-b-roll.png`
     → Add them to a scene, or move them out of `public/clips/`.
 
-Found 0 errors, 1 broken convention, and 3 warnings.
+Found 1 error and 3 warnings.
 ```
 
+- **Exit Status** — 1 when any error is found, because the render can't run. 0 otherwise, warnings included. A project with no finding prints `No problems were found.`
 - **One List per Kind of Finding** — Places with the same problem and the same fix print as one list, such as "2 files are used by no scene file:", and the fix prints once under it. A problem that can't be worded for several places, such as "isn't a video or an image", stays one line per place, with one fix under the run.
-- **Exit Status** — An error or a broken convention exits 1. Warnings alone exit 0, because a warning such as a shot type the sport lacks can be on purpose. A project with no finding prints `No problems were found.`
-- **The Project File and Its Names** — `project.json` missing, not JSON, or lacking a key stops the check, since every later group reads it. A bad name part or an `fps` below 30 is an error, a name part no list holds is a warning, and each name `ace-weaver fix` would change is a broken convention.
-- **The Clips** — A name that doesn't parse and two clips with one number are errors. An image that can't be read is an error too. A file that isn't a video or an image, a shot type the sport lacks, and a video with no `-last.png` are warnings, the last because `ace-weaver render` makes that file. An image needs no `-last.png`. Clip names are read with every sport's shot types, so `off-the-glass` is named whole in a tennis project.
-- **The Scene Files** — Each scene file is checked against `scene_schema.json`, then for a missing clip, background, or bed, a scene shorter than its longest clip, and a deliverable over 180 s, all errors. A deliverable over 170 s and a clip no scene file uses are warnings. An `fps` key is a broken convention, because `project.json` holds the frame rate. The frame counts are the ones stored in the file.
-- **The Remotion Folder** — A missing sign-off font, a missing `public/monogram.svg`, a missing `remotion/node_modules/`, and each type error from the project's own `tsc --noEmit` are errors. Without the packages, the type check doesn't run.
-- **The Project's Own Tests** — Every `test_*.mjs` file in `remotion/tests/` runs with `node --test` inside `remotion/`, against the project's own Kit and packages. A failing test is one error, such as `remotion/tests/` having 2 failed of 140 project tests, with the command that shows them. A project with no test file gets a warning.
-- **Shared Detectors** — The names come from `planFix()`, the shot-type warning from the function `ace-weaver rename` uses, and the schema check from the same checker `check_lists.mjs` runs on the example files.
+- **Errors From the Render's Own Check** — `render check` runs `preLaunchCheck()`, the function `ace-weaver render` runs before it starts, so the two never disagree. It refuses a clip a scene names that is missing, missing packages without a `package-lock.json`, a missing `remotion/src/kit_values.json`, an empty `bed` or `background`, a placeholder tile, and a symlink in `public/`.
+- **A File With a Fallback Is an Error Too** — A missing bed, background, monogram, sign-off font, or title font. The render starts with the fallback, then asks whether to stop, and stopping is the default answer.
+- **Errors Before the Render Starts** — `project.json` missing, not JSON, lacking a key, or with an `fps` below 30, which stops the check there, since every later step reads it. Also no scene file, a scene file that isn't JSON or that `scene_schema.json` rejects, a missing `remotion/src/allowed_values.json`, and an image a scene uses that can't be measured, such as a still whose name gives no seconds.
+- **Warnings: Names and Settings** — Each name `ace-weaver fix` would change, a bad name part, a name part no list holds, and a missing or newer version stamp.
+- **Warnings: Clips** — A name that doesn't parse, two clips with one number, a file that isn't a video or an image, an unreadable image no scene uses, a shot type the sport lacks, a video with no `-last.png`, and a clip no scene file uses. A render reads only the scene files, and makes every `-last.png` itself. Clip names are read with every sport's shot types, so `off-the-glass` is named whole in a tennis project.
+- **Warnings: Scene Files** — An `fps` key, a scene shorter than a clip by the frame counts stored in the file, and a deliverable over 170 s or over 180 s. A render measures every clip again before it starts, so a stale count doesn't stop it.
+- **Warnings: The Remotion Folder** — Each type error from the project's own `tsc --noEmit`, because Remotion bundles without type-checking. Missing packages with a `package-lock.json` are a warning too, because the render copies them in first, but the type check and the tests can't run until then.
+- **The Project's Own Tests** — Every `test_*.mjs` file in `remotion/tests/` runs with `node --test` inside `remotion/`, against the project's own Kit and packages. A failing test is one warning, such as `remotion/tests/` having 2 failed of 140 project tests, with the command that shows them. A project with no test file gets a warning too.
+- **The Old Name** — `ace-weaver check` still runs the same check, after a warning on standard error, and goes in a later version.
+- **Shared Detectors** — The errors come from `preLaunchCheck()`, the names from `planFix()`, the shot-type warning from the function `ace-weaver rename` uses, and the schema check from the same checker `check_lists.mjs` runs on the example files.
 
 ## The Demo Project
 
@@ -545,7 +550,7 @@ the clip is cropped by the anchor        own shape, centered in the slot
 - **`sign_off_text` Is Drawn Beside the Logo at the End** — `ace-weaver new` copies it from `settings.json`, so a later change there affects only new projects. Edit it in `project.json` for one project.
 - **`extra_shot_types` Holds This Project's Own Shot Types** — Always present, empty at first. A shot type kept out of `settings.json` goes here, so later runs accept the shot type without asking.
 - **`ace_weaver` Records the Tool's Version** — `created_with` is the version of `ace-weaver new` that made the project, and never changes. `updated_with` is the version that last brought the project up to date, which `ace-weaver fix` sets. A project made before the stamp existed gets `created_with: null`, meaning "not recorded".
-- **`ace-weaver check` Reads the Stamp** — A project without it is an error, fixed by `ace-weaver fix`. A project whose `updated_with` is newer than the running `ace-weaver` is a warning, because its files may use something this version doesn't know.
+- **`ace-weaver render check` Reads the Stamp** — A project without it gets a warning, fixed by `ace-weaver fix`. A project whose `updated_with` is newer than the running `ace-weaver` is a warning, because its files may use something this version doesn't know.
 - **An Older `project.json` Is Refused** — A file without every key above, apart from `ace_weaver`, stops every command, which names each missing key.
 
 ### A Value No List Holds
@@ -676,7 +681,7 @@ A 9-frame slide, with scene 2 running from frame 450 to 750 and its clip 300 fra
 - **What the Chat Can't Do** — See the clips. It judges them by name and length, so `ace-weaver preview` is where a person checks the result.
 - **What the Chat Sees** — The clip names, the clip lengths, the sport, the venue, and the date.
 - **A Dry Run Prints It Too** — `ace-weaver scenes --dry-run --force` writes nothing and still prints the prompt, which is how `/draft-composition` reads the rules.
-- **Afterwards** — Save the files in `scenes/`, then run `ace-weaver retime`, `ace-weaver fix`, `ace-weaver compositions`, `ace-weaver check`, and `ace-weaver preview`. `ace-weaver retime` works out the frame numbers, and `ace-weaver check` finds a wrong value.
+- **Afterwards** — Save the files in `scenes/`, then run `ace-weaver retime`, `ace-weaver fix`, `ace-weaver compositions`, `ace-weaver render check`, and `ace-weaver preview`. `ace-weaver retime` works out the frame numbers, and `ace-weaver render check` finds a wrong value.
 - **Two Parts** — Part A holds the rules for a good video. Part B holds what the chat replies, then the frame rate and the scene file.
 - **To Change the Rules** — Edit Part A of `data/scene-prompt.txt`.
 

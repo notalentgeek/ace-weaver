@@ -1,19 +1,27 @@
 // Tests for `commands/render.mjs`
 // Run in the `ace-weaver` folder: `node --test tests/commands/test_render.mjs`
 
-import { describe } from "node:test";
-import { ERROR, RESULT, says } from "../test-helpers/wording.mjs";
 import {
+  cleanProject,
+  editTimeline,
   fakeSystemctl,
+  FIXTURE_TIMELINE,
   LIMIT,
+  passes,
   renderProject,
   renderRun,
   run,
+  SCENE_SCHEMA,
   tempDir,
+  timelineClips,
 } from "../test-helpers/tools.mjs";
-import { NOW, RENDER } from "../test-helpers/fixture_values.mjs";
+import { describe } from "node:test";
+import { ERROR, RESULT, says } from "../test-helpers/wording.mjs";
+import { NOW, RENDER, STANDARD } from "../test-helpers/fixture_values.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 
 describe("renderCommand", () => {
   describe("main render", () => {
@@ -75,7 +83,7 @@ describe("renderCommand", () => {
         says(ERROR.unitRunning),
       );
     });
-    test("stop takes only --force, and status takes no option", LIMIT, () => {
+    test("stop takes only --force; status and check take none", LIMIT, () => {
       const project = renderProject();
       assert.match(
         run(["render", "stop", "--tries=1"], { cwd: project }).stderr,
@@ -92,6 +100,10 @@ describe("renderCommand", () => {
       assert.match(
         run(["render", "--force"], { cwd: project }).stderr,
         says(ERROR.forceBelongsToStop),
+      );
+      assert.match(
+        run(["render", "check", "--tries=1"], { cwd: project }).stderr,
+        says(ERROR.takesNoOption("render check", "`--tries`")),
       );
       assert.match(
         run(["render", "go"], { cwd: project }).stderr,
@@ -128,6 +140,38 @@ describe("renderCommand", () => {
       });
       assert.equal(result.status, 1, result.stderr);
       assert.match(result.stdout, says("Video 1 isn't finished"));
+    });
+  });
+  describe("main render check", () => {
+    const checkRun = (project) =>
+      run(["render", "check"], {
+        cwd: project,
+        sceneSchemaFile: SCENE_SCHEMA,
+        typeCheck: passes,
+        runTests: passes,
+      });
+    test("a project that can render exits 0 and says so", LIMIT, () => {
+      const result = checkRun(cleanProject());
+      assert.equal(result.status, 0, result.stdout);
+      assert.equal(result.stdout, `${RESULT.noProblems}\n`);
+      assert.equal(result.stderr, "");
+    });
+    test("a missing clip exits 1, because the render can't run", LIMIT, () => {
+      const project = cleanProject();
+      const clip = timelineClips(FIXTURE_TIMELINE)[0];
+      fs.rmSync(path.join(project, "public", clip));
+      const result = checkRun(project);
+      assert.equal(result.status, 1);
+      assert.match(result.stdout, says(`\`public/${clip}\` is missing`));
+    });
+    test("a warning alone exits 0", LIMIT, () => {
+      const project = cleanProject();
+      editTimeline(project, (t) => {
+        t.fps = STANDARD.fps;
+      });
+      const result = checkRun(project);
+      assert.equal(result.status, 0);
+      assert.match(result.stdout, says(RESULT.findingHeading("warning")));
     });
   });
 });

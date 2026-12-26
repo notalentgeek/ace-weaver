@@ -24,6 +24,7 @@ import {
 import { deliverablesList } from "../../core/composition.mjs";
 import {
   FFMPEG,
+  KIT_VALUES_FILE,
   MONOGRAM,
   PROJECT_TESTS_DIR,
   SIGN_OFF_FONT,
@@ -466,6 +467,18 @@ export function cleanProject() {
   });
   fs.writeFileSync(path.join(project, "public", SIGN_OFF_FONT), "");
   fs.writeFileSync(path.join(project, "public", MONOGRAM), "");
+
+  // Empty files stand in for the title fonts, because `launchCheck()` asks
+  // only whether each exists.
+  const kit = JSON.parse(
+    fs.readFileSync(path.join(project, KIT_VALUES_FILE), "utf8"),
+  );
+  for (const { path: font } of kit.TITLE_FONTS) {
+    fs.mkdirSync(path.join(project, "public", path.dirname(font)), {
+      recursive: true,
+    });
+    fs.writeFileSync(path.join(project, "public", font), "");
+  }
   fs.mkdirSync(path.join(project, "remotion", "node_modules"));
   fs.mkdirSync(path.join(project, PROJECT_TESTS_DIR));
   fs.writeFileSync(path.join(project, PROJECT_TESTS_DIR, PROJECT_TEST), "");

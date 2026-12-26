@@ -69,7 +69,7 @@ describe("settingsFindings", () => {
     },
   );
   test(
-    "calls a missing key, a low frame rate, and an empty sign-off text errors",
+    "calls a missing key and a low frame rate errors, and an empty sign-off text a warning",
     LIMIT,
     () => {
       const { sport: _sport, ...lacking } = SETTINGS;
@@ -80,11 +80,11 @@ describe("settingsFindings", () => {
       );
       assert.deepEqual(
         levels(settingsFindings({ ...SETTINGS, sign_off_text: "" }, lists)),
-        ["error"],
+        ["warning"],
       );
     },
   );
-  test("calls a project without a version stamp an error", LIMIT, () => {
+  test("calls a project without a version stamp a warning", LIMIT, () => {
     const { ace_weaver: _stamp, ...unstamped } = SETTINGS;
     const [only, ...rest] = settingsFindings(
       unstamped,
@@ -92,7 +92,7 @@ describe("settingsFindings", () => {
       STANDARD.version,
     );
     assert.deepEqual(rest, []);
-    assert.equal(only.level, "error");
+    assert.equal(only.level, "warning");
     assert.equal(only.problem, PROBLEM.noStamp);
   });
   test(
@@ -123,7 +123,7 @@ describe("clipFindings", () => {
     );
   });
   test(
-    "names a bad name, a repeated number, and a file that isn't a clip",
+    "warns about a bad name, a repeated number, and a file that isn't a clip, because a render reads only the scene files",
     LIMIT,
     () => {
       const problems = (names) =>
@@ -132,10 +132,10 @@ describe("clipFindings", () => {
           context,
         );
       assert.deepEqual(levels(problems([KEPT.badClipNames.noLayout])), [
-        "error",
+        "warning",
       ]);
       assert.deepEqual(levels(problems([CLIPS.standard, CLIPS.sameNumber])), [
-        "error",
+        "warning",
       ]);
       assert.deepEqual(levels(clipFindings([FILES.notVideo], context)), [
         "warning",
@@ -153,14 +153,14 @@ describe("clipFindings", () => {
       [],
     );
   });
-  test("calls a still image without its seconds an error", LIMIT, () => {
+  test("warns about a still image without its seconds", LIMIT, () => {
     const name = IMAGES.checkedClips.noDuration;
     const [only, ...rest] = clipFindings([name], {
       ...context,
       kinds: { [name]: IMAGES.kinds.stillPng },
     });
     assert.deepEqual(rest, []);
-    assert.equal(only.level, "error");
+    assert.equal(only.level, "warning");
     assert.equal(
       only.problem,
       PROBLEM.noDuration("PNG", IMAGES.checkedClips.still),
@@ -199,24 +199,22 @@ describe("filesNamedBy", () => {
 });
 
 describe("sceneFindings", () => {
-  test("names each absent file and an overlong deliverable", LIMIT, () => {
-    const { clips, media } = filesNamedBy(FIXTURE_TIMELINE);
-    const find = (timeline, present) =>
-      sceneFindings("scenes/scenes.json", timeline, {
-        present: new Set(present),
-        fps: SPEC.DEFAULT_FPS,
-      });
-    assert.deepEqual(find(FIXTURE_TIMELINE, [...clips, ...media]), []);
-    assert.ok(
-      find(FIXTURE_TIMELINE, clips).every((f) => f.level === "error") &&
-        find(FIXTURE_TIMELINE, clips).length === media.length,
-    );
-    const long = {
-      ...FIXTURE_TIMELINE,
-      total_frames: (SPEC.DELIVERABLE_CEILING_SECONDS + 1) * SPEC.DEFAULT_FPS,
-    };
-    assert.deepEqual(levels(find(long, [...clips, ...media])), ["error"]);
-  });
+  test(
+    "warns about an overlong deliverable, which a render still makes",
+    LIMIT,
+    () => {
+      const find = (timeline) =>
+        sceneFindings("scenes/scenes.json", timeline, {
+          fps: SPEC.DEFAULT_FPS,
+        });
+      assert.deepEqual(find(FIXTURE_TIMELINE), []);
+      const long = {
+        ...FIXTURE_TIMELINE,
+        total_frames: (SPEC.DELIVERABLE_CEILING_SECONDS + 1) * SPEC.DEFAULT_FPS,
+      };
+      assert.deepEqual(levels(find(long)), ["warning"]);
+    },
+  );
 });
 
 describe("unusedClipFindings", () => {
@@ -284,16 +282,12 @@ describe("sceneShapeFindings", () => {
   const schema = JSON.parse(fs.readFileSync(SCENE_SCHEMA, "utf8"));
   const find = (timeline) =>
     sceneShapeFindings("scenes/scenes.json", timeline, schema);
-  test(
-    "passes the example, and calls a leftover fps a broken convention",
-    LIMIT,
-    () => {
-      assert.deepEqual(find(FIXTURE_TIMELINE), []);
-      assert.deepEqual(levels(find({ ...FIXTURE_TIMELINE, fps: 30 })), [
-        "convention",
-      ]);
-    },
-  );
+  test("passes the example, and warns about a leftover fps", LIMIT, () => {
+    assert.deepEqual(find(FIXTURE_TIMELINE), []);
+    assert.deepEqual(levels(find({ ...FIXTURE_TIMELINE, fps: 30 })), [
+      "warning",
+    ]);
+  });
   test(
     "a missing key and a file that isn't an object are errors",
     LIMIT,
