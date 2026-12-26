@@ -1,80 +1,91 @@
 ---
 name: draft-background-visual
-description: 'Author N portrait Processing background sketches (1080x1920 `.pde`) for an ace-weaver project, each in `public/backgrounds/recipe/<family>_<motif>_<palette>_portrait/`. Three families: paper, floodlight, and shader. The palette is sampled from the project''s own clips. Writes `.pde` files only (plus `data/<name>.glsl` for a shader) and renders nothing. Triggered by phrases like "draft 5 backgrounds for padel-30" or "make 3 generative backgrounds for this project". Don''t use it to render a sketch (that is `/render-background-visual`) or for a sketch that isn''t portrait.'
+description: 'Author N portrait Processing background sketches (1080x1920 `.pde`) for an ace-weaver project, each in `public/backgrounds/recipe/<family>_<motif>_<palette>_portrait/`. Three families: paper, floodlight, and shader. The palette is sampled from the project''s own clips, and every sketch loops seamlessly. Starts from a local starter or from the skeletons in this file. Writes source only and renders nothing. Triggered by phrases like "draft 5 backgrounds for padel-30" or "make 3 generative backgrounds for this project". Don''t use it to render a sketch (that is `/render-background-visual`), to author the bed, or for a sketch that isn''t portrait.'
 user_invocable: true
 ---
 
 # /draft-background-visual
 
-Authoring step for the generative-art background of a short-form video project.
+Authoring step for the background of an `ace-weaver` project. It is the drafting half of the background track in `/build-video`.
 
-- **Produces** — N fresh standalone Processing sketches in the project's `public/backgrounds/recipe/`, with a palette sampled from the project's own clips, so the background suits the tiles laid over it.
-- **Per Output** — One self-contained `.pde`, plus a `data/<name>.glsl` sibling for shader-family outputs.
-- **After the Run** — The operator picks a winner from the N candidates, and `/render-background-visual` renders it with `ace-weaver background`.
-- **Self-Contained** — Every fact required to author a sketch is inlined below: the three family skeletons, the palette-extraction algorithm, the Docker frame-sampling invocation, the known-pitfall list, and the crisp-and-sharp aesthetic constraints.
+- **Produces** — N Processing sketches in the project's `public/backgrounds/recipe/`, each a seamless loop, with a palette sampled from the project's own clips.
+- **After the Run** — The operator picks a winner, and `/render-background-visual` renders it with `ace-weaver background`.
+- **Self-Contained** — Every fact needed to write a sketch is in this file, and the starters are working examples.
+
+## Family
+
+| Skill                       | Owns                                                      |
+| --------------------------- | --------------------------------------------------------- |
+| `/draft-background-sound`   | Authoring the `.scd` bed recipe plus its brief            |
+| `/render-background-sound`  | Rendering a recipe to the 30 s bed with `ace-weaver bed`  |
+| `/draft-background-visual`  | Authoring the Processing background sketches (this Skill) |
+| `/render-background-visual` | Rendering a sketch with `ace-weaver background`           |
+| `/draft-composition`        | Planning the scenes                                       |
+
+This is a living-document table — add rows as new contexts are identified.
 
 ## Arguments
 
-Argument shape: `/draft-background-visual [<amount>] [<project-folder>] [<free-form message>]`. All three positionals are optional and are disambiguated by content.
+Argument shape: `/draft-background-visual [<amount>] [<project-folder>] [<free-form message>]`. All three positionals are optional and are told apart by content.
 
-- **First Positional That Is a Pure Integer in `[1, 20]`** — Read as `<amount>`. Defaults to `5` when absent.
+- **First Positional That Is a Whole Number From 1 to 20** — Read as `<amount>`, the number of sketches. Defaults to 5.
 - **First Positional That Is an `ace-weaver` Project Folder** — Read as `<project-folder>`, the folder holding `public/project.json`, as a full path or the folder name, such as `30-2000-01-01-padel-north-court-group-session`.
-- **Everything Else, Joined With Spaces** — Read as `<free-form message>`.
+- **Everything Else, Joined With Spaces** — Read as `<free-form message>`: color cues, and family wishes such as "no shaders" or "paper only".
 
 Valid invocations:
 
-- `/draft-background-visual` — 5 outputs, no project, no message; pure-random palette per output (see "Palette When No Project Folder")
-- `/draft-background-visual 3` — 3 outputs, no project, no message; pure-random palette per output
-- `/draft-background-visual 30-2000-01-01-padel-north-court-group-session` — 5 outputs, palette sampled from the project's action clips, no message
-- `/draft-background-visual "warm beige nature"` — 5 outputs, palette derived from message keywords, no project
-- `/draft-background-visual 5 30-2000-01-01-padel-north-court-group-session "more tennis-colored, less neon"` — Full triple
+- `/draft-background-visual 30-2000-01-01-padel-north-court-group-session` — 5 sketches, with a palette sampled from the project's clips
+- `/draft-background-visual 3 "warm autumn forest"` — 3 sketches, with a palette built from the message, and no project
+- `/draft-background-visual 5 30-2000-01-01-padel-north-court-group-session "more tennis-colored, less neon"` — The message overrides the sampled palette
 
-## Paths
+## Output Artifacts
 
-- **Sketch Home** — `<project>/public/backgrounds/recipe/<sketch-folder>/`.
-  - Each sketch is its own folder holding `<sketch-folder>.pde`, because Processing requires the file to match its folder.
-  - Shader outputs add a `data/<sketch-folder>.glsl` sibling file.
-- **Starter Sketches** — Every sketch folder in `starter/visual/` of the `ace-weaver` folder, one or more per finished project. `/wrap-video` copies each one there, unchanged, so each one already loops seamlessly and reads the headless variables. Copy the one closest in family and motif when a skeleton below isn't enough. Git ignores `starter/`, so a fresh install has none, and the skeletons below are then the only source.
-  - **Finding the Folder** — `"$(dirname "$(readlink -f "$(command -v ace-weaver)")")/starter/visual"`. The path resolves through the `ace-weaver` command, so it works from a session in a project folder too.
-- **The Project's FFmpeg** — `<project>/remotion/node_modules/ffmpeg-static/ffmpeg`, installed with the project's packages.
+Files, in `<project>/public/backgrounds/recipe/<sketch-folder>/`:
 
-## Output Naming Convention
+- **`<sketch-folder>.pde`** — The Processing sketch. `/render-background-visual` renders it with `ace-weaver background`.
+- **`data/<sketch-folder>.glsl`** — The fragment shader, for a shader-family sketch only.
 
-- **Folder** — `<family>_<motif>_<palette-descriptor>_portrait/`, snake_case, with no date prefix. Processing turns the folder name into a Java class name, which can't hold a hyphen or start with a digit.
-- **Main File** — `<family>_<motif>_<palette-descriptor>_portrait.pde`; the filename matches the folder name verbatim, per the Java identifier rule.
-- **Shader Extra File** — `data/<family>_<motif>_<palette-descriptor>_portrait.glsl`, for shader-family outputs only.
-- **`<family>`** — One of `paper`, `floodlight`, `shader`.
-- **`<motif>`** — A short geometry noun, kebab converted to snake_case — `dots_ripple`, `isolines_drift`, `truchet_quarter_arcs`, `hex_pulse`, `grid_pulse`, `chevron_drift`, `voronoi_breathing`, `ember_drift`, `bayer_wave`. Pick from the catalog below or invent a new one.
-- **`<palette-descriptor>`** — A 1-3-token snake_case string derived from the dominant sampled hue or from the message — `cool_midnight`, `cool_mist`, `tennis_dusk`, `squash_warm`, `court_neon`, `sodium_court`, `forest_chalk`. Never a venue, a project number, or a date, because a finished sketch may be copied into these Skills as the next starter, and `ace-weaver` is public.
-  - For a pure-random palette (no project, no message), pick a generic descriptor such as `random_<adjective>` (`random_dusk`, `random_indigo`).
-- **Length Cap** — The folder name stays under 50 characters, so the full path stays short on every system. Truncate `<motif>` first when needed.
+Naming:
 
-## Family Catalog
+- **The Folder Takes Family, Motif, and Palette** — `<family>_<motif>_<palette-descriptor>_portrait/`, in snake_case with no date. Processing turns the folder name into a Java class name, which can't hold a hyphen or start with a digit, and the `.pde` file takes the same name.
+- **`<family>`** — `paper`, `floodlight`, or `shader`.
+- **`<motif>`** — A short geometry noun, such as `dots_ripple`, `isolines_drift`, `hex_pulse`, `chevron_drift`, or `bayer_wave`.
+- **`<palette-descriptor>`** — 1 to 3 snake_case words from the dominant color or the message, such as `cool_midnight`, `tennis_dusk`, or `sodium_court`. A palette without a project or a color cue takes `random_<adjective>`, such as `random_indigo`.
+- **The Render Takes the Sketch's Name** — `paper_dots_ripple_cool_midnight_portrait/` renders to `paper_dots_ripple_cool_midnight_portrait.mp4`. `ace-weaver background` names it so by default.
+- **At Most 50 Characters** — Shorten `<motif>` first.
 
-Three families are in production use, inlined here from sketches that shipped.
+## Guard Rails
 
-- **Default Rotation** — Each invocation rotates through `[paper, floodlight, shader]` in order, so a 5-output run yields 2 paper + 2 floodlight + 1 shader.
-- **Message Excludes a Family** ("no shaders", "paper-only") — Restrict the rotation to the remaining families.
-- **Message Names a Single Family** — Emit every output in that family.
+- **Write Scope** — Write only inside the project's `public/backgrounds/recipe/`. Sampled frames go to `/tmp/draft-background-frames/`, which is scratch.
+- **Never Render** — This Skill writes source. `/render-background-visual` renders, when the operator has picked a winner.
+- **Never Commit to Git** — The operator commits when satisfied.
+- **No Overwrites** — An existing sketch is never overwritten. A taken folder name gets `_2`, then `_3`.
+- **Nothing Installed on the Host** — FFmpeg comes from the project's packages, and the median cut runs in Python with Pillow or in the `dpokidov/imagemagick:latest` image. Stop with a clear error when neither is available.
 
-### Paper Family
+## Starting Points
 
-Pattern: flat one-color ground + dot lattice (or other regular cell layout) + per-cell displacement + 4×4 Bayer ordered dither + 3-band posterize → 4-color palette (`basePaper` + `ink0`/`ink1`/`ink2`).
+### Starters
 
-Hard Rules:
+- **Where** — Every sketch folder in `starter/visual/` of the `ace-weaver` checkout, one or more per finished project. `/wrap-video` copies each one there unchanged, so each one already loops and reads the headless variables.
+- **Finding the Folder** — `"$(dirname "$(readlink -f "$(command -v ace-weaver)")")/starter/visual"`. The path resolves through the `ace-weaver` command, so it works from a session in a project folder too.
+- **Picking One** — The starter closest in family and motif, judged by its folder name and header comment. When two fit equally, take the newest folder. Keep its structure: the headless block, the loop phase, and the posterize. Change the palette and the motif math.
+- **Git Ignores `starter/`** — The starters stay on this machine, so a fresh install has none.
 
-- Flat ground, one color, no per-pixel noise on the background
-- "Alive but not directional" — use a Perlin flow field (two `noise()` samples with `+100, +100` spatial offset for decorrelated dx/dy), never a marching sine wave
-- `dotSpacing = 24` for portrait 1080×1920 — denser than the original 32 px landscape default, per the sharpness rule
-- Radius ladder `0.7 / 1.8 / 3.2` for portrait, against `0.7 / 1.6 / 2.6` for landscape, so peaks bloom slightly against tiled foregrounds
-- `levels = 3` always
+### No Starter Yet
 
-Inlined skeleton. Paste it verbatim and vary only the four `color(...)` constants and the displacement/wave-sampling math:
+A fresh install has nothing in `starter/visual/`. Start from the skeleton of the sketch's family below. Each one already loops seamlessly every `LOOP_SECONDS` and reads the headless variables `ace-weaver background` sets. Change the palette, `LOOP_SECONDS`, and the motif math. The paper and floodlight skeletons were checked with a real `ace-weaver background` render, and the step across their seam matched a step between two neighboring frames. Not verified: the shader skeleton, because the machine it was written on can't load Processing's OpenGL library.
+
+#### Paper Skeleton
+
+Flat one-color ground, a dot lattice with per-cell displacement, a 4×4 Bayer dither, and a 3-band posterize into 4 colors: `basePaper` plus `ink0` to `ink2`.
 
 ```java
 // Paper <Motif> — Portrait
 //
-// <one-line description of the motif>
+// <one-line description of the motif and the palette>
+//
+// Loops seamlessly every `LOOP_SECONDS`: every moving value is driven by the
+// phase `p`, which runs from 0 to 1, and the noise is sampled on a circle.
 //
 // Headless render mode (used by `ace-weaver background`):
 //   RENDER_FRAMES=<N>    render N frames to RENDER_OUTPUT then exit()
@@ -84,6 +95,8 @@ Inlined skeleton. Paste it verbatim and vary only the four `color(...)` constant
 // Keys (interactive mode):
 //   s / S   save current frame
 //   space   pause / resume
+
+float LOOP_SECONDS = 10.0;
 
 float dotSpacing = 24;
 int   levels     = 3;
@@ -97,12 +110,13 @@ color ink0      = color(<R>, <G>, <B>);  // small dots
 color ink1      = color(<R>, <G>, <B>);  // mid dots
 color ink2      = color(<R>, <G>, <B>);  // large dots
 
-float flowScale = 0.0035;
-float flowSpeed = 0.18;
-float flowAmp   = 6.0;
+float flowScale  = 0.0035;
+float flowRadius = 0.9;
+float flowAmp    = 6.0;
 
-float waveFreq  = <2..7>;
-float waveSpeed = <0.6..1.6>;
+// Whole cycles per loop, so the waves meet themselves at the seam
+int waveACycles = 2;
+int waveBCycles = 1;
 
 int[] bayer = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
 
@@ -134,10 +148,13 @@ void setup() {
 void draw() {
   float t;
   if (renderFrames > 0) {
-    t = (float) frameCount / renderFps;
+    t = (float) (frameCount - 1) / renderFps;
   } else {
     t = paused ? tFrozen : millis() / 1000.0;
   }
+  float p = (t % LOOP_SECONDS) / LOOP_SECONDS;
+  float ringX = flowRadius * cos(TWO_PI * p);
+  float ringY = flowRadius * sin(TWO_PI * p);
 
   background(basePaper);
 
@@ -149,29 +166,26 @@ void draw() {
       float xi = col * dotSpacing;
       float yi = row * dotSpacing;
 
-      // Directionless 2D flow displacement
-      float nX = noise(xi * flowScale,         yi * flowScale,         t * flowSpeed);
-      float nY = noise(xi * flowScale + 100.0, yi * flowScale + 100.0, t * flowSpeed);
-      float dx = (nX - 0.5) * 2.0 * flowAmp;
-      float dy = (nY - 0.5) * 2.0 * flowAmp;
-      float x = xi + dx;
-      float y = yi + dy;
+      // Directionless 2D flow, sampled on a circle so it loops
+      float nX = noise(xi * flowScale + ringX, yi * flowScale + ringY);
+      float nY = noise(xi * flowScale + 100.0 + ringX,
+                       yi * flowScale + 100.0 + ringY);
+      float x = xi + (nX - 0.5) * 2.0 * flowAmp;
+      float y = yi + (nY - 0.5) * 2.0 * flowAmp;
 
-      // Wave field, varied per motif. Must use the full [-1, 1] range
-      // BEFORE the *0.5 + 0.5 rescale, or the outer bands starve.
-      float w = sin(x * 0.013 + t * waveSpeed) * 0.6
-              + sin(y * 0.011 - t * waveSpeed * 0.8) * 0.4;
+      // Wave field, varied per motif. The weights sum to 1 before the rescale,
+      // so the outer bands light up.
+      float w = sin(x * 0.013 + TWO_PI * p * waveACycles) * 0.6
+              + sin(y * 0.011 - TWO_PI * p * waveBCycles) * 0.4;
       w = w * 0.5 + 0.5;
 
-      // Bayer threshold indexed PER LATTICE CELL (col, row) — NOT per pixel
+      // Bayer threshold indexed per lattice cell, not per pixel
       int bi = (col & 3) + (row & 3) * 4;
-      float threshold = (bayer[bi] + 0.5) / 16.0 - 0.5;
-      w += threshold / levels;
+      w += ((bayer[bi] + 0.5) / 16.0 - 0.5) / levels;
       w = constrain(w, 0, 0.9999);
 
-      // Posterize as INTEGER index (avoid float-threshold band bug)
-      int band = (int) (w * levels);
-      band = constrain(band, 0, levels - 1);
+      // Posterize as a whole-number band, never a float threshold
+      int band = constrain((int) (w * levels), 0, levels - 1);
       color ink; float rad;
       if      (band == 0) { ink = ink0; rad = dotRadiusLow;  }
       else if (band == 1) { ink = ink1; rad = dotRadiusMid;  }
@@ -200,36 +214,30 @@ void keyPressed() {
 }
 ```
 
-Vary the wave-sampling math per motif. Geometry varies; the surrounding skeleton stays.
+#### Floodlight Skeleton
 
-- `dots_ripple` — Two perpendicular sines
-- `isolines_drift` — A quantized height field with band-boundary detection
-- `truchet_quarter_arcs` — `arc()` calls per Bayer band in place of `ellipse()`
-
-### Floodlight Family
-
-Pattern: cell tessellation (square grid, hex lattice, concentric arcs, Voronoi cells, Delaunay triangles, etc.) + per-cell brightness driven by a wave-plus-noise field + 4-tier brightness ladder where the lowest tier draws nothing → 5-color palette (`cBg` + 4 active tiers `cShadow`, `cMid1`, `cMid2`, `cChalk`).
-
-Hard Rules:
-
-- Tight `smoothstep` edge — `edgeLow=0.92, edgeHigh=1.0` (8% of dynamic range) per the crisp-and-sharp rule
-- Lowest tier (`w < 0.35`) draws nothing, leaving `cBg` as negative space. This is what makes the family read as "stadium-floodlit cells over dark night"
-- Cell size on portrait 1080×1920 — roughly 24-32 px circumradius for hex, or 32-48 px for grid, so individual cells read as distinct structural units rather than a soft gradient
-- Cell tessellation must not align with the four-tile composition borders, so pick a pitch that breaks the rhythm
-
-Inlined skeleton:
+A cell tessellation whose brightness rides a wave-plus-noise field, with a 4-tier ladder whose lowest tier draws nothing, in 5 colors: `cBg` plus `cShadow`, `cMid1`, `cMid2`, and `cChalk`.
 
 ```java
 // Floodlight <Motif> — Portrait
 //
-// <one-line description>
+// <one-line description of the motif and the palette>
+//
+// Loops seamlessly every `LOOP_SECONDS`: every moving value is driven by the
+// phase `p`, which runs from 0 to 1, and the noise is sampled on a circle.
 //
 // Headless render mode (used by `ace-weaver background`):
 //   RENDER_FRAMES=<N>    render N frames to RENDER_OUTPUT then exit()
 //   RENDER_OUTPUT=<dir>  absolute destination for frame_####.png
 //   RENDER_FPS=<f>       fps for deterministic time, default 30
+//
+// Keys (interactive mode):
+//   s / S   save current frame
+//   space   pause / resume
 
-float cellSize  = <24..40>;
+float LOOP_SECONDS = 10.0;
+
+float cellSize   = 32;
 float cellShrink = 0.92;
 
 color cBg     = color(<R>, <G>, <B>);  // near-black ground
@@ -238,12 +246,13 @@ color cMid1   = color(<R>, <G>, <B>);  // dusty mid
 color cMid2   = color(<R>, <G>, <B>);  // active mid
 color cChalk  = color(<R>, <G>, <B>);  // hot peak
 
-float waveAFreq  = <4..8>;
-float waveASpeed = <0.6..1.4>;
-float waveBFreq  = <6..11>;
-float waveBSpeed = <0.8..1.6>;
-float noiseScale = 0.18;
-float noiseSpeed = 0.22;
+float waveAFreq   = 6;
+float waveBFreq   = 9;
+float noiseRadius = 0.8;
+
+// Whole cycles per loop, so the waves meet themselves at the seam
+int waveACycles = 2;
+int waveBCycles = 3;
 
 float edgeLow  = 0.92;
 float edgeHigh = 1.00;
@@ -274,10 +283,13 @@ void setup() {
 void draw() {
   float t;
   if (renderFrames > 0) {
-    t = (float) frameCount / renderFps;
+    t = (float) (frameCount - 1) / renderFps;
   } else {
     t = paused ? tFrozen : millis() / 1000.0;
   }
+  float p = (t % LOOP_SECONDS) / LOOP_SECONDS;
+  float ringX = noiseRadius * cos(TWO_PI * p);
+  float ringY = noiseRadius * sin(TWO_PI * p);
 
   background(cBg);
 
@@ -291,12 +303,11 @@ void draw() {
       float u = cx / width;
       float v = cy / height;
 
-      float waveA = sin(v * waveAFreq * TWO_PI + t * waveASpeed);
-      float waveB = sin(u * waveBFreq * TWO_PI - t * waveBSpeed);
-      float n = noise(u * 4 + t * noiseSpeed, v * 7 - t * noiseSpeed * 0.6);
+      float waveA = sin(v * waveAFreq * TWO_PI + TWO_PI * p * waveACycles);
+      float waveB = sin(u * waveBFreq * TWO_PI - TWO_PI * p * waveBCycles);
+      float n = noise(u * 4 + ringX, v * 7 + ringY);
       float w = waveA * 0.45 + waveB * 0.25 + (n - 0.5) * 1.6;
-      w = w * 0.5 + 0.5;
-      w = constrain(w, 0, 1);
+      w = constrain(w * 0.5 + 0.5, 0, 1);
 
       float hot = smoothstep(edgeLow, edgeHigh, w);
 
@@ -308,11 +319,8 @@ void draw() {
       else                 { ink = cChalk;  scale = 1.00; }
 
       fill(ink);
-      // Replace this with the motif's specific cell shape:
-      //   - rect(cx, cy, cellSize * cellShrink * scale, cellSize * cellShrink * scale)  for grid_pulse
-      //   - hex via beginShape() / vertex() / endShape()                                 for hex_pulse
-      //   - arc(cx, cy, ...) for concentric_arcs
-      //   - triangle(...) for delaunay_fracture
+      // The motif's cell shape: rect() for a grid, beginShape() and vertex()
+      // for a hex, arc() for arcs, triangle() for a fracture.
       ellipse(cx, cy, cellSize * cellShrink * scale, cellSize * cellShrink * scale);
     }
   }
@@ -326,8 +334,8 @@ void draw() {
 }
 
 float smoothstep(float edge0, float edge1, float x) {
-  float t = constrain((x - edge0) / (edge1 - edge0), 0, 1);
-  return t * t * (3 - 2 * t);
+  float k = constrain((x - edge0) / (edge1 - edge0), 0, 1);
+  return k * k * (3 - 2 * k);
 }
 
 void keyPressed() {
@@ -340,29 +348,29 @@ void keyPressed() {
 }
 ```
 
-### Shader Family
+#### Shader Skeleton
 
-Pattern: `P2D` mode + a single GLSL fragment shader at `data/<sketch-name>.glsl`. Palette lives inside the GLSL as 3-4 `vec3` constants. The `.pde` is a minimal env-var skeleton that loads the shader and pipes time + resolution uniforms.
-
-Hard Rules:
-
-- `highp` precision for distance math, per the crisp-and-sharp rule
-- Wave must reach the full `[-1, 1]` range before the `*0.5 + 0.5` rescale, or the shadow and highlight bands starve
-- Posterize as an integer index, not a float threshold, or the top band routes into the middle
-- Bayer dither computed on the low-res `px / pixelSize` grid, not on raw `gl_FragCoord`. Otherwise every chunky pixel contains a full 4×4 Bayer tile internally and the dither hides
-- Aspect-correct the warp/sample coordinate by `p.x *= resolution.x / resolution.y` before any field math, or the field is horizontally stretched on portrait
-
-Inlined `.pde` skeleton:
+`P2D` mode and one GLSL fragment shader in `data/<sketch-folder>.glsl`, with the palette as 3 `vec3` constants. The `.pde` loads the shader and passes the loop phase and the resolution.
 
 ```java
 // Shader <Motif> — Portrait
 //
-// <one-line description>. Pattern lives in data/<sketch-name>.glsl.
+// <one-line description of the motif and the palette>. The pattern lives in
+// data/<sketch-folder>.glsl.
+//
+// Loops seamlessly every `LOOP_SECONDS`: the shader is driven only by the
+// phase `p`, which runs from 0 to 1.
 //
 // Headless render mode (used by `ace-weaver background`):
 //   RENDER_FRAMES=<N>    render N frames to RENDER_OUTPUT then exit()
 //   RENDER_OUTPUT=<dir>  absolute destination for frame_####.png
 //   RENDER_FPS=<f>       fps for deterministic time, default 30
+//
+// Keys (interactive mode):
+//   s / S   save current frame
+//   space   pause / resume
+
+float LOOP_SECONDS = 10.0;
 
 PShader sh;
 boolean paused = false;
@@ -374,7 +382,7 @@ float renderFps = 30.0;
 void setup() {
   size(1080, 1920, P2D);
   noStroke();
-  sh = loadShader("<sketch-name>.glsl");
+  sh = loadShader("<sketch-folder>.glsl");
 
   String envFrames = System.getenv("RENDER_FRAMES");
   String envOutput = System.getenv("RENDER_OUTPUT");
@@ -392,12 +400,13 @@ void setup() {
 void draw() {
   float t;
   if (renderFrames > 0) {
-    t = (float) frameCount / renderFps;
+    t = (float) (frameCount - 1) / renderFps;
   } else {
     t = paused ? tFrozen : millis() / 1000.0;
   }
+  float p = (t % LOOP_SECONDS) / LOOP_SECONDS;
 
-  sh.set("time", t);
+  sh.set("phase", p);
   sh.set("resolution", float(width), float(height));
   shader(sh);
   rect(0, 0, width, height);
@@ -420,19 +429,19 @@ void keyPressed() {
 }
 ```
 
-Inlined GLSL skeleton (`data/<sketch-name>.glsl`) — Bayer dither + plane-wave + 3-band posterize:
-
 ```glsl
 #ifdef GL_ES
 precision highp float;
 #endif
 
-uniform float time;
+uniform float phase;
 uniform vec2  resolution;
 
-// Three-color palette, varied per output. Keep luminance gaps comparable;
-// for dark palettes, compensate tight luminance with wide hue separation.
-const vec3 c1 = vec3(<R>, <G>, <B>);   // shadow / lowest band
+const float TAU = 6.28318530718;
+
+// Three-color palette, varied per sketch. Keep the luminance gaps even; a
+// dark palette makes up for tight luminance with wide hue separation.
+const vec3 c1 = vec3(<R>, <G>, <B>);   // shadow, the lowest band
 const vec3 c2 = vec3(<R>, <G>, <B>);   // mid
 const vec3 c3 = vec3(<R>, <G>, <B>);   // highlight
 
@@ -451,269 +460,158 @@ void main() {
   vec2 px = floor(gl_FragCoord.xy / pixelSize) * pixelSize;
   vec2 uv = px / resolution.xy;
 
-  // Aspect-correct so the field is isotropic on portrait
+  // Aspect-correct so the field is even on portrait
   vec2 p = uv;
   p.x *= resolution.x / resolution.y;
 
-  // Domain warp: directionless drift instead of a marching wave
-  float tw = time * 0.35;
+  // Domain warp. Every phase term is a whole number of turns, so the last
+  // frame meets the first.
+  float tw = TAU * phase;
   vec2 warp = vec2(
-    sin(p.y * 2.2 * 1.3 + tw * 1.1) + cos(p.x * 2.2 * 0.9 - tw * 0.7),
-    cos(p.x * 2.2 * 1.1 - tw * 0.9) + sin(p.y * 2.2 * 0.7 + tw * 0.6)
+    sin(p.y * 2.86 + tw) + cos(p.x * 1.98 - tw),
+    cos(p.x * 2.42 - tw) + sin(p.y * 1.54 + 2.0 * tw)
   ) * 0.18;
   vec2 q = p + warp;
 
-  // Plane-wave interference. Weights MUST sum to 1.0 so the wave reaches
-  // the full [-1, 1] range before rescale.
-  float w = sin(q.x * 12.0 + q.y * 9.0 + time * 1.5) * 0.6
-          + sin(q.x * 6.0 - q.y * 15.0 + time * 0.8) * 0.4;
+  // Plane-wave interference. The weights sum to 1, so the wave reaches the
+  // full [-1, 1] range before the rescale.
+  float w = sin(q.x * 12.0 + q.y * 9.0 + 2.0 * tw) * 0.6
+          + sin(q.x * 6.0 - q.y * 15.0 + tw) * 0.4;
   w = w * 0.5 + 0.5;
 
-  // Bayer indexed on the low-res grid (NOT raw gl_FragCoord)
+  // Bayer indexed on the low-resolution grid, not on raw gl_FragCoord
   vec2 bp = mod(px / pixelSize, 4.0);
   int bi = int(bp.x) + int(bp.y) * 4;
-  float threshold = (bayer[bi] + 0.5) / 16.0 - 0.5;
-  w += threshold / levels;
+  w += ((bayer[bi] + 0.5) / 16.0 - 0.5) / levels;
   w = clamp(w, 0.0, 0.9999);
 
-  // Integer-band posterize (NOT float-threshold)
-  int band = int(floor(w * levels + 0.5));
-  band = clamp(band, 0, int(levels) - 1);
+  // Posterize as a whole-number band, never a float threshold
+  int band = clamp(int(floor(w * levels + 0.5)), 0, int(levels) - 1);
 
   vec3 color = (band == 0) ? c1 : (band == 1) ? c2 : c3;
   gl_FragColor = vec4(color, 1.0);
 }
 ```
 
-## Palette Extraction
+### Another Source
 
-When `<project-folder>` is supplied, derive the palette from the project's action-clip footage.
+A sketch the operator names, such as one in an earlier project's `public/backgrounds/recipe/`.
 
-### Step A: Enumerate Action Clips
+## Processing Rules
 
-- List every video and image directly in `public/clips/`, but never a `-last.png`, which is a held frame of a video. `public/clips/unused/` holds parked clips, so it is skipped.
-- Skip a clip whose primary shot type, the first after the fit in its name, is `b-roll`, because b-roll isn't the court the background sits behind.
-- Skip zero-byte or unreadable files.
-- Fall back to the no-folder mode (pure-random palette) when fewer than 3 action clips remain.
+### Families
 
-### Step B: Frame Sample
+| Family     | Colors | Rules                                                                                                                                                                                                                                                     |
+| ---------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Paper      | 4      | One flat ground color with no grain. Flow from two `noise()` samples offset by `+100, +100`, never a marching sine. `dotSpacing = 24`, radii `0.7 / 1.8 / 3.2`, and `levels = 3`.                                                                         |
+| Floodlight | 5      | A tight `smoothstep` edge, `0.92` to `1.0`. The lowest tier, `w < 0.35`, draws nothing, so `cBg` shows as night between lit cells. Cells of about 24 to 32 px for a hex or 32 to 48 px for a grid, at a pitch that doesn't line up with the tile borders. |
+| Shader     | 3      | `highp` precision, the aspect correction before any field math, and the Bayer dither on the low-resolution grid.                                                                                                                                          |
 
-- Sample 3 frames per video or animated image, at 5%, 50%, and 95% of its length, and 1 frame per still image, the image itself.
-- Use the project's FFmpeg, so nothing is installed on the host.
-- The project's FFmpeg can't read an animated WebP, so skip an animated WebP when sampling.
-- Cap the total at 60 frames: when the action set holds more than 20 clips, sample 20 of them evenly.
+This is a living-document table — add rows as new contexts are identified.
 
-```bash
-FFMPEG="<project>/remotion/node_modules/ffmpeg-static/ffmpeg"
-mkdir -p /tmp/draft-background-frames
-# For each clip, read its length:
-"$FFMPEG" -nostdin -i "<clip>" 2>&1 | awk '/Duration:/ {gsub(/,/,"",$2); print $2}' | head -1
-# Convert HH:MM:SS.ss to seconds, then for each of the 3 timestamps:
-"$FFMPEG" -nostdin -y -ss "<ts>" -i "<clip>" -frames:v 1 -q:v 4 -vf "scale=320:-1" \
-  /tmp/draft-background-frames/<clip-stem>_<ts-pct>.jpg
-```
+- **The Rotation** — The sketches go through `[paper, floodlight, shader]` in order, so 5 sketches are 2 paper, 2 floodlight, and 1 shader. "paper only" makes every sketch paper, "no shaders" rotates `[paper, floodlight]`, and "give me a shader" includes at least one.
+- **Motifs** — Paper: `dots_ripple`, `isolines_drift`, `truchet_quarter_arcs`, `ink_breath`, `strokes_flow_field`. Floodlight: `grid_pulse`, `hex_pulse`, `concentric_arcs`, `chevron_drift`, `delaunay_fracture`, `hatch_lines`. Shader: `bayer_wave`, `domain_warp`, `voronoi_breathing`, `ember_drift`. Invent one when none fits, and never repeat a motif in one run.
+- **Crisp and Sharp** — Tight edges, dense cells, and bright enough colors to read behind the tiles. A soft or hazy result is wrong.
 
-Frames are scaled to 320 px wide, because palette extraction doesn't need full resolution, and 320 px keeps the median-cut step fast.
+### Palette
 
-### Step C: Median-Cut Quantization
+- **Which Source** — The message overrides the clips. A message with color cues, such as "warmer" or "cool steel", builds the palette from those words and skips the sampling. Otherwise a project's clips are sampled. With neither, each sketch gets its own random palette.
+- **Which Clips** — Every video and image directly in `public/clips/`, never a `-last.png` and never `public/clips/unused/`. Skip a clip whose first shot type is `b-roll`, and skip an empty or unreadable file. Fewer than 3 clips left means a random palette, with a one-line warning.
+- **Sampling** — 3 frames per video or animated image, at 5%, 50%, and 95% of its length, and 1 per still. Skip an animated WebP, which the project's FFmpeg can't read. At most 60 frames: past 20 clips, sample 20 evenly. Each frame is scaled to 320 px wide.
 
-Quantize the sampled frames down to the family's palette size.
+  ```bash
+  FFMPEG="<project>/remotion/node_modules/ffmpeg-static/ffmpeg"
+  mkdir -p /tmp/draft-background-frames
+  # For each clip, read its length:
+  "$FFMPEG" -nostdin -i "<clip>" 2>&1 | awk '/Duration:/ {gsub(/,/,"",$2); print $2}' | head -1
+  # Convert HH:MM:SS.ss to seconds, then for each of the 3 timestamps:
+  "$FFMPEG" -nostdin -y -ss "<ts>" -i "<clip>" -frames:v 1 -q:v 4 -vf "scale=320:-1" \
+    /tmp/draft-background-frames/<clip-stem>_<ts-pct>.jpg
+  ```
 
-- **Algorithm** — Inline median cut in pure Python (stdlib + Pillow only, no scikit-learn).
-- **Not FFmpeg** — FFmpeg has no median-cut quantizer, so the frames go to Python or ImageMagick.
-- **Preferred Route** — Run on the host when Python and Pillow are available.
-- **Container Route** — Use a separate container carrying Python + Pillow.
-- **ImageMagick Route** — Shell out to ImageMagick's built-in median-cut quantizer.
+- **Median Cut** — Quantize the frames to the family's color count with Python and Pillow, or with ImageMagick in its image:
 
-```bash
-# ImageMagick path, preferred when available, in one container layer:
-docker run --rm -v /tmp/draft-background-frames:/in \
-  dpokidov/imagemagick:latest \
-  convert /in/*.jpg +append -resize 1024x256\! \
-          -colors <N> -unique-colors txt:- > /tmp/draft-background-palette.txt
-```
+  ```bash
+  docker run --rm -v /tmp/draft-background-frames:/in \
+    dpokidov/imagemagick:latest \
+    convert /in/*.jpg +append -resize 1024x256\! \
+            -colors <N> -unique-colors txt:- > /tmp/draft-background-palette.txt
+  ```
 
-`<N>` is 4 for paper, 5 for floodlight, and 3 for shader, per the family-appropriate palette size. Output is a list of RGB tuples. Read them into the skill, then assign them to the family's palette slots.
+- **Slot Order, by Luminance** — Paper: the lightest is `basePaper` and the rest, darkest first, are `ink0` to `ink2`; reverse it for a light-on-dark "midnight" look. Floodlight: the darkest is `cBg` and the rest go up the ladder. Shader: `c1` to `c3`, darkest first.
+- **The Gap Check** — Luminance is `0.299*R + 0.587*G + 0.114*B`. Re-roll when two neighboring slots are less than 0.04 apart and within 30° of hue, because such a palette collapses into fewer bands. A dark palette, at most 0.3 luminance, needs its two lighter slots in different hue families. Stop with a clear error after 3 failed re-rolls.
+- **A Random Palette** — Hues at least 30° apart, with luminance spread evenly from 0.05 to 0.95, and the same gap check.
 
-- **Paper** — Sort by luminance ascending. Lightest → `basePaper`; the remaining three, darkest → middle → second-lightest, become `ink0`/`ink1`/`ink2`.
-  - This is the dark-on-light "mist" inversion strategy by default, for crisp daylight reading.
-  - For light-on-dark "midnight", reverse it: darkest → `basePaper`, then ladder lightest to darkest as inks.
-- **Floodlight** — Sort by luminance ascending. Darkest → `cBg`; the remaining four → `cShadow`/`cMid1`/`cMid2`/`cChalk` in luminance order.
-- **Shader** — Sort by luminance ascending → `c1`/`c2`/`c3`.
+## Seamless Loop
 
-### Step D: Crisp-and-Sharp Validation
+**Every sketch is one loop of exactly `LOOP_SECONDS`**, the deliverable's length rounded up to the next whole 10 s: a 74.1 s deliverable gets 80 s. The Kit repeats the background under the whole composition, so a seam would show as a jump.
 
-Run a luminance-gap check after assignment.
-
-- Compute luminance of each palette slot (`0.299*R + 0.587*G + 0.114*B`).
-- Compute adjacent-slot luminance gaps.
-- Reject the palette and re-roll the sample frames when the smallest gap is `< 0.04` and the two adjacent slots sit within 30° hue of each other, because such a palette collapses to fewer bands.
-- For dark palettes (max luminance `< 0.3`), require the two non-darkest bands to sit in different hue families, per the deep-dive's "compensate tight luminance with wide hue separation" rule.
-
-### Step E: Palette-Descriptor Naming
-
-Derive a 1-3-token snake_case `<palette-descriptor>` from the dominant non-ground color.
-
-- **Dominant Hue → Noun** — `amber`, `forest`, `dusk`, `indigo`, `chalk`, `sodium`, `cool`
-- **Dominant Luminance → Adjective** — `midnight`, `mist`, `warm`, `dusk`, `noon`
-- **Optional Sport Hint From the Project Slug** — `squash`, `padel`, `tennis`. Never the venue.
-
-Examples: `tennis_dusk`, `squash_warm`, `cool_midnight`, `sodium_court`, `forest_chalk`, `random_indigo`.
-
-## Palette When No Project Folder
-
-When `<project-folder>` is omitted and the message carries no usable color cue, generate a fully-random palette per output inside the crisp-and-sharp envelope.
-
-- Pick `N` random hues with at least 30° separation between any two.
-- Assign luminance per slot so the slots land roughly equally spaced across `[0.05, 0.95]`.
-- Run the same Step D validation; re-roll on failure.
-- Use `random_<adjective>` as the palette descriptor (`random_dusk`, `random_indigo`).
-
-When `<project-folder>` is omitted but the message carries color cues ("warm beige", "tennis green", "cool steel"), parse the message for color words and seed the random palette around the named anchors. Fall back to pure-random when no color words are recognized.
-
-## Palette When Both Are Supplied
-
-- **Locked Precedence** — The message overrides the clip palette.
-- **Message Specifies Colors** ("more tennis-colored", "warmer", "cool steel") — Skip the Docker frame-sampling step entirely and use the message-driven palette path.
-- **Message Absent or Carrying No Color Cue** — Use the clip-sampling path.
-
-## Family-Selection Rule
-
-For `amount = N`, rotate through `[paper, floodlight, shader]` in order, repeating the cycle:
-
-- N=1 → `[paper]`
-- N=2 → `[paper, floodlight]`
-- N=3 → `[paper, floodlight, shader]`
-- N=4 → `[paper, floodlight, shader, paper]`
-- N=5 → `[paper, floodlight, shader, paper, floodlight]`
-
-Restrict the rotation when the message names or excludes a family:
-
-- "paper-style", "paper only" → all N outputs are paper
-- "no shaders" → rotate `[paper, floodlight]`
-- "give me a shader" → at least one shader appears
+- **One Phase** — Every moving value is driven by `p = (t % LOOP_SECONDS) / LOOP_SECONDS`, which runs from 0 to 1. The skeletons do this already.
+- **Whole Cycles per Loop** — Motion is `sin(TWO_PI * p * k)` or `cos(TWO_PI * p * k)` with a whole-number `k`. A speed that isn't a whole number of cycles per loop breaks the seam.
+- **Noise on a Circle** — Noise is sampled at `(x + r * cos(TWO_PI * p), y + r * sin(TWO_PI * p))`, never at a time that grows, so `p = 1` lands on the same noise as `p = 0`. A shader takes `p` as its `phase` uniform.
+- **The Check** — Frame 0 and the frame at `LOOP_SECONDS` look the same.
 
 ## Known Pitfalls
 
-Found while authoring earlier sketches. Fresh-from-scratch authoring re-exposes these. The skeletons above already encode the fixes, so don't undo them when adapting the wave/displacement math.
+Found while authoring earlier sketches. The skeletons already avoid them, so don't undo the fixes when changing the motif math.
 
-- **Float-Threshold Band Bug** — `if (w < 0.6667)` mis-routes the top band into the middle in single-precision GLSL. Always use `int band = int(floor(w * levels + 0.5))` instead.
-- **Wave Range Starvation** — `1.0 * sin(A) + 0.5 * sin(B)` followed by `w * 0.25 + 0.5` confines `w` to `[0.125, 0.875]`, so the outer bands never light up. Weights must sum to 1.0 before the `*0.5 + 0.5` rescale.
-- **Bayer Shimmer** — Indexing the dither matrix per pixel position, instead of per lattice cell (`col & 3, row & 3`), makes the dither pattern shimmer instead of traveling coherently with the lattice.
-- **Aspect Distortion on Portrait** — A raw `uv` fed into the warp sines produces a horizontally-stretched field on 1080×1920. Always apply `p.x *= resolution.x / resolution.y` before the field math.
-- **Two `noise()` Instances Are Not Independent** — `noiseSeed()` is global. Use the `+100, +100` spatial-offset trick, never two separately-seeded noise fields.
-- **Ground Texture Passes Are Forbidden in the Paper Family** — Per-pixel `random()` grain or a wide `noise()` blob overlay competes with the dot lattice and slows the sketch from <16 ms/frame to ~200 ms/frame. The background must be a single flat `background(color)` call.
-- **`<Freeze>` Does Not Work for Held Last Frames** — A Remotion-side pitfall, not a Processing one, and irrelevant to this skill. Recorded here only to prevent mis-applying it.
+- **Float-Threshold Bands** — `if (w < 0.6667)` sends the top band into the middle in single-precision GLSL. Posterize with `int band = int(floor(w * levels + 0.5))`.
+- **Starved Outer Bands** — `1.0 * sin(A) + 0.5 * sin(B)` then `w * 0.25 + 0.5` keeps `w` inside 0.125 to 0.875, so the outer bands never light up. The weights sum to 1 before the `* 0.5 + 0.5` rescale.
+- **Bayer Shimmer** — Indexing the dither by pixel, not by lattice cell (`col & 3`, `row & 3`), makes the pattern shimmer instead of moving with the lattice.
+- **Stretched Field on Portrait** — A raw `uv` in the warp stretches the field sideways at 1080×1920. Apply `p.x *= resolution.x / resolution.y` first.
+- **Two Noise Fields That Match** — `noiseSeed()` is global. Offset the second sample by `+100, +100` instead of seeding a second field.
+- **Grain on the Paper Ground** — Per-pixel `random()` or a wide `noise()` overlay fights the lattice and slows a frame from under 16 ms to about 200 ms. The ground is one `background(color)` call.
+- **Time-Driven Motion** — `t * speed` in a wave or in `noise()` never repeats, so the loop jumps at the seam. Drive motion by `p`.
 
 ## Execution
 
-### 1. Parse Arguments
+### Step 1 — Resolve Inputs
 
-Apply the disambiguation rule — integer → amount, existing folder path → project, everything else → message. Compute `amount` (default 5), `project_folder` (may be null), and `message` (may be empty).
+Resolve the amount, the project, and the message, per "Arguments". Ask the operator whenever an input is unclear.
 
-### 2. Resolve the Palette Path
+### Step 2 — Pick a Starting Point
 
-- **`message` Carries Color Cues** — Message-driven palette path; skip frame sampling.
-- **Otherwise, `project_folder` Is Set** — Clip-sampling palette path.
-- **Otherwise** — No-reference random palette path.
+Decide the family of each sketch by the rotation in "Processing Rules". For each one, take the closest starter, per "Starters". With none, take the family's skeleton in "No Starter Yet". Take another source only when the operator names one.
 
-### 3. Decide the Family Rotation
+### Step 3 — Write the Files
 
-Apply the family-selection rule against `amount` and any family hints in `message`.
+For each sketch, in rotation order:
 
-### 4. Sample Frames (Clip-Sampling Path Only)
+1. Build the palette per "Palette", with the family's color count, and run the gap check.
+2. Pick a motif, and name the folder per "Output Artifacts".
+3. Write `<sketch-folder>.pde`, plus `data/<sketch-folder>.glsl` for a shader, from the starting point with the palette and the motif math filled in.
 
-Run Step A (enumerate action clips), then Step B (Docker FFmpeg sample) into `/tmp/draft-background-frames/`. When fewer than 3 clips survive enumeration, fall back to the no-reference random palette and emit a one-line warning.
+### Step 4 — Check the Loop
 
-### 5. Per-Output Authoring Loop
+Walk each sketch against "Seamless Loop" and "Known Pitfalls": `LOOP_SECONDS` set to the rounded deliverable length, every moving value driven by `p`, whole cycles, and noise on a circle.
 
-For each of the `amount` outputs, in family-rotation order:
+### Step 5 — Report
 
-1. Pick a motif from the family's catalog, and avoid repeating a motif within the same invocation.
-   - **Paper** — `dots_ripple`, `isolines_drift`, `truchet_quarter_arcs`, `ink_breath`, `riso_misregister`, `strokes_flow_field`, or invent one.
-   - **Floodlight** — `grid_pulse`, `hex_pulse`, `concentric_arcs`, `chevron_drift`, `delaunay_fracture`, `halftone_radial`, `hatch_lines`, `isometric_brick`, `marching_streamlines`, or invent one.
-   - **Shader** — `bayer_wave`, `domain_warp`, `voronoi_breathing`, `ember_drift`, or invent one.
-2. Run the palette-extraction step at the family-appropriate `N` — 4 for paper, 5 for floodlight, 3 for shader. Use median cut on the sampled frames for the clip-sampling path, message-driven colors for the message path, and random generation for the no-reference path.
-3. Run the Step D validation; re-roll on failure, up to 3 re-rolls, then abort with a clear error if it never validates.
-4. Derive `<palette-descriptor>` per Step E.
-5. Compose the final folder name `<family>_<motif>_<palette-descriptor>_portrait`; truncate `<motif>` to fit when the name exceeds 50 characters.
-6. Check for collision — when `<project>/public/backgrounds/recipe/<final-name>/` exists, append `_2`, `_3`, … until a free slot is found.
-7. Create the folder and write the `.pde`, plus `data/<final-name>.glsl` for shader outputs, by filling the inlined skeleton with the chosen palette and motif math.
-8. Make the motif loop seamlessly, per "Seamless Loop and Render Length" below.
-
-## Seamless Loop and Render Length
-
-**Every background's last frame flows into its first.** The Kit loops the background under the whole composition, so a seam would show as a jump.
-
-- **Render Length** — The deliverable's length rounded up to the next whole 10 s. A 74.1 s deliverable gets an 80 s background.
-- **One Loop Period per File** — Declare `LOOP_SECONDS` in the sketch, equal to the render length, and drive every moving value from the phase `p = (t % LOOP_SECONDS) / LOOP_SECONDS`, which runs from 0 to 1.
-- **Periodic Motion Only** — Use `sin(TWO_PI * p * k)` and `cos(TWO_PI * p * k)` with a whole-number `k`. A drift speed that isn't a whole number of cycles per loop breaks the seam.
-- **Noise Loops on a Circle** — Sample noise at `(cx + r * cos(TWO_PI * p), cy + r * sin(TWO_PI * p))` rather than at a time value that grows, so `p = 1` lands on the same noise as `p = 0`. In a shader, pass `p` as a uniform and apply the same circle.
-- **The Check** — Frame 0 and the frame at `LOOP_SECONDS` must look the same.
+Report per "Report Findings".
 
 ## Report Findings
 
-Show a table with one row per output:
+Print one row per sketch, with its folder, family, motif, palette, and starting point, so the operator can pick a winner and run `/render-background-visual` at once:
 
 ```markdown
-| # | Folder | Family | Motif | Palette Descriptor | Notes |
-| - | ------ | ------ | ----- | ------------------ | ----- |
+| # | Folder | Family | Motif | Palette | Starting Point |
+| - | ------ | ------ | ----- | ------- | -------------- |
 ```
 
-Close with the next step: `/render-background-visual` renders the chosen candidate with `cd <project> && ace-weaver background public/backgrounds/recipe/<chosen-folder>`. The operator deletes the rejected sketches at their leisure.
+## Worked Example
 
-## Rules Baked In
+Operator: `/draft-background-visual 3 30-2000-01-01-padel-north-court-group-session`
 
-- **No Symlinks Anywhere** — Every sketch folder is a real folder containing real files.
-- **Nothing Installed on the Host** — FFmpeg comes from the project's packages, and the median cut runs in Python with Pillow or in the `dpokidov/imagemagick:latest` image. Stop with a clear error when neither is available, rather than installing a package.
-- **Never Render** — This Skill is the authoring step. `/render-background-visual` renders, when the operator picks a winner.
-- **Never Commit to Git** — The operator commits when satisfied.
-- **Each `.pde` Filename Must Equal Its Containing Folder Name** — Processing turns both into one Java class name.
-- **No `.png`, No `.mp4`, No Rendered Output** — The output set is exactly N `<sketch>.pde` files, plus N `data/<sketch>.glsl` files for shader outputs.
-- **Maximum Folder Name Length: 50 Characters** — Truncate the motif token first.
-- **Every Sketch Loops Seamlessly** — Per "Seamless Loop and Render Length" above.
-
-## Idempotency and Re-Run Behaviour
-
-- **Different Outputs on Every Run** — Identical arguments still produce different outputs, because palette extraction isn't seeded, and motif selection within a family is randomized even though the family rotation is fixed.
-- **No Overwrites** — Existing sketches in `public/backgrounds/recipe/` are never overwritten; collisions resolve by a `_2`/`_3` suffix.
-- **Scratch Frames** — Frame samples in `/tmp/draft-background-frames/` are scratch: safe to delete between runs, and never committed.
-
-## Worked Examples
-
-### Example 1: A Padel Project
-
-User: `/draft-background-visual 30-2000-01-01-padel-north-court-group-session`
-
-The skill samples 3 frames each from the forehand, backhand, serve, rally, and overhead clips in `public/clips/`, with b-roll excluded. Median cut quantizes the resulting ~60 frames into a 5-color floodlight palette, a 4-color paper palette, and a 3-color shader palette. It then authors 5 fresh sketches:
-
-1. `paper_isolines_drift_court_indigo_portrait/` — 4-color paper, blue-leaning palette derived from the indoor blue padel-court footage
-2. `floodlight_hex_pulse_court_indigo_portrait/` — 5-color floodlight, same palette family
-3. `shader_domain_warp_court_indigo_portrait/` plus `shader_domain_warp_court_indigo_portrait/data/...glsl` — 3-color shader
-4. `paper_truchet_quarter_arcs_court_indigo_portrait/` — 4-color paper, motif rotated
-5. `floodlight_concentric_arcs_court_indigo_portrait/` — 5-color floodlight, motif rotated
-
-### Example 2: No Project, Message Only
-
-User: `/draft-background-visual 3 "warm autumn forest"`
-
-The skill skips frame sampling and parses "warm", "autumn", and "forest" as palette anchors. It then authors 3 fresh sketches:
-
-1. `paper_dots_ripple_autumn_warm_portrait/`
-2. `floodlight_grid_pulse_forest_warm_portrait/`
-3. `shader_bayer_wave_autumn_dusk_portrait/`
-
-### Example 3: No Project, No Message
-
-User: `/draft-background-visual`
-
-The skill generates a fully-random crisp-and-sharp palette per output and authors 5 fresh sketches with `random_<adjective>` palette descriptors. Each palette is independent of the others, so the 5 outputs share no color theme.
+1. The project resolves, with a 74.1 s deliverable, so `LOOP_SECONDS` is 80. The message is empty, so the clips are sampled.
+2. The rotation gives paper, floodlight, and shader. `starter/visual/` holds one paper starter, so the paper sketch starts from it, and the other two from their skeletons.
+3. 54 frames from 18 action clips give a blue court palette, named `court_indigo`.
+4. `paper_isolines_drift_court_indigo_portrait/`, `floodlight_hex_pulse_court_indigo_portrait/`, and `shader_domain_warp_court_indigo_portrait/` with its `data/` shader are written.
+5. The report lists the three, ready for the operator's pick.
 
 ## Out of Scope
 
-- **Rendering Any Sketch to mp4** — `/render-background-visual`, which runs `ace-weaver background`. This Skill authors `.pde` source and renders nothing.
-- **Generating Audio Beds** — That is `/draft-background-sound` plus `/render-background-sound`.
-- **Authoring Sketches at Non-Portrait Resolutions** — This skill always emits `size(1080, 1920)`. Write landscape or square sketches by hand, or extend the skill later.
-- **Modifying or Refactoring Existing Sketches** — The skill only creates new sketches at fresh folder names.
-- **Color-Grading Existing Video Footage** — That happens in DaVinci Resolve, before the clips reach `public/clips/`.
-- **Selecting a Winner From the N Candidates** — Operator judgement; the skill produces options, not picks.
+- **Rendering a Sketch** — `/render-background-visual` owns the render half.
+- **Authoring the Bed or Planning Scenes** — The sibling Skills in the Family table above.
+- **Changing an Existing Sketch in Place** — The Skill writes a new sketch at a free name.
+- **A Sketch That Isn't Portrait** — Every skeleton is `size(1080, 1920)`.
+- **Picking the Winner** — The operator's judgement; the Skill offers options.
