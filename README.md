@@ -23,6 +23,7 @@ This is a fixed table — don't add rows.
 - **0.2.0 Was Breaking** — Clip names gained the mandatory anchor and fit, and the scene file the required `fit` key. Up to 0.3.0, `ace-weaver fix` brought a 0.1.0 project up to date.
 - **0.2.1 Added Image Clips** — A still or animated GIF, PNG, or WebP, and a still JPEG, can be a clip. A 0.2.0 project renders as before, so the change isn't breaking.
 - **0.3.0 Was Breaking** — `ace-weaver check` became `ace-weaver render check`, and it exits 1 only when the render can't run. A broken convention, a type error, or a failing project test exited 1 before and is a warning now.
+- **0.4.0 Was Breaking** — `ace-weaver starters` is gone. `/wrap-video` copies a finished project's recipes into the untracked `starter/` folder instead of into the Skills, so every Skill folder holds only its `SKILL.md`. `ace-weaver fix` no longer brings a 0.1.0 project up to date, `ace-weaver compositions` no longer offers to delete its old deliverable files, and the old name `ace-weaver check` is gone.
 
 ## Requirements
 
