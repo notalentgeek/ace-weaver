@@ -1,6 +1,6 @@
 ---
 name: draft-background-visual
-description: Author N portrait Processing background sketches (1080x1920 `.pde`) for an ace-weaver project, each in `public/backgrounds/recipe/<family>_<motif>_<palette>_portrait/`. Three families: paper, floodlight, and shader. The palette is sampled from the project's own clips. Writes `.pde` files only (plus `data/<name>.glsl` for a shader) and renders nothing. Triggered by phrases like "draft 5 backgrounds for padel-30" or "make 3 generative backgrounds for this project". Don't use it to render a sketch (that is `/render-background-visual`) or for a sketch that isn't portrait.
+description: 'Author N portrait Processing background sketches (1080x1920 `.pde`) for an ace-weaver project, each in `public/backgrounds/recipe/<family>_<motif>_<palette>_portrait/`. Three families: paper, floodlight, and shader. The palette is sampled from the project''s own clips. Writes `.pde` files only (plus `data/<name>.glsl` for a shader) and renders nothing. Triggered by phrases like "draft 5 backgrounds for padel-30" or "make 3 generative backgrounds for this project". Don''t use it to render a sketch (that is `/render-background-visual`) or for a sketch that isn''t portrait.'
 user_invocable: true
 ---
 

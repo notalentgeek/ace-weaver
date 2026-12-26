@@ -49,7 +49,7 @@ Keep:
 
 - **`public/`** — Every clip, the backgrounds and their sketches in `public/backgrounds/recipe/`, the beds and their recipes in `public/audio/recipe/`, the scene files, the fonts, the monogram, and `project.json`.
 - **`raw/` and `resolve/`** — The camera files and the DaVinci Resolve project.
-- **`remotion/`, Without `node_modules/`** — The Kit and the deliverable files, so the project can render again after `npm ci --no-bin-links`.
+- **`remotion/`, Without `node_modules/`** — The Kit, `Root.tsx`, and `deliverables.json`, so the project can render again after `npm ci --no-bin-links`.
 - **The 3 Deliverable Files per Cut** — The bare file, `_normalized`, and `_declicked`, at the root of `render/`.
 - **One Try of Every Batch** — `batch_*_try1.mp4` in each `render/batches[_video_<n>]/` folder, with the folder's `_fingerprints.json` and `audio.wav`, so a late defect traces to its batch.
 - **The Stitched Preview** — `render/test_preview/test_preview*.mp4`.
