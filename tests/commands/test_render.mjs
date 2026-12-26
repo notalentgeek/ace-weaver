@@ -175,5 +175,8 @@ describe("renderCommand", () => {
       assert.equal(result.status, 0);
       assert.match(result.stdout, says(RESULT.findingHeading("warning")));
     });
+    test("a folder with no project.json exits 1", LIMIT, () => {
+      assert.equal(run(["render", "check"], { cwd: tempDir() }).status, 1);
+    });
   });
 });

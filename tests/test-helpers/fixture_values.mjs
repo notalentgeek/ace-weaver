@@ -300,7 +300,6 @@ export const FAKE_TEMPLATE = freeze({
   packageMain: "index.js",
   symlink: "Link.tsx",
   handWritten: "Mine.tsx",
-  oldThinFile: "ProjectDeliverable.tsx",
   skill: "fake-skill",
 });
 
@@ -487,16 +486,6 @@ export const KEPT = freeze({
       shotTypes: ["whole"],
     },
   ],
-
-  // Clip names written before the anchor and the fit were mandatory, each
-  // with the name `ace-weaver fix` gives it, and names it leaves alone.
-  migratedNames: [
-    { from: "3-1-rally.mp4", to: "3-1-mc-fill-rally.mp4" },
-    { from: "2-2h-lc-rally.mp4", to: "2-2h-lc-fill-rally.mp4" },
-    { from: "4-1-mcc-rally.mp4", to: "4-1-mc-fill-mcc-rally.mp4" },
-    { from: "3-1-rally-last.png", to: "3-1-mc-fill-rally-last.png" },
-  ],
-  keptNames: ["1-1-mc-fill-rally.mp4", "5-1-uc-whole-serve.mp4", "1-.mp4"],
 
   // The versions run from older to newer, and each part compares as a number.
   versionOrder: ["0.1.0", "0.2.0", "0.10.0", "1.0.0"],

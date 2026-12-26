@@ -28,7 +28,6 @@ Usage:
   ace-weaver preview [--scenes=<n>,<n>] [--videos=<n>,<n>] [--concurrency=<n>]
                [--retries=<n>] [--frame-timeout=<s>] [--dry-run]
   ace-weaver clean [--yes] [--dry-run]
-  ace-weaver check
   ace-weaver retime [--dry-run]
   ace-weaver config [--dry-run]
   ace-weaver config monogram <file> [--dry-run]
@@ -106,10 +105,8 @@ Commands:
              Write remotion/src/deliverables.json, listing each scene file
              with its comp_id, and copy the template's Root.tsx, which reads
              the list. The scene files are every scenes/scenes_video_<n>.json
-             when any exists, otherwise scenes/scenes.json. Deliverable files
-             an older ace-weaver wrote are listed, and deleted only on a yes
-             answer. ace-weaver render runs the same step before each
-             render.
+             when any exists, otherwise scenes/scenes.json. ace-weaver render
+             runs the same step before each render.
   fix        Compare every name ace-weaver derives from project.json with
              the name on disk: the folder name, comp_id and the title in each
              scene file, deliverables.json and Root.tsx in remotion/src/,
@@ -193,8 +190,6 @@ Commands:
              in remotion/ brings it back. Refused while a render runs.
              Asks first, with no as the default; --yes skips the
              question.
-  check      The old name of render check, kept for one more version. It
-             runs the same check after a warning on standard error.
   config     Alone, run a wizard in the manner of `rclone config`: print the WIP
              roots, then offer a) add, d) delete, s) set the default, o) order a
              list, and q) quit, saving each change at once. `config wip-roots`
@@ -309,7 +304,6 @@ import {
 import { AceWeaverError, UsageError } from "./errors.mjs";
 import { backgroundCommand } from "./commands/background.mjs";
 import { bedCommand } from "./commands/bed.mjs";
-import { checkCommand } from "./commands/check.mjs";
 import { cleanCommand } from "./commands/clean.mjs";
 import { compositionsCommand } from "./commands/compositions.mjs";
 import { configCommand } from "./commands/config.mjs";
@@ -339,7 +333,6 @@ import fs from "node:fs";
 const ROUTES = Object.freeze({
   background: backgroundCommand,
   bed: bedCommand,
-  check: checkCommand,
   clean: cleanCommand,
   compositions: compositionsCommand,
   config: configCommand,

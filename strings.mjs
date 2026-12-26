@@ -71,12 +71,6 @@ export const GUIDE = Object.freeze({
 
 // Cells of the table `ace-weaver fix` prints when it brings an older project up
 // to date.
-export const MIGRATION = Object.freeze({
-  newTiles: 'Full Clip Names, Each Tile With a "fit"',
-  noFits: "No `tile_fits` List",
-  oldTiles: "Short Clip Names, or a Tile Without a Fit",
-});
-
 export const QUESTION = Object.freeze({
   configMenu: "a) Add a WIP Root\nd) Delete a WIP Root\ns) Set the Default WIP Root\no) Order a List\nq) Quit\na/d/s/o/q> ",
   folderToAdd: "Folder to Add> ",
@@ -90,7 +84,6 @@ export const QUESTION = Object.freeze({
   aShotType: (sport, clip) => `a known ${sport} shot type${clip ? ` (clip \`${clip}\`)` : ""}`,
   chooseValue: (plural, lines, kind) => `Known ${titleCase(plural)}:\n${lines}\nWhich ${kind}? [0] `,
   chooseWipRoot: (lines, fallback) => `WIP Roots:\n${lines}\nWhich WIP root holds the project? [${fallback}] `,
-  deleteOldDeliverables: (names) => `Delete ${counted(names.length, "old deliverable file")}: ${quoted(names)}? [y/N] `,
   deletePackages: (what) => `Delete ${what}? \`npm ci --no-bin-links\` in \`remotion/\` brings it back. [y/N] `,
   didYouMean: (near) => ` Did you mean \`${near}\`?`,
   fixAll: (count) => `Fix all ${count}? [y/N] `,
@@ -217,10 +210,8 @@ export const RESULT = Object.freeze({
   // Files Written, Renamed, and Deleted
   createdSettings: (dryRun, file, example) => (dryRun ? `\`${file}\` is missing, so \`${example}\` is read instead.\n` : `Created \`${file}\` as a copy of \`${example}\`. Put your own folders, venues, and session types in it.\n`),
   framesAlreadyRight: "Every scene file's frame numbers were already right.\n",
-  deletedThinFile: (name) => `Deleted \`remotion/src/${name}\`.\n`,
   fpsSet: (dryRun, before, after, file) => `${dryRun ? "Would change" : "Changed"} \`fps\` from ${before} to ${after} in \`${file}\`.\n`,
   fpsUnchanged: (fps, file) => `\`fps\` is already ${fps} in \`${file}\`.\n`,
-  keptThinFile: (name) => `Kept \`remotion/src/${name}\`, an older deliverable file that nothing reads now.\n`,
   lastFrame: (dryRun, png, clip) => `${wrote(dryRun)} \`clips/${png}\` from \`${clip}\`.\n`,
   listedDeliverable: (dryRun, name, scenePath) => `${dryRun ? "Would list" : "Listed"} \`${name}\` for \`${scenePath}\` in \`remotion/src/deliverables.json\`.\n`,
   renamedClip: (dryRun, from, to) => `${renamed(dryRun)} \`${from}\` to \`${to}\`.\n`,

@@ -8,7 +8,7 @@ import {
   lastFrameName,
   parseClipName,
 } from "./clip_name.mjs";
-import { compareVersions } from "./migrate.mjs";
+import { compareVersions } from "../helpers/version.mjs";
 import {
   DELIVERABLE_CEILING_SECONDS,
   DELIVERABLE_WARNING_SECONDS,
@@ -81,7 +81,7 @@ export function settingsFindings(settings, lists, version) {
   }
   const stamp = settings.ace_weaver;
   if (stamp === undefined) {
-    return [finding("warning", PROJECT_FILE, PROBLEM.noStamp, FIX.runFix)];
+    return [finding("warning", PROJECT_FILE, PROBLEM.noStamp, FIX.makeAgain)];
   }
   const stampFindings =
     typeof stamp.updated_with === "string" &&

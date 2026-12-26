@@ -9,17 +9,15 @@ import {
   KEPT,
 } from "../test-helpers/fixture_values.mjs";
 import { describe, test } from "node:test";
-import { ERROR, PROBLEM, QUESTION, says } from "../test-helpers/wording.mjs";
+import { ERROR, PROBLEM, says } from "../test-helpers/wording.mjs";
 import { fakeProject, LIMIT, ROOT_TEMPLATE } from "../test-helpers/tools.mjs";
 import { runCompositions } from "../../controllers/compositions.mjs";
-import { WRITTEN_BY_ACE_WEAVER } from "../../core/composition.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
 describe("runCompositions", () => {
-  // A project with the scene files, the Kit, a file a person wrote, and the
-  // thin file an older `ace-weaver` wrote for one scene file.
+  // A project with the scene files, the Kit, and a file a person wrote.
   const projectWithScenes = (scenes) => {
     const project = fakeProject({});
     for (const [file, compId] of Object.entries(scenes)) {
@@ -29,10 +27,6 @@ describe("runCompositions", () => {
       );
     }
     const src = path.join(project, "remotion", "src");
-    fs.writeFileSync(
-      path.join(src, FAKE_TEMPLATE.oldThinFile),
-      `${WRITTEN_BY_ACE_WEAVER} ${CONTENT.standard}`,
-    );
     fs.writeFileSync(path.join(src, "ProjectKit.tsx"), CONTENT.standard);
     fs.writeFileSync(path.join(src, FAKE_TEMPLATE.handWritten), CONTENT.second);
 
@@ -68,31 +62,11 @@ describe("runCompositions", () => {
     },
   );
   test(
-    "offers only the thin files an older ace-weaver wrote, and keeps them on no",
+    "writes deliverables.json and Root.tsx, and leaves every other file alone",
     LIMIT,
     () => {
       const project = projectWithScenes(SPLIT);
-      const asked = [];
-      const { orphans, deleted } = runCompositions({
-        projectPath: project,
-        confirm: (q) => (asked.push(q), false),
-      });
-      assert.deepEqual(orphans, [FAKE_TEMPLATE.oldThinFile]);
-      assert.deepEqual(deleted, []);
-      assert.equal(asked.length, 1);
-      assert.match(
-        asked[0],
-        says(QUESTION.deleteOldDeliverables([FAKE_TEMPLATE.oldThinFile])),
-      );
-      assert.ok(src(project).includes(FAKE_TEMPLATE.oldThinFile));
-    },
-  );
-  test(
-    "deletes the old thin files on yes, and never ProjectKit.tsx or a hand-written file",
-    LIMIT,
-    () => {
-      const project = projectWithScenes(SPLIT);
-      runCompositions({ projectPath: project, confirm: () => true });
+      runCompositions({ projectPath: project });
       assert.deepEqual(
         src(project),
         [
@@ -107,24 +81,11 @@ describe("runCompositions", () => {
       );
     },
   );
-  test("asks nothing when no old thin file exists", LIMIT, () => {
-    const project = projectWithScenes(SPLIT);
-    fs.rmSync(path.join(project, "remotion", "src", FAKE_TEMPLATE.oldThinFile));
-    let asked = 0;
-    runCompositions({ projectPath: project, confirm: () => (asked++, true) });
-    assert.equal(asked, 0);
-  });
-  test("a dry run writes nothing and asks nothing", LIMIT, () => {
+  test("a dry run writes nothing", LIMIT, () => {
     const project = projectWithScenes(SPLIT);
     const before = src(project);
-    let asked = 0;
-    runCompositions({
-      projectPath: project,
-      dryRun: true,
-      confirm: () => (asked++, true),
-    });
+    runCompositions({ projectPath: project, dryRun: true });
     assert.deepEqual(src(project), before);
-    assert.equal(asked, 0);
   });
   test(
     "refuses a bad or repeated comp_id, and a project with no scene file, before writing",

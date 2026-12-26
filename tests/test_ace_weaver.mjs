@@ -210,11 +210,11 @@ describe("main", () => {
     LIMIT,
     () => {
       const text = helpText().replace(
-        "  ace-weaver check\n",
-        "  ace-weaver check [--yes]\n",
+        "  ace-weaver retime [--dry-run]\n",
+        "  ace-weaver retime [--dry-run] [--yes]\n",
       );
       assert.deepEqual(usageProblems(text), [
-        MISMATCH.notInParser("check --yes"),
+        MISMATCH.notInParser("retime --yes"),
       ]);
     },
   );
@@ -223,9 +223,9 @@ describe("main", () => {
     assert.deepEqual(usageProblems(text), [MISMATCH.notInUsage("retime")]);
   });
   test("a command the parser doesn't know is named", LIMIT, () => {
-    const { check: _check, ...commands } = COMMAND_OPTIONS;
+    const { retime: _retime, ...commands } = COMMAND_OPTIONS;
     assert.deepEqual(usageProblems(helpText(), { commands }), [
-      MISMATCH.notInParser("check"),
+      MISMATCH.notInParser("retime"),
     ]);
   });
   test(

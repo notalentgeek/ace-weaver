@@ -154,8 +154,8 @@ describe("parseCommandLine", () => {
     () => {
       for (const argv of [
         [],
-        ["check", "--bogus"],
-        ["check", "--force"],
+        ["retime", "--bogus"],
+        ["retime", "--force"],
         ["fps", "--force"],
       ]) {
         assert.throws(() => parseCommandLine(argv), UsageError);
@@ -166,10 +166,10 @@ describe("parseCommandLine", () => {
 
 describe("refuseArguments", () => {
   test("accepts none, and refuses any", LIMIT, () => {
-    refuseArguments("check", []);
+    refuseArguments("retime", []);
     assert.throws(
-      () => refuseArguments("check", ["x"]),
-      says(ERROR.takesNoArgument("check")),
+      () => refuseArguments("retime", ["x"]),
+      says(ERROR.takesNoArgument("retime")),
     );
   });
 });

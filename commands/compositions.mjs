@@ -6,7 +6,6 @@ import { runCompositions } from "../controllers/compositions.mjs";
 
 /** Run `ace-weaver compositions` and return the exit status. */
 export function compositionsCommand({
-  ask,
   findProject,
   options,
   overrides,
@@ -14,8 +13,7 @@ export function compositionsCommand({
   stdout,
 }) {
   refuseArguments("compositions", positionals);
-  const { deleted, deliverables, orphans } = runCompositions({
-    confirm: (question) => ask(question, false).yes,
+  const { deliverables } = runCompositions({
     ...overrides,
     projectPath: findProject(),
     dryRun: options["dry-run"],
@@ -24,11 +22,6 @@ export function compositionsCommand({
     stdout.write(RESULT.listedDeliverable(options["dry-run"], name, scenePath));
   }
   stdout.write(RESULT.rootFile(options["dry-run"]));
-  for (const n of orphans) {
-    stdout.write(
-      deleted.includes(n) ? RESULT.deletedThinFile(n) : RESULT.keptThinFile(n),
-    );
-  }
 
   return 0;
 }

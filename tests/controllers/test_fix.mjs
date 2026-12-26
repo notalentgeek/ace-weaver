@@ -29,7 +29,6 @@ import { ERROR, ERROR_LINE, RESULT, says } from "../test-helpers/wording.mjs";
 import { planFix, runFix } from "../../controllers/fix.mjs";
 import { takeRenderLock } from "../../adapters/file_system.mjs";
 import { titleFor } from "../../core/project_name.mjs";
-import { WRITTEN_BY_ACE_WEAVER } from "../../core/composition.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -122,27 +121,6 @@ describe("planFix", () => {
     assert.ok(places.includes("remotion/src/deliverables.json"));
     assert.ok(places.includes("render/ file"));
   });
-  test(
-    "leaves a thin file an older ace-weaver wrote to `ace-weaver compositions`",
-    LIMIT,
-    () => {
-      const project = syncedProject({ edit: { venue: SECOND.venue } });
-      fs.writeFileSync(
-        path.join(project, "remotion", "src", `${DERIVED.compId}.tsx`),
-        `${WRITTEN_BY_ACE_WEAVER} ${CONTENT.standard}`,
-      );
-      const kinds = planFix(project).map((c) => c.kind);
-      assert.deepEqual(kinds, [
-        "comp_id",
-        "title",
-        "deliverables",
-        "render",
-        "render",
-        "render",
-        "folder",
-      ]);
-    },
-  );
   test(
     "a broken project.json stops before any change, naming every problem",
     LIMIT,

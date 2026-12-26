@@ -118,7 +118,7 @@ export const ERROR = Object.freeze({
   extensionInBoth: (file, extension) => `\`${file}\` lists \`${extension}\` as both a video and an image. Keep it in one list.`,
   folderMissing: (folderName, folder) => `${folderName} \`${folder}\` doesn't exist.`,
   kitWithoutImages: (folder) => `The Kit of \`${folder}\` is older than image clips and can't draw one. Use video clips in this project, or make a new project with \`ace-weaver new\`.`,
-  fitsMissing: (file) => `\`${file}\` has no \`tile_fits\` list, so an older \`ace-weaver\` made the project. Run \`ace-weaver fix\` to bring it up to date.`,
+  fitsMissing: (file) => `\`${file}\` has no \`tile_fits\` list, so an \`ace-weaver\` older than 0.2.0 made the project, and this version can't read it. Make the project again with \`ace-weaver new\`, and copy its clips into \`public/clips/\`.`,
   listMissing: (file, name) => `\`${file}\` has no \`${name}\` list.`,
   notAFolder: (folderName, folder) => `${folderName} \`${folder}\` isn't a folder.`,
   sportsMissing: (file) => `\`${file}\` has no \`sports\`.`,
@@ -207,6 +207,7 @@ export const FIX = Object.freeze({
   fixTypeScript: "Fix the TypeScript the line names.",
   installForTypeCheck: "Run `npm ci --no-bin-links` in `remotion/` to run them now.",
   installPackages: "Run `npm ci --no-bin-links` in `remotion/`.",
+  makeAgain: "Make the project again with `ace-weaver new`, and copy its clips into `public/clips/`.",
   measureClips: "Fix the cause, and `ace-weaver render check` measures the clips again.",
   moveOut: "Move it out of `public/clips/`.",
   renameOrRunScenes: "Rename the clip, or run `ace-weaver scenes`, which offers the shot type to the list.",
@@ -293,7 +294,7 @@ export const PROBLEM = Object.freeze({
   unreadable: (reason) => `can't be read: ${reason}`,
 
   // `project.json`
-  noStamp: "has no `ace_weaver` version stamp, so an older `ace-weaver` made the project",
+  noStamp: "has no `ace_weaver` version stamp, so an `ace-weaver` older than 0.2.0 made the project, and this version doesn't bring it up to date",
   keysMissing: (keys) => `has no ${quoted(keys)}`,
   newerStamp: (updated, running) => `was last brought up to date by \`ace-weaver\` ${updated}, newer than the running ${running}`,
   unlistedPart: (kind, value) => `has the ${kind} \`${value}\`, which no list holds`,
@@ -361,7 +362,6 @@ export const WARNING = Object.freeze({
   logged: (text) => `WARN ${text}`,
   shown: (text) => `Warning: ${text}`,
 
-  checkMoved: "`ace-weaver render check` is now `ace-weaver render check`, and the old name goes in a later version.",
   addedByDefault: (value, what, hint) => `\`${value}\` isn't ${what}, and no keyboard is attached to ask, so it was added by default.${hint} Remove it from \`settings.json\` if it is wrong.`,
   batchGaveUp: (name, first, last, retries) => `${name}, frames ${first} to ${last}, failed after ${counted(retries, "retry")}.`,
   fallback: (file, fallback = "uses its fallback") => `\`${file}\` is missing, so the render ${fallback}.`,

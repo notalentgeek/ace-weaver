@@ -21,7 +21,6 @@ import { UsageError } from "../errors.mjs";
 export const COMMAND_OPTIONS = Object.freeze({
   background: ["seconds", "name", "dry-run"],
   bed: ["name", "allow-crackle", "no-fold", "dry-run"],
-  check: [],
   clean: ["yes", "dry-run"],
   compositions: ["dry-run"],
   config: ["dry-run"],

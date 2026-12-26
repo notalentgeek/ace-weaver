@@ -316,8 +316,8 @@ export type KitProps = {
 
   // Width divided by height of every clip a `whole` tile shows, keyed by
   // `clip_path`. Filled by `calculateMetadata`, and absent until it has run.
-  // Optional, so one `Root.tsx` suits this Kit and a Kit older than the fit,
-  // which `ace-weaver fix` leaves in a project it brings up to date.
+  // Optional, so the one `Root.tsx` every render copies suits this Kit and the
+  // Kit of a project made by an older `ace-weaver`.
   clipAspects?: Record<string, number> | null;
 
   // The delay in milliseconds of every frame of every image clip, keyed by

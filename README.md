@@ -20,9 +20,9 @@ This is a fixed table — don't add rows.
 - **What Counts as Breaking** — A clip name, a scene file, a `project.json`, a command, or a flag that worked before stops working without a change by hand or by `ace-weaver fix`.
 - **Why 0.y.z Still** — Semantic Versioning promises nothing before 1.0.0. 1.0.0 is for when the clip-name grammar, the scene schema, and the commands have shipped several projects without a breaking change.
 - **`ace-weaver version` Prints It** — `ace-weaver --version` does the same.
-- **0.2.0 Was Breaking** — Clip names gained the mandatory anchor and fit, and the scene file the required `fit` key. `ace-weaver fix` migrates a 0.1.0 project.
+- **0.2.0 Was Breaking** — Clip names gained the mandatory anchor and fit, and the scene file the required `fit` key. Up to 0.3.0, `ace-weaver fix` brought a 0.1.0 project up to date.
 - **0.2.1 Added Image Clips** — A still or animated GIF, PNG, or WebP, and a still JPEG, can be a clip. A 0.2.0 project renders as before, so the change isn't breaking.
-- **0.3.0 Was Breaking** — `ace-weaver check` became `ace-weaver render check`, and it exits 1 only when the render can't run. A broken convention, a type error, or a failing project test exited 1 before and is a warning now. The old name still works for one more version.
+- **0.3.0 Was Breaking** — `ace-weaver check` became `ace-weaver render check`, and it exits 1 only when the render can't run. A broken convention, a type error, or a failing project test exited 1 before and is a warning now.
 
 ## Requirements
 
@@ -91,7 +91,7 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
   - **`adapters/project/`** — One file per kind of file in a video project, which reads, checks, and writes it.
 - **`helpers/`** — Stateless functions that would work unchanged in an unrelated project, such as sorting a list. A helper imports nothing of `ace-weaver`, only other helpers.
   - **`plural_words.json`** — The dictionary of English plurals the messages use: irregular nouns such as `batch` → `batches`, the verbs such as `is` → `are`, and `it` → `them`. A noun not in it takes an `s`.
-  - **`date.mjs`, `file_name.mjs`, `list.mjs`, `object.mjs`, and `text.mjs`** — Small functions, one file per subject.
+  - **`date.mjs`, `file_name.mjs`, `list.mjs`, `object.mjs`, `text.mjs`, and `version.mjs`** — Small functions, one file per subject.
   - **`markdown_table.mjs`** — Draws every Markdown table.
   - **`sort_orders.mjs`** — The two sort orders.
 - **`data/`** — Every file the code reads that isn't code.
@@ -291,7 +291,7 @@ This is a living-document table — add rows as new contexts are identified.
 - **A Clip the New Sport Doesn't Fit** — `ace-weaver rename` prints a warning for each clip with a shot type the new sport doesn't list, such as a tennis `slice` clip in a squash project. The rename still goes ahead, and `ace-weaver render check` reports the same warning in the same words.
 - **Never During a Render** — Both commands refuse while the project renders, because the render writes into the same folder. Two finished videos that would get one new name stop the run too, before any change.
 - **No Keyboard** — Without `--yes`, the table prints, nothing changes, and the run exits 1 with the command to run again with `--yes`.
-- **A Project Made by an Older `ace-weaver`** — `ace-weaver fix` brings it up to date in the same table: each clip name gets the anchor and the fit it meant, `mc` and `fill` where it left them out, together with its `-last.png`; every tile gets `"fit": "fill"` and its new `clip_path`; the project's `allowed_values.json` gets `tile_fits: ["fill"]`, because the project's own older Kit can only fill; and the version stamp is set.
+- **A Project Made Before 0.2.0** — `ace-weaver` can't bring it up to date. `ace-weaver render check` warns about the missing version stamp, and the fix is to make the project again with `ace-weaver new` and copy its clips into `public/clips/`.
 - **A Folder Without `project.json`** — `ace-weaver rename` refuses it and points at `ace-weaver new`. `ace-weaver new` reuses a folder only when the folder already has the `<index>-<YYYY-MM-DD>-<slug>` name, so a folder with another name is renamed by hand first, and its index and date are passed with `--index` and `--date`.
 
 ## Checking a Project
@@ -329,7 +329,6 @@ Found 1 error and 3 warnings.
 - **When the Clips Can't Be Measured** — Without `remotion/node_modules/`, or with a clip FFprobe can't read, the check warns and uses the counts stored in the scene file. Then a scene shorter than its longest clip is a warning too, which a measured check never shows, because a render widens such a scene itself.
 - **Warnings: The Remotion Folder** — Each type error from the project's own `tsc --noEmit`, because Remotion bundles without type-checking. Missing packages with a `package-lock.json` are a warning too, because the render copies them in first, but the type check and the tests can't run until then.
 - **The Project's Own Tests** — Every `test_*.mjs` file in `remotion/tests/` runs with `node --test` inside `remotion/`, against the project's own Kit and packages. A failing test is one warning, such as `remotion/tests/` having 2 failed of 140 project tests, with the command that shows them. A project with no test file gets a warning too.
-- **The Old Name** — `ace-weaver check` still runs the same check, after a warning on standard error, and goes in a later version.
 - **Shared Detectors** — The errors come from `preLaunchCheck()`, the names from `planFix()`, the shot-type warning from the function `ace-weaver rename` uses, and the schema check from the same checker `check_lists.mjs` runs on the example files.
 
 ## The Demo Project
@@ -549,8 +548,8 @@ the clip is cropped by the anchor        own shape, centered in the slot
 - **`--sport`, `--venue`, and `--session-type` Set the Split** — The three flags work alike: each sets where its part sits in the slug, and its value needn't be listed. For example, `ace-weaver new beach-tennis-harbor-group-session --sport=beach-tennis --venue=harbor`.
 - **`sign_off_text` Is Drawn Beside the Logo at the End** — `ace-weaver new` copies it from `settings.json`, so a later change there affects only new projects. Edit it in `project.json` for one project.
 - **`extra_shot_types` Holds This Project's Own Shot Types** — Always present, empty at first. A shot type kept out of `settings.json` goes here, so later runs accept the shot type without asking.
-- **`ace_weaver` Records the Tool's Version** — `created_with` is the version of `ace-weaver new` that made the project, and never changes. `updated_with` is the version that last brought the project up to date, which `ace-weaver fix` sets. A project made before the stamp existed gets `created_with: null`, meaning "not recorded".
-- **`ace-weaver render check` Reads the Stamp** — A project without it gets a warning, fixed by `ace-weaver fix`. A project whose `updated_with` is newer than the running `ace-weaver` is a warning, because its files may use something this version doesn't know.
+- **`ace_weaver` Records the Tool's Version** — `created_with` is the version of `ace-weaver new` that made the project, and never changes. `updated_with` is the version that last brought the project up to date. No command changes it since 0.4.0, so it equals `created_with` in a new project.
+- **`ace-weaver render check` Reads the Stamp** — A project without it was made before 0.2.0 and gets a warning, fixed by making it again with `ace-weaver new`. A project whose `updated_with` is newer than the running `ace-weaver` is a warning, because its files may use something this version doesn't know.
 - **An Older `project.json` Is Refused** — A file without every key above, apart from `ace_weaver`, stops every command, which names each missing key.
 
 ### A Value No List Holds
