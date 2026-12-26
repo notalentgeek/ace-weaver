@@ -53,8 +53,8 @@ describe("planEnumerate", () => {
       (r) => `${r.from} -> ${r.to}`,
     );
 
-  // Rename Each Name in `sorted` Should Get: Its Place, Then Its Extension in
-  // Lowercase
+  // Each name in `sorted` is renamed to its place, then its extension in
+  // lowercase.
   const expected = ({ sorted }) =>
     sorted.map(
       (name, i) =>
@@ -177,8 +177,8 @@ describe("parseClipName", () => {
     );
   }
 
-  // Section at a Given Place of the Name, and the Last Word Before the
-  // Extension
+  // Return the section at a given place of the name, and the last word before
+  // the extension.
   const section = (name, place) => stemOf(name).split("-")[place];
   const token = (name) => section(name, 1);
   const FITS = allowedValues.tile_fits;

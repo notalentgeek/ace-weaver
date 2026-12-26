@@ -10,12 +10,12 @@ import { agreeing, capitalize, counted, quoted, sentence, titleCase, uncapitaliz
 const DRY_RUN = "This was a dry run, so nothing was changed.";
 const listOrNone = (values) => (values.length > 0 ? values.join(", ") : "None Yet");
 
-// Line That Shows Where Text to Copy Starts or Stops
+// Line That Marks Where Copied Text Starts
 const marker = (label) => `========== ${label} `.padEnd(78, "=");
 
 const renamed = (dryRun) => (dryRun ? "Would rename" : "Renamed");
 
-// One Line of a List of Actions: A Label in a Fixed Column, Then the Value
+// One line of a list of actions has a label in a fixed column, then the value.
 const row = (label, value) => `${label.padEnd(13)} ${value}`;
 
 const wrote = (dryRun) => (dryRun ? "Would write" : "Wrote");

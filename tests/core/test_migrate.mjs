@@ -21,7 +21,7 @@ const allowed = JSON.parse(
 const CONTEXT = { anchors: anchorCodes(allowed), fits: allowed.tile_fits };
 const { keptNames, migratedNames, versionOrder } = KEPT;
 
-// A Scene File With One Tile per Clip, Written Before `fit` Existed
+// The scene file has one tile per clip and was written before `fit` existed.
 function oldScene(clipNames) {
   return {
     comp_id: "TestVideo1",
@@ -42,7 +42,7 @@ function oldScene(clipNames) {
   };
 }
 
-// The Plan for a Project Made Today, Which Has Nothing to Bring Up to Date
+// A project made today has nothing to bring up to date, so its plan is empty.
 function plan(changes = {}) {
   return planMigration({
     ...CONTEXT,

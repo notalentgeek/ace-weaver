@@ -13,7 +13,7 @@ import { describe, test } from "node:test";
 import { LIMIT } from "../test-helpers/tools.mjs";
 import assert from "node:assert/strict";
 
-// Two Body Scenes of One Batch Each, Then the Sign-Off in a Third Batch
+// Two body scenes take one batch each, and the sign-off takes a third batch.
 const SIZE = SPEC.BATCH_SECONDS * SPEC.DEFAULT_FPS;
 const [FIRST, SECOND, THIRD] = [0, 1, 2].map((i) => ({
   start: i * SIZE,

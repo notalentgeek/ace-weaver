@@ -48,7 +48,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
-// First Clip Number the Fixture Scene File Doesn't Use
+// The fixture scene file doesn't use this clip number.
 const NEXT_CLIP = timelineClips(FIXTURE_TIMELINE).length + 1;
 const UNUSED_CLIP = CLIPS.second.replace(/^\d+/, NEXT_CLIP);
 
@@ -116,7 +116,7 @@ describe("runCheck", () => {
     () => {
       const project = cleanProject();
 
-      // Venue Changed Everywhere, So Only the List Is Missing It
+      // The venue is changed everywhere, so only the list is missing it.
       const lists = tempSettings({
         venues: LISTS.venues.filter((v) => v !== STANDARD.venue),
       });

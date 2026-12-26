@@ -385,8 +385,8 @@ export function renameCase(folder, from, to) {
 // Render Lock and Temporary Folder
 // ------------------------------------------------------------
 
-// What Chrome Adds to the Temporary Folder for Its Socket, and Linux's Limit on
-// a Socket Path
+// Chrome adds this much to the temporary folder for its socket, and Linux
+// limits a socket path to this length.
 const CHROME_SOCKET_TAIL = "/com.google.Chrome.XXXXXX/SingletonSocket";
 const SOCKET_PATH_LIMIT = 107;
 

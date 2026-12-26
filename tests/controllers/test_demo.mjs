@@ -78,7 +78,8 @@ describe("runNew with --demo", () => {
       assert.equal(timeline.comp_id, DERIVED.compId);
       assert.equal(timeline.scenes.length, 7);
 
-      // One Scene per Layout, Each One Demo Clip Long, Then the Sign-Off
+      // Each layout gets one scene, one demo clip long, then comes the
+      // sign-off.
       const clipFrames = SPEC.DEMO_CLIP_SECONDS * SPEC.DEFAULT_FPS;
       assert.equal(
         timeline.total_frames,

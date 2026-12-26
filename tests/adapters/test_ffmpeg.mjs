@@ -64,7 +64,8 @@ import path from "node:path";
 
 const FIXTURE_FONT_DIR = path.join(FIXTURE, "fonts");
 
-// Folder Whose `remotion/` Holds the Template's Packages, Read Like a Project
+// The folder's `remotion/` holds the template's packages, so it reads like a
+// project.
 const PACKAGES_PROJECT = path.dirname(TEMPLATE_DIR);
 
 // What `probe` Asks `ffprobe` to Report for Every Stream

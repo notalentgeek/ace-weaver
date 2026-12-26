@@ -63,8 +63,7 @@ describe("planFix", () => {
             compIdOf({ sport: SECOND.sport }),
           ],
 
-          // `Intl.Collator` Order, Which Sorts the Bare Name After the Suffixed
-          // Ones
+          // `Intl.Collator` order sorts the bare name after the suffixed ones.
           [
             "render/ file",
             DERIVED.renderFile,

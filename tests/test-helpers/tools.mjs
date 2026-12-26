@@ -49,7 +49,7 @@ import path from "node:path";
 
 export const LIMIT = { timeout: 10_000 };
 
-// Longer Limits for Tests That Encode Media With FFmpeg or Run Remotion
+// Tests that encode media with FFmpeg or run Remotion get longer limits.
 export const LONG_LIMIT = { timeout: 30_000 };
 export const LONGEST_LIMIT = { timeout: 60_000 };
 
@@ -100,7 +100,7 @@ export const DEMO = {
   now: NOW,
 };
 
-// Disk That Never Fills, So No Test Depends on This Machine's Free Space
+// The disk never fills, so no test depends on this machine's free space.
 const PLENTY = () => Infinity;
 
 /**
@@ -318,7 +318,8 @@ export function demoTemplate() {
 // Video Projects
 // ------------------------------------------------------------
 
-// Project Test File's Name, and the Summary `node --test` Prints After a Run
+// The project test file has this name, and `node --test` prints this summary
+// after a run.
 export const PROJECT_TEST = "test_project_kit.mjs";
 
 // `project.json` That `fakeProject` Writes, Before Its Overrides
@@ -540,7 +541,8 @@ export function timelineClips(timeline) {
 // Rendering
 // ------------------------------------------------------------
 
-// Invented `loudnorm` Report, as FFmpeg Prints It After the Measuring Pass
+// The invented `loudnorm` report looks as FFmpeg prints it after the measuring
+// pass.
 export const LOUDNESS = Object.freeze({
   input_i: "-21.80",
   input_tp: "-6.10",

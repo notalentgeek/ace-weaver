@@ -43,8 +43,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 describe("runProjectTests", () => {
-  // Two Small Test Files, Written as a Project's `remotion/tests/` Would Hold
-  // Them
+  // Two small test files are written as a project's `remotion/tests/` would
+  // hold them.
   const testFolder = (body) => {
     const remotion = tempDir();
     fs.mkdirSync(path.join(remotion, "tests"));
@@ -73,8 +73,8 @@ describe("runProjectTests", () => {
 });
 
 describe("runTypeCheck", () => {
-  // Copy of the Template's Code, With the Fixture `allowed_values.json` and a
-  // Link to the Template's Packages, So the Test Reads No Data File
+  // The copy of the template's code has the fixture `allowed_values.json` and a
+  // link to the template's packages, so the test reads no data file.
   const templateCopy = () => {
     const dir = tempDir();
     fs.mkdirSync(path.join(dir, "src"));

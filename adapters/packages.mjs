@@ -9,7 +9,7 @@ import { runProgram } from "./program.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
-// How Long One Download May Take: About 600 MB Over a Slow Line
+// One download may take this long, which fits about 600 MB over a slow line.
 const DOWNLOAD_TIMEOUT_SECONDS = PROGRAM_TIMEOUT_SECONDS * 6;
 
 // Windows starts npm through its `.cmd` file.

@@ -397,8 +397,8 @@ describe("launchRender on a disk that is nearly full", () => {
 });
 
 describe("preLaunchCheck", () => {
-  // One-Deliverable Project Whose Scene Names One Clip, a Background, and a
-  // Bed, With Every File Present Unless the Test Removes It
+  // The project has one deliverable whose scene names one clip, a background,
+  // and a bed. Every file is present unless the test removes it.
   const checkedProject = () => {
     const project = renderProject();
     const file = path.join(project, "public", "scenes", "scenes.json");

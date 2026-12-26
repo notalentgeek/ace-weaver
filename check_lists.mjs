@@ -78,7 +78,8 @@ const FIXTURE_FONT_FILES = fs
     path.relative(FIXTURE_DIR, path.join(entry.parentPath, entry.name)),
   );
 
-// Each Fixture the Tests Read, and the Real File It Copies Byte for Byte
+// Each fixture the tests read is paired with the real file it copies byte for
+// byte.
 const FIXTURE_COPIES = Object.freeze([
   ["allowed_values.json", TEMPLATE_ALLOWED_VALUES_FILE],
   ["clip_extensions.json", TEMPLATE_CLIP_EXTENSIONS_FILE],
@@ -90,7 +91,8 @@ const FIXTURE_COPIES = Object.freeze([
   ["scenes.json", SCENES_EXAMPLE_FILE],
 ]);
 
-// Kit Tests' Own Fixtures, Which `ace-weaver new` Copies Into Every Project
+// The Kit tests have their own fixtures, which `ace-weaver new` copies into
+// every project.
 const KIT_FIXTURE_COPIES = Object.freeze([
   ["allowed_values.json", TEMPLATE_ALLOWED_VALUES_FILE],
   ["scenes.json", SCENES_EXAMPLE_FILE],

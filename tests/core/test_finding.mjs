@@ -42,7 +42,7 @@ describe("finding", () => {
 });
 
 describe("checkStatus", () => {
-  // Every Combination of the Two Levels Being Present or Absent
+  // Each combination of the two levels being present or absent is a case.
   for (let mask = 0; mask < 4; mask += 1) {
     const present = FINDING_LEVELS.filter((_, i) => mask & (1 << i));
     const expected = present.includes("error") ? 1 : 0;

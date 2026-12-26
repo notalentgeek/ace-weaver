@@ -25,7 +25,7 @@ import { KEPT, STANDARD, UNLISTED } from "../test-helpers/fixture_values.mjs";
 import { LIMIT, stemOf } from "../test-helpers/tools.mjs";
 import assert from "node:assert/strict";
 
-// The Standard Venue as Words, the Input of the Case Helpers
+// The standard venue as words is the input of the case helpers.
 const FIRST_WORD = STANDARD.venue.split("-")[0];
 const SPACED = STANDARD.venue.replaceAll("-", " ");
 

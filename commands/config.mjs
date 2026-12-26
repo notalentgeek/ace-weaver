@@ -1,4 +1,4 @@
-// Route of `ace-weaver config`: The Wizard, the WIP Roots, and the Lists
+// `ace-weaver config` routes to the wizard, the WIP roots, and the lists.
 
 import { ERROR } from "../log_strings.mjs";
 import {

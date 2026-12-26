@@ -90,7 +90,7 @@ export const SCENES_EXAMPLE_FILE = path.join(
   "scenes.json.example",
 );
 
-// Copies of Real Files That the `ace-weaver` Tests and the Kit Tests Read
+// The `ace-weaver` tests and the Kit tests read these copies of real files.
 export const FIXTURE_DIR = path.join(
   ACE_WEAVER_ROOT,
   "tests",

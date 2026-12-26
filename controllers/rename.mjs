@@ -14,7 +14,7 @@ import { projectProblems } from "../core/project_name.mjs";
 import { readShotTypes, SETTINGS_FILE } from "../adapters/settings.mjs";
 import { runFix } from "./fix.mjs";
 
-// Option of Each Name Part, and Its Key in `project.json`
+// Each name part has an option and a key in `project.json`.
 const RENAME_KEYS = Object.freeze([
   ["index", "index"],
   ["date", "date"],

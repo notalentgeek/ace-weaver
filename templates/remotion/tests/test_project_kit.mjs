@@ -59,8 +59,8 @@ const PROJECT_SETTINGS = Object.freeze({
   sign_off_text: STANDARD.signOffText,
 });
 
-// Scene Ends of the Served Timeline: The Hook, the Title Scene, and the
-// Sign-Off
+// The served timeline has these scene ends: the hook, the title scene, and the
+// sign-off.
 const [HOOK_END, TITLE_END, TOTAL] = KEPT.timeline.sceneEnds;
 
 const BACKGROUND = escape(KEPT.timeline.background);
@@ -842,7 +842,8 @@ describe("tile helpers", () => {
 });
 
 describe("scene roles", () => {
-  // Title on Scene 2 and the Sign-Off Last, as `ace-weaver scenes` Writes Them
+  // The title is on scene 2 and the sign-off is last, as `ace-weaver scenes`
+  // writes them.
   const signOff = signOffScene(3, TITLE_END, TOTAL);
   const scenes = [
     scene(1, 0, HOOK_END),
@@ -1486,7 +1487,8 @@ describe("scene slide", () => {
     assert.equal(kit.slidesOut(scenes, 2), false);
     assert.equal(kit.slidesIn(scenes, 3), false);
 
-    // Frame Inside the Slide Window Before the Sign-Off, If There Were One
+    // The frame would sit inside the slide window before the sign-off, if there
+    // were one.
     assert.equal(
       kit.sceneOffsetX(scenes, 2, bodyEnd - Math.floor(slide / 2), fps),
       0,
@@ -1557,8 +1559,8 @@ describe("calculateMetadata on tiles", () => {
     );
   });
 
-  // First Scene With Its Layout Changed and Its Single Tile Copied to the Given
-  // Count, Each Copy Numbered in Order
+  // Return the first scene with its layout changed and its single tile copied
+  // to the given count, each copy numbered in order.
   const withFirstScene = (layout, tileCount) => {
     const scenes = timeline().scenes;
     const [first] = scenes[0].tiles;
@@ -1648,7 +1650,7 @@ describe("calculateMetadata on the title scene", () => {
 });
 
 describe("calculateMetadata on always-present keys", () => {
-  // Each Key Path, and the Problem the Kit Names When the Key Is Missing
+  // Each key path comes with the problem the Kit names when the key is missing.
   const missing = [
     ["title", /has no title key/],
     ["bed", /has no bed key/],
@@ -2024,7 +2026,7 @@ describe("deliverable", () => {
   });
 
   test("never mounts the sign-off as a scene", () => {
-    // Sign-Off's First Frame, a Frame Inside It, and Its Last Frame
+    // Sign-Off's First, Middle, and Last Frame
     for (const frame of [
       TITLE_END,
       Math.floor((TITLE_END + TOTAL) / 2),

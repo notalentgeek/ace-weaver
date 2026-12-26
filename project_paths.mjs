@@ -114,7 +114,8 @@ export const PREVIEW_FOLDER = path.join("render", "test_preview");
 // The lock keeps a second render of one project from starting.
 export const RENDER_LOCK_FILE = path.join("render", "_ace_weaver_render.lock");
 
-// Codes of What Each Batch Was Made From, Beside the Batches of One Deliverable
+// The codes of what each batch was made from sit beside the batches of one
+// deliverable.
 export const FINGERPRINTS_NAME = "_fingerprints.json";
 
 export const RENDER_LOG_FILE = path.join("render", "_ace_weaver_render.log");

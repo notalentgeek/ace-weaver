@@ -302,8 +302,8 @@ describe("passOutput", () => {
 
 describe("previewRanges", () => {
   const slide = 9;
-  // Body Scenes of `length` Frames With These Layouts, Back to Back, Then the
-  // Sign-Off
+  // Body scenes of `length` frames with these layouts run back to back, then
+  // comes the sign-off.
   const timelineOf = (layouts, length = RENDER.second) => ({
     scenes: [
       ...layouts.map((layout, i) => ({

@@ -14,7 +14,7 @@ const ANY = "\u0001";
  * takes values may be given without them; any value then fits its gaps.
  */
 export function says(message) {
-  // Array of One, Because Some Messages Join a List of Values
+  // Each gap gets an array of one, because some messages join a list of values.
   const text =
     typeof message === "function"
       ? message(...Array(message.length).fill([ANY]))

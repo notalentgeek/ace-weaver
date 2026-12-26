@@ -6,7 +6,7 @@
 // Values
 // ------------------------------------------------------------
 
-// The Name a Message Calls Each Image Extension By
+// A message calls each image extension by this name.
 const FORMAT_NAMES = Object.freeze({
   gif: "GIF",
   jpeg: "JPEG",
@@ -223,7 +223,7 @@ export function webpDelays(bytes) {
 // Helpers
 // ------------------------------------------------------------
 
-// Length of the Color Table a GIF Packed Byte Announces, or 0 for None
+// A GIF packed byte announces a color table of this length, or 0 for none.
 function colorTableLength(packed) {
   return packed & 0x80 ? 3 * 2 ** ((packed & 0x07) + 1) : 0;
 }

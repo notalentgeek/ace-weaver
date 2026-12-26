@@ -74,8 +74,8 @@ describe("runFinish", () => {
         ? "declick"
         : "normalize";
 
-  // Fake FFmpeg: Writes Its Output and Returns 0, Unless `fail(pass, n)` Says
-  // Otherwise
+  // The fake FFmpeg writes its output and returns 0, unless `fail(pass, n)`
+  // says otherwise.
   const finish = (
     project,
     deliverables,
@@ -347,7 +347,7 @@ describe("runFinish", () => {
 describe("runFinishSelfTest", () => {
   const project = { ...SETTINGS, date: STANDARD.date, fps: SPEC.DEFAULT_FPS };
 
-  // Pass an FFmpeg Call Belongs To, Told by an Argument Only That Pass Has
+  // An argument only one pass has tells which pass an FFmpeg call belongs to.
   const passOf = (args) => {
     const marks = [
       ["pcm_s16le", "audio"],
@@ -359,7 +359,7 @@ describe("runFinishSelfTest", () => {
     return marks.find(([mark]) => args.includes(mark))?.[1] ?? "normalize";
   };
 
-  // Fake FFmpeg That Writes Every File It Is Asked For, Except in `failPass`
+  // The fake FFmpeg writes every file it is asked for, except in `failPass`.
   const fake = (failPass) => {
     const seen = [];
     const ffmpeg = (args) => {

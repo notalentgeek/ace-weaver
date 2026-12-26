@@ -69,7 +69,7 @@ export const COMMAND_OPTIONS = Object.freeze({
 
 const INDEX_PATTERN = /^[1-9]\d*$/;
 
-// Every Option of the Command Line, With Its Type for `parseArgs()`
+// Every option of the command line is listed with its type for `parseArgs()`.
 export const OPTION_TYPES = Object.freeze({
   "allow-crackle": { type: "boolean" },
   concurrency: { type: "string" },

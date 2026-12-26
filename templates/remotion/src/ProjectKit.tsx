@@ -141,7 +141,8 @@ export const SIGN_OFF_COLOR = kitValues.SIGN_OFF_COLOR;
 export const SIGN_OFF_CARD_COLOR = kitValues.SIGN_OFF_CARD_COLOR;
 export const SIGN_OFF_GAP = kitValues.SIGN_OFF_GAP;
 
-// Monogram's Drawn Size in Pixels, Half as Tall as Wide Like Its `viewBox`
+// The monogram is drawn at this size in pixels, half as tall as wide, like its
+// `viewBox`.
 export const MONOGRAM_PATH = kitValues.MONOGRAM_PATH;
 export const MONOGRAM_WIDTH = kitValues.MONOGRAM_WIDTH;
 export const MONOGRAM_HEIGHT = kitValues.MONOGRAM_HEIGHT;
@@ -195,7 +196,7 @@ export const BED_VOLUME = kitValues.BED_VOLUME;
 export const SCENE_LAYOUTS = allowedValues.layouts as readonly SceneLayout[];
 export const TILE_FITS = allowedValues.tile_fits as readonly TileFit[];
 
-// Path Relative to `public/`, Like Every Path the Kit Loads
+// The path is relative to `public/`, like every path the Kit loads.
 export const PROJECT_PATH = "project.json";
 
 // The keys each level must carry, checked by `calculateMetadata`. Keys with
@@ -242,10 +243,11 @@ export type TileData = {
   // scene-local frame onward.
   clip_frames: number;
 
-  // True for a Stand-In That Fills a Tile No Labeled Clip Was Given
+  // The flag is true for a stand-in that fills a tile no labeled clip was
+  // given.
   placeholder: boolean;
 
-  // Why the Layout Differs From the Clip Name's Layout Token
+  // Why the Layout Differs From the Clip Name
   layout_override_reason: string | null;
 };
 
@@ -309,7 +311,7 @@ export type KitProps = {
   // background is `null`.
   backgroundFrames: number | null;
 
-  // Bed's Length in Whole Frames, Worked Out the Same Way
+  // The bed's length is in whole frames, worked out the same way.
   bedFrames: number | null;
 
   // Width divided by height of every clip a `whole` tile shows, keyed by
@@ -1604,7 +1606,7 @@ const LOWER_HALF = MARGIN_TOP + HALF_HEIGHT + GUTTER;
 // Every layout a body scene can take; the sign-off has no tiles.
 export type TileLayout = Exclude<SceneLayout, "sign-off">;
 
-// Tile's Box in Frame Pixels: Left Edge, Top Edge, Width, Height
+// The tile's box is in frame pixels: left edge, top edge, width, and height.
 export type TileRect = { x: number; y: number; w: number; h: number };
 
 /**
@@ -1770,7 +1772,7 @@ export function computeBorderVertices(
     r + (length - 2 * r) * (i / (POINTS_PER_EDGE - 1));
   const angle = (i: number) => (i / POINTS_PER_CORNER) * (Math.PI / 2);
 
-  // Top Edge, Left to Right, Then the Top-Right Corner
+  // Top Edge Left to Right, Then the Corner
   for (let i = 0; i < POINTS_PER_EDGE; i++) {
     push(edgeStep(w, i), 0, 0, 1);
   }
@@ -1784,7 +1786,7 @@ export function computeBorderVertices(
     );
   }
 
-  // Right Edge, Top to Bottom, Then the Bottom-Right Corner
+  // Right Edge Top to Bottom, Then the Corner
   for (let i = 1; i < POINTS_PER_EDGE; i++) {
     push(w, edgeStep(h, i), -1, 0);
   }
@@ -1798,7 +1800,7 @@ export function computeBorderVertices(
     );
   }
 
-  // Bottom Edge, Right to Left, Then the Bottom-Left Corner
+  // Bottom Edge Right to Left, Then the Corner
   for (let i = 1; i < POINTS_PER_EDGE; i++) {
     push(w - edgeStep(w, i), h, 0, -1);
   }
@@ -1812,8 +1814,8 @@ export function computeBorderVertices(
     );
   }
 
-  // Left Edge, Bottom to Top, Then the Top-Left Corner, Stopping One Point
-  // Short So the Outline Doesn't Repeat Its First Point
+  // The left edge runs bottom to top, then the top-left corner. It stops one
+  // point short, so the outline doesn't repeat its first point.
   for (let i = 1; i < POINTS_PER_EDGE; i++) {
     push(0, h - edgeStep(h, i), 1, 0);
   }
@@ -1845,8 +1847,8 @@ export type TileProps = {
   // `borderSeed(scene_index, tile_index)`
   seed: number;
 
-  // Composition Frame the Tile Appears On, Which Is Before the Scene's
-  // `comp_start_frame` When the Scene Slides In, and How Many Frames It Stays
+  // The tile appears on this composition frame and stays this many frames. The
+  // frame comes before the scene's `comp_start_frame` when the scene slides in.
   firstFrame: number;
   onScreenFrames: number;
 
@@ -1854,7 +1856,7 @@ export type TileProps = {
   sceneSeconds: number;
   volume: number;
 
-  // The Frame Delays of an Image Clip, Absent for a Video
+  // An image clip has frame delays, and a video has none.
   imageDelays?: readonly number[];
 };
 

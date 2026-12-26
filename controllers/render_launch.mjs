@@ -64,7 +64,8 @@ import { runRenderStop } from "./render_control.mjs";
 import { SETTINGS_FILE } from "../adapters/settings.mjs";
 import path from "node:path";
 
-// Question After a Render Starts With a Fallback or Too Little Disk Space
+// The render asks this after it starts with a fallback or with too little disk
+// space.
 export const STOP_QUESTION = QUESTION.stopTheRender;
 
 /**

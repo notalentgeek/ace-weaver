@@ -107,7 +107,7 @@ export const UNLISTED = freeze({
   typo: "raly",
   typoOf: "rally",
 
-  // Padel Shot Type With a Hyphen, Which Tennis Lacks
+  // The padel shot type has a hyphen, which tennis lacks.
   hyphenatedShotType: "smash-out",
 });
 
@@ -199,7 +199,7 @@ export const CLIPS = freeze({
   // Standard Clip With a Capital, Which Lowercases to `CLIPS.standard`
   capitalized: "1-1-mc-fill-Rally.mp4",
 
-  // Clip That Shares the Standard Clip's Number 1 Under Another Name
+  // The clip shares the standard clip's number 1 under another name.
   sameNumber: "1-2h-mc-fill-serve.mp4",
 
   // Clips `ace-weaver enumerate` Numbered but Nobody Labeled Yet
@@ -242,7 +242,7 @@ export const SCRATCH = freeze({
   script: "run.mjs",
   monogram: "mark.svg",
 
-  // A Small SVG Logo, Then the Same One After an XML Prolog
+  // Two Small SVG Logos, One With a Prolog
   svgText: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200"/>\n',
   svgWithProlog:
     '<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"/>\n',
@@ -254,24 +254,25 @@ export const SCRATCH = freeze({
   background: "backgrounds/a.mp4",
   bedPath: "audio/a.wav",
 
-  // Two Test Files Out of Name Order, and a File Beside Them That Isn't One
+  // Two test files are out of name order, and the file beside them isn't a test
+  // file.
   testFiles: ["test_b.mjs", "test_a.mjs"],
   notTest: "helper.mjs",
   secondTestName: "second",
 
-  // Folder and Link Names, and the Prefix of a Temporary Folder
+  // Folder Names, Link Names, and a Temporary Prefix
   folder: "temp",
   link: "link",
   folderPrefix: "ace-weaver-test-",
 
-  // Stand-Ins for a Code and a File Stamp, Which Only Need to Differ
+  // The stand-ins for a code and a file stamp only need to differ.
   sharedCode: "kit",
   stamp: "stamp",
 
   // Note a Scene Carries Through a Retime Unchanged
   anchorNote: "kept",
 
-  // Two Lock Files That Differ, for the Shared Package Folder
+  // Two Different Lock Files for the Package Folder
   lockText: '{ "lockfileVersion": 3, "packages": {} }\n',
   secondLockText: '{ "lockfileVersion": 3, "packages": { "": {} } }\n',
 
@@ -307,8 +308,8 @@ export const FILES = freeze({
   sidecar: "clip-1.lrf",
   noExtension: "README",
 
-  // Two Exported Clips Before `ace-weaver enumerate`, Out of Name Order and One
-  // With a Capital Extension
+  // Two exported clips wait for `ace-weaver enumerate`, out of name order and
+  // one with a capital extension.
   exported: ["clip-10.mp4", "clip-9.MOV"],
 });
 
@@ -320,7 +321,7 @@ export const KEPT = freeze({
   // Number Where `settings.json` Needs Text
   notText: 7,
 
-  // Process ID Above Every System's Limit, So No Process Has It
+  // The process ID is above every system's limit, so no process has it.
   deadProcess: 2 ** 30,
 
   // Days the date check must refuse; 2030 isn't a leap year.
@@ -340,7 +341,7 @@ export const KEPT = freeze({
   oneDigitDay: new Date(2000, 0, 5),
   oneDigitDayText: "2000-01-05",
 
-  // Labeled Folder Listed Out of Number Order, With One `.mov` Clip
+  // The labeled folder is listed out of number order and holds one `.mov` clip.
   labeledFolder: [
     "10-1-mc-fill-rally.mp4",
     "2-2h-mc-fill-serve.mp4",
@@ -494,10 +495,10 @@ export const KEPT = freeze({
   ],
   keptNames: ["1-1-mc-fill-rally.mp4", "5-1-uc-whole-serve.mp4", "1-.mp4"],
 
-  // Versions in the Order Older to Newer, Each Part Compared as a Number
+  // The versions run from older to newer, and each part compares as a number.
   versionOrder: ["0.1.0", "0.2.0", "0.10.0", "1.0.0"],
 
-  // Clip Names the Parser Must Refuse, One per Reason
+  // The parser must refuse these clip names, one per reason.
   badClipNames: {
     noNumber: "rally.mp4",
     noLayout: "3-.mp4",
@@ -538,8 +539,8 @@ export const KEPT = freeze({
     { text: "something-test", parts: ["something", "test"] },
   ],
 
-  // Words One Added, Removed, or Changed Letter From a Known Shot Type, and One
-  // Two Changes Away That Must Match Nothing
+  // Each word is one added, removed, or changed letter from a known shot type.
+  // The last is two changes away and must match nothing.
   nearMatchKnown: ["lob", "rally", "serve", "volley"],
   nearMatches: {
     rally: [UNLISTED.typo, "rallly"],
@@ -555,7 +556,7 @@ export const KEPT = freeze({
   // The slug split needs a one-word session type beside the two-word ones.
   oneWordSessionType: "league",
 
-  // Activity That Isn't a Racket Sport, So No Sport Starts Its Slug
+  // The activity isn't a racket sport, so no sport starts its slug.
   nonRacketSlug: "boardgame-north-court-quiz",
 
   // Wizard answers that aren't a listed number: text, a number past the
@@ -564,19 +565,19 @@ export const KEPT = freeze({
   badWizardAnswers: ["abc", "99", "-1"],
   notKebabValue: "North Court",
 
-  // Word That Makes a Slug of Only Two Words With the Sport
+  // With the sport, this word makes a slug of only two words.
   slugWord: "city",
 
-  // Index Texts: Whole Numbers From 1, Then a Zero, a Padded Number, a
-  // Negative, a Fraction, Text, and Nothing
+  // The index texts are whole numbers from 1, then a zero, a padded number, a
+  // negative, a fraction, text, and nothing.
   goodIndexTexts: ["1", "30"],
   badIndexTexts: ["0", "07", "-3", "3.5", "abc", ""],
 
-  // Folder Names That Hold No Project Index, or Only Start With a Number
+  // These folder names hold no project index, or only start with a number.
   notProjectFolders: ["notes", "README.md", "99-notes"],
 
-  // Clip Lengths in Seconds, a Rate, the Frames `ffprobe`'s Six Decimals Give,
-  // and Why Each Case Exists
+  // Each case gives a clip length in seconds, a rate, the frames `ffprobe`'s
+  // six decimals give, and why the case exists.
   clipFrameCases: [
     { seconds: 8, fps: 30, frames: 240, why: "a whole number of frames" },
     {
@@ -601,7 +602,8 @@ export const KEPT = freeze({
     },
   ],
 
-  // `ffprobe` Rate Texts: Whole, Fractional, Then Zero, Missing, and Malformed
+  // The `ffprobe` rate texts are whole and fractional, then zero, missing, and
+  // malformed.
   goodRates: [
     { text: "60/1", rate: 60 },
     { text: "30000/1001", rate: 30000 / 1001 },
@@ -622,22 +624,22 @@ export const KEPT = freeze({
     { rates: [50], fps: 50, why: "a whole rate stays" },
   ],
 
-  // Frame-Rate Texts `ace-weaver fps` Takes, and Ones It Refuses: Below 30, Not
-  // Whole, Zero, Padded, and Not a Number
+  // `ace-weaver fps` takes the first frame-rate texts and refuses the rest:
+  // below 30, not whole, zero, padded, and not a number.
   goodFpsTexts: ["30", "120"],
   badFpsTexts: ["29", "24", "29.97", "0", "060", "sixty", ""],
 
-  // Word That Makes a Longer Listed Venue Out of `SECOND.venue`, So the Split
-  // Must Take the Longest Venue
+  // The word makes a longer listed venue out of `SECOND.venue`, so the split
+  // must take the longest venue.
   venueExtension: "park",
 
-  // Two Short Values, Each Narrower Than Its Table Header, So the Table Must
-  // Pad Them
+  // Each short value is narrower than its table header, so the table must pad
+  // it.
   narrowValues: { before: "1-a", after: "1-bb" },
 
-  // Hand-Written Files the Old-Name Scan Reads or Skips: A Note With a Hit on
-  // Its Second Line, a Name That Only Starts With an Old Prefix, and a Dot
-  // Folder and a Binary File, Which the Scan Never Reads
+  // The old-name scan reads or skips these hand-written files. A note has a hit
+  // on its second line, and a name only starts with an old prefix. The scan
+  // never reads the dot folder or the binary file.
   leftoverScan: {
     note: "notes.md",
     firstLine: "first line",
@@ -649,28 +651,29 @@ export const KEPT = freeze({
     binaryFile: "bundle.pack",
   },
 
-  // Lines in the Shape `tsc` Prints for a Type Error
+  // The lines have the shape `tsc` prints for a type error.
   typeErrorLines: [
     "src/A.tsx(1,1): error TS2322: wrong type.",
     "src/B.tsx(2,2): error TS2304: unknown name.",
   ],
 
-  // Line of TypeScript That Fails the Type Check With `TS2322`
+  // The line of TypeScript fails the type check with `TS2322`.
   typeErrorSource: '\nexport const broken: number = "text";\n',
 
   // Finding's Problem and Fix, for the Report Layout
   finding: { problem: "is wrong", fix: "fix it" },
 
-  // Test Bodies for a Project's Test File: One Passing Test, Then a Passing and
-  // a Failing One
+  // The test bodies for a project's test file are one passing test, then a
+  // passing and a failing one.
   projectTestBodies: {
     passing: 'test("passes", () => assert.ok(true));',
     mixed:
       'test("passes", () => assert.ok(true));\ntest("fails", () => assert.ok(false));',
   },
 
-  // Values `scene_schema.json` Must Refuse: A Schema Version, a Tile Volume, a
-  // Layout in Capitals, an Anchor in Words, and a Frame Narrower Than 1080
+  // `scene_schema.json` must refuse these values: a schema version, a tile
+  // volume, a layout in capitals, an anchor in words, and a frame narrower than
+  // 1080.
   schemaRefusals: {
     schemaVersion: 2,
     audioVolume: 1,
@@ -679,7 +682,8 @@ export const KEPT = freeze({
     width: 720,
   },
 
-  // Two-Digit Number, So a Text Sort Would Put It Before a One-Digit One
+  // The number has two digits, so a text sort would put it before a one-digit
+  // one.
   twoDigitNumber: 10,
 
   // Short Generated Clip, for the Last-Frame Check
@@ -688,7 +692,7 @@ export const KEPT = freeze({
   // Option No Command Takes
   unknownOption: "cuts",
 
-  // Small FFmpeg Test Pattern Size, So a Generated Clip Encodes Fast
+  // The FFmpeg test pattern is small, so a generated clip encodes fast.
   testPattern: "160x120",
 
   // A generated clip: 122 frames at 60 fps is 61 at 30 fps.
@@ -701,8 +705,8 @@ export const KEPT = freeze({
     { stem: "already-kebab", sanitized: "already-kebab" },
   ],
 
-  // File Names and How `splitName` Splits Them: A Capital Extension, a Dot
-  // Inside the Stem, No Dot, and Only a Leading Dot
+  // Each file name comes with how `splitName` splits it: a capital extension, a
+  // dot inside the stem, no dot, and only a leading dot.
   splitNames: [
     { name: "Clip 9.MOV", stem: "Clip 9", extension: "mov" },
     { name: "a.b.mp4", stem: "a.b", extension: "mp4" },
@@ -730,7 +734,7 @@ export const KEPT = freeze({
     },
   },
 
-  // Tile Paths That Only Need to Be Told Apart
+  // Tile Paths That Only Need to Differ
   tilePaths: ["a", "b", "c", "d", "e"],
 
   // Lengths Around the 170 s Warning and the 180 s Cap
@@ -741,7 +745,7 @@ export const KEPT = freeze({
     overCap: SPEC.DELIVERABLE_CEILING_SECONDS + 1,
   },
 
-  // Clip Stem With Capitals, Doubled Separators, and Stray Characters
+  // The clip stem has capitals, doubled separators, and stray characters.
   messyStem: "  --Tennis__Smash!! ",
   ...KIT_KEPT,
 
@@ -845,8 +849,8 @@ export const STARTERS = freeze({
   ],
 });
 
-// Image Clips: Frame Delays in Milliseconds, File Names, and One Name per
-// Duration Case With the Message It Gets
+// Image clips have frame delays in milliseconds, file names, and one name per
+// duration case with the message it gets.
 export const IMAGES = freeze({
   extensions: ["gif", "jpeg", "jpg", "png", "webp"],
   formats: ["GIF", "JPEG", "JPEG", "PNG", "WebP"],

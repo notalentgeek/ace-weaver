@@ -231,7 +231,7 @@ const LOUDNORM = [
   `TP=${TRUE_PEAK_LIMIT_DBTP}`,
 ].join(":");
 
-// Keys of `loudnorm`'s JSON Report That Its Second Pass Takes Back
+// The second pass takes back these keys of `loudnorm`'s JSON report.
 const LOUDNORM_MEASURED = Object.freeze({
   measured_I: "input_i",
   measured_LRA: "input_lra",

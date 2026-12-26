@@ -46,7 +46,8 @@ describe("runRenderLoop", () => {
     return frames;
   };
 
-  // Fake Render: Each Call Returns the Next Outcome, `frames` or `"fail"`
+  // Each call of the fake render returns the next outcome, `frames` or
+  // `"fail"`.
   const loop = (project, outcomes, settings = SETTINGS_DEFAULT()) => {
     const events = [];
     const counts = new Map();

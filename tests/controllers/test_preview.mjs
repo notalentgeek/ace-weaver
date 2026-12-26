@@ -29,7 +29,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 describe("runPreview", () => {
-  // Project Whose Scene File Holds One `2v` Scene, So the Default Picks It
+  // The project's scene file holds one `2v` scene, so the default picks it.
   const previewProject = (layout = "2v") => {
     const project = renderProject();
     editTimeline(project, (t) => {

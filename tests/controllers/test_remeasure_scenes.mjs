@@ -38,7 +38,7 @@ import path from "node:path";
 describe("runRetime", () => {
   const a = `clips/${CLIPS.standard}`;
 
-  // Project Whose One Scene Names Clip `a` at a Stale Length
+  // Project Whose Scene Names a Stale Clip
   const stale = () => {
     const project = renderProject();
     editTimeline(project, (t) => {

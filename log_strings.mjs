@@ -302,7 +302,8 @@ export const PROBLEM = Object.freeze({
   newerStamp: (updated, running) => `was last brought up to date by \`ace-weaver\` ${updated}, newer than the running ${running}`,
   unlistedPart: (kind, value) => `has the ${kind} \`${value}\`, which no list holds`,
 
-  // Rule of `project.json`, as a Full Sentence, and the Same Inside a Finding
+  // Each rule of `project.json` is a full sentence, and the same rule appears
+  // inside a finding.
   badDateLine: (value) => mustBe("date", "a real day as YYYY-MM-DD", value),
   badExtraShotTypesLine: (value) => mustBe("extra_shot_types", "a list", value),
   badFpsLine: (lowest, value) => mustBe("fps", `a whole number of ${lowest} or more`, value),
@@ -311,7 +312,8 @@ export const PROBLEM = Object.freeze({
   notKebabLine: (key, value) => mustBe(key, "lowercase kebab-case", value),
   wrong: (line) => `is wrong: ${line}`,
 
-  // Scene File Against Its Schema, Each After the Path to the Bad Value
+  // A scene file is checked against its schema, and each problem follows the
+  // path to the bad value.
   above: (value, limit) => `is ${value}, above ${limit}`,
   below: (value, limit) => `is ${value}, below ${limit}`,
   noKey: (key) => `has no \`${key}\` key`,
@@ -344,7 +346,8 @@ export const PROBLEM = Object.freeze({
   filesMissing: (files) => `${quoted(files)} ${agreeing(files.length, "is")} missing`,
   overTime: (seconds) => `it took over ${seconds} s`,
 
-  // Why a Render Can't Start, and What It Does Without a File
+  // These messages say why a render can't start, and what it does without a
+  // file.
   clipMissing: "is missing, and a scene names it",
   hasPlaceholder: (scene) => `has a tile in scene ${scene} that only repeats a clip to fill the layout, so a final render refuses it`,
   monogramLeftOut: "leaves the monogram out of the sign-off",

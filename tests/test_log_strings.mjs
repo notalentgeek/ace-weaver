@@ -25,7 +25,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 // Program names keep their own case, so they may open a sentence.
 const OPENS = /^(`|\[?[A-Z]|ffprobe |systemd-run |systemctl |x )/;
 
-// Every Message as Text, Each Gap Filled With a List of One Invented Word
+// Every message becomes text, each gap filled with a list of one invented word.
 function texts(group) {
   return Object.entries(group).map(([name, message]) => [
     name,

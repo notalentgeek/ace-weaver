@@ -23,7 +23,7 @@ import {
 import { titleFor } from "../../core/project_name.mjs";
 import assert from "node:assert/strict";
 
-// Names of a Project in Sync, as `ace-weaver fix` Reads Them From Disk
+// The names of a project are in sync, as `ace-weaver fix` reads them from disk.
 function names() {
   return {
     scenes: [

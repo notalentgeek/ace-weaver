@@ -21,7 +21,7 @@ import path from "node:path";
 // `ace-weaver new` fills that folder from `data/fonts/`. `node check_lists.mjs`
 // checks that `data/fonts/` holds every path the Kit names.
 describe("ace-weaver's font folder against the Kit", () => {
-  // Kit's Font Paths, From the Tests' Copy of Its Values
+  // The Kit's font paths come from the tests' copy of its values.
   const kitPaths = [
     ...KIT_SPEC.TITLE_FONTS.map((font) => font.path),
     KIT_SPEC.SIGN_OFF_FONT_PATH,

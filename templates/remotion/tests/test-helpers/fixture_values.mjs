@@ -126,22 +126,23 @@ export const DERIVED = freeze({
 
 /** Values a Test Depends On, So the Standard Never Replaces Them */
 export const KEPT = freeze({
-  // Frame Rates the Kit Must Refuse: Not Whole, and Below Its Floor of 30
+  // The Kit must refuse these frame rates: one that isn't whole, and one below
+  // its floor of 30.
   fractionalFps: 29.97,
   lowFps: 24,
 
-  // Rate That Isn't a Multiple of 10, So a Fade Length Must Be Rounded
+  // The rate isn't a multiple of 10, so a fade length must be rounded.
   oddFps: 31,
 
-  // Letters in a Title Line That Fits at Full Size, and in One That Doesn't
+  // One title line has letters that fit at full size, and the other doesn't.
   shortTitle: 12,
   longTitle: 24,
 
-  // Letters in a Title Line That Would Fall Below the Minimum Size
+  // A title line with this many letters would fall below the minimum size.
   tooLongTitle: 25,
 
-  // Scene File Most Tests Serve: A Hook, the Title Scene, and the Sign-Off,
-  // Ending at These Frames at `STANDARD.fps`
+  // Most tests serve this scene file: a hook, the title scene, and the
+  // sign-off, ending at these frames at `STANDARD.fps`.
   timeline: {
     compId: "TestVideo1",
     bed: "audio/test_bed.wav",
@@ -149,22 +150,22 @@ export const KEPT = freeze({
     shotType: "rally",
     sceneEnds: [60, 150, 240],
 
-    // Tile a Test Adds as a Placeholder, Which No Preview Label Names
+    // A test adds this tile as a placeholder, and no preview label names it.
     placeholderClip: "clips/9-1-mc-x.mp4",
   },
 
-  // How Long Every Media File Measures Unless a Test Says Otherwise
+  // Every media file measures this long unless a test says otherwise.
   mediaSeconds: 100,
 
   // Media Length Shorter Than One Frame
   tooShortSeconds: 0.01,
 
-  // Background Length the Kit Floors, and a Bed Length It Rounds
+  // The Kit floors this background length and rounds this bed length.
   background: { seconds: 70.99, frames: 2129 },
   bed: { seconds: 29.9999, frames: 900 },
 
-  // Values the Kit Refuses: An Anchor in Words, a Layout in Capitals, and a
-  // CSS Fit Name
+  // The Kit refuses these values: an anchor in words, a layout in capitals, and
+  // a CSS fit name.
   badAnchor: "center",
   badLayout: "2H",
   badFit: "contain",
@@ -182,12 +183,12 @@ export const KEPT = freeze({
     height: 900,
   },
 
-  // Delays Below and at the Short-Delay Line, Just Above It, and Long, With
-  // the Delays a Browser Plays for Them
+  // The delays sit below the short-delay line, at it, just above it, and far
+  // above it. Each comes with the delay a browser plays for it.
   shortDelays: { delays: [0, 10, 11, 100], played: [100, 100, 11, 100] },
 
-  // Animations and the Frame Each Shows at a Time in Seconds: Just Before and
-  // at Each Frame's Start, Then Past the End
+  // Each animation comes with the frame it shows at a time in seconds: just
+  // before and at each frame's start, then past the end.
   imageFrames: [
     {
       delays: [100, 200, 300],
@@ -233,8 +234,8 @@ export const KEPT = freeze({
     },
   },
 
-  // Border Inputs: A Scene and Tile With the Seed They Give, Times and Seeds
-  // That Only Need to Differ, and a Wide and a Tall Tile Size
+  // The border inputs are a scene and a tile with the seed they give, times and
+  // seeds that only need to differ, and a wide and a tall tile size.
   border: {
     scene: 3,
     tile: 2,
@@ -254,8 +255,8 @@ export const KEPT = freeze({
     clipPath: "polygon(1.00px 2.35px, 3.50px 4.00px)",
   },
 
-  // Clip Paths and the `-last.png` Beside Each: An Anchor in the Name, a `.mov`
-  // Clip, and a Dot in a Folder Name
+  // Each clip path comes with the `-last.png` beside it: an anchor in the name,
+  // a `.mov` clip, and a dot in a folder name.
   lastFramePaths: [
     {
       clip: "clips/2-3a-lc-fill-serve.mp4",
@@ -271,21 +272,22 @@ export const KEPT = freeze({
   // Clip Shorter Than Its Tile's Time
   tile: { clipFrames: 240, tileFrames: 309 },
 
-  // Three Body Scenes Long Enough to Slide Between, Then the Sign-Off
+  // Three body scenes are long enough to slide between, then comes the
+  // sign-off.
   slideSceneEnds: [240, 540, 990],
 
-  // Clip Lengths Shorter Than a Scene: A Whole One, and One That Isn't Whole
+  // These clip lengths are shorter than a scene: one whole, and one not whole.
   shortClipFrames: 1,
   fractionalClipFrames: 12.5,
 
-  // Frames a Scene Start Is Shifted By, to Make a Gap, an Overlap, or a First
-  // Scene That Doesn't Start at 0
+  // A scene start shifts by these frames to make a gap, an overlap, or a first
+  // scene that doesn't start at 0.
   frameShift: 10,
 
-  // Frame a Title or a Sign-Off Starts At, in the Fade Tests
+  // Start Frame of a Title or Sign-Off
   startFrame: 100,
 
-  // How Many Letters the Font Tests Pick a Font For
+  // Letter Count the Font Tests Pick Fonts For
   glyphCount: 16,
 
   // Text That Isn't JSON

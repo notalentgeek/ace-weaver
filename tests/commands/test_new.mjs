@@ -107,8 +107,8 @@ describe("newCommand", () => {
           says(`  Session Types: ${LISTS.sessionTypes.join(", ")}\n`),
         );
 
-        // No Value Guessed From the Bad Slug, Which a Person Might Copy Into a
-        // List
+        // No value is guessed from the bad slug, because a person might copy it
+        // into a list.
         assert.doesNotMatch(
           result.stderr,
           new RegExp(`--sport=${escape(UNLISTED.sport.split("-")[0])}\\b`),
