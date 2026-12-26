@@ -95,7 +95,7 @@ export function launchCheck({
     refusals.push({
       place: KIT_VALUES_FILE,
       problem: PROBLEM.missing,
-      fix: FIX.copyFromTemplate,
+      fix: FIX.fillFromTemplate,
     });
   } else {
     missing.push(...missingSignOffAndFonts(kit, present));

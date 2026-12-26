@@ -197,12 +197,11 @@ export const FAILURE = Object.freeze({
 export const FIX = Object.freeze({
   addOrMoveOut: "Add it to a scene, or move it out of `public/clips/`.",
   arrangeScenes: "Choose a layout with as many tiles as the scene has clips.",
-  copyFromTemplate: "Copy it from the template of `ace-weaver`.",
-  copyTests: "Copy `tests/` from the template of `ace-weaver` into `remotion/`.",
   editSceneFile: "Edit the scene file, or run `ace-weaver scenes --force`.",
   exportImageAgain: "Export it again, or give it the extension of its real format.",
   exportOrRename: "Export it again, or rename it with its seconds after the fit.",
   extractLastFrame: "`ace-weaver render` makes it, and `ace-weaver extract-last-frame` makes it now.",
+  fillFromTemplate: "Run `ace-weaver new` again with the project's slug, `--root`, `--index`, and `--date`. It adds only the template files the project lacks.",
   fixJson: "Fix the JSON by hand.",
   fixNamedFile: "Fix the file named above first.",
   fixSceneJson: "Fix the JSON by hand, or run `ace-weaver scenes --force`.",

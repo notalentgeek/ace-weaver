@@ -169,7 +169,7 @@ function checkClips(projectPath, settings, { catalog, extensions }) {
         "error",
         ALLOWED_VALUES_NAME,
         PROBLEM.noAllowedValues,
-        FIX.copyFromTemplate,
+        FIX.fillFromTemplate,
       ),
     ];
   }
@@ -422,7 +422,7 @@ function checkRemotion(projectPath, { runTests, typeCheck }) {
         "warning",
         `${PROJECT_TESTS_DIR}/`,
         PROBLEM.noProjectTests,
-        FIX.copyTests,
+        FIX.fillFromTemplate,
       ),
     );
 
