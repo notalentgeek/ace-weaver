@@ -89,6 +89,7 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
   - **`adapters/data/`** — One file per list in `data/`, which reads, checks, and writes it.
   - **`adapters/project/`** — One file per kind of file in a video project, which reads, checks, and writes it.
 - **`helpers/`** — Stateless functions that would work unchanged in an unrelated project, such as sorting a list. A helper imports nothing of `ace-weaver`, only other helpers.
+  - **`plural_words.json`** — The dictionary of English plurals the messages use: irregular nouns such as `batch` → `batches`, the verbs such as `is` → `are`, and `it` → `them`. A noun not in it takes an `s`.
   - **`date.mjs`, `file_name.mjs`, `list.mjs`, `object.mjs`, and `text.mjs`** — Small functions, one file per subject.
   - **`markdown_table.mjs`** — Draws every Markdown table.
   - **`sort_orders.mjs`** — The two sort orders.
@@ -296,17 +297,28 @@ This is a living-document table — add rows as new contexts are identified.
 
 ## Checking a Project
 
-**`ace-weaver check` reports everything wrong with a project and changes nothing.** It runs inside the project folder and takes no option. Each finding names the level, the place, the problem, and the fix:
+**`ace-weaver check` reports everything wrong with a project and changes nothing.** It runs inside the project folder and takes no option. Findings are listed under their level, each with its place and its problem, and the fix follows an arrow:
 
 ```text
-Convention: `folder name` is `1-2000-01-01-tennis-north-court-group-session`, but `project.json` asks for `1-2000-01-01-squash-north-court-group-session`.
-  Fix: Run `ace-weaver fix`.
-Warning: `public/clips/5-2v-mc-fill-slice.mp4` has the shot type `slice`, which `squash` doesn't list.
-  Fix: Rename the clip, or run `ace-weaver scenes`, which offers the shot type to the list.
+Broken conventions:
 
-Found 0 errors, 1 broken convention, and 1 warning.
+  `folder name` is `1-2000-01-01-tennis-north-court-group-session`, but `project.json` asks for `1-2000-01-01-squash-north-court-group-session`.
+    → Run `ace-weaver fix`.
+
+Warnings:
+
+  `public/clips/5-2v-mc-fill-slice.mp4` has the shot type `slice`, which `squash` doesn't list.
+    → Rename the clip, or run `ace-weaver scenes`, which offers the shot type to the list.
+
+  2 files are used by no scene file:
+    `public/clips/7-1-mc-fill-b-roll.mp4`
+    `public/clips/8-1-mc-fill-3-b-roll.png`
+    → Add them to a scene, or move them out of `public/clips/`.
+
+Found 0 errors, 1 broken convention, and 3 warnings.
 ```
 
+- **One List per Kind of Finding** — Places with the same problem and the same fix print as one list, such as "2 files are used by no scene file:", and the fix prints once under it. A problem that can't be worded for several places, such as "isn't a video or an image", stays one line per place, with one fix under the run.
 - **Exit Status** — An error or a broken convention exits 1. Warnings alone exit 0, because a warning such as a shot type the sport lacks can be on purpose. A project with no finding prints `No problems were found.`
 - **The Project File and Its Names** — `project.json` missing, not JSON, or lacking a key stops the check, since every later group reads it. A bad name part or an `fps` below 30 is an error, a name part no list holds is a warning, and each name `ace-weaver fix` would change is a broken convention.
 - **The Clips** — A name that doesn't parse and two clips with one number are errors. An image that can't be read is an error too. A file that isn't a video or an image, a shot type the sport lacks, and a video with no `-last.png` are warnings, the last because `ace-weaver render` makes that file. An image needs no `-last.png`. Clip names are read with every sport's shot types, so `off-the-glass` is named whole in a tennis project.
@@ -677,7 +689,7 @@ A 9-frame slide, with scene 2 running from frame 450 to 750 and its clip 300 fra
 - **The Sign-Off Is 90 Frames** — 3 s at 30 fps, added by `ace-weaver scenes` as the last scene.
 - **Exactly One Sign-Off, Always Last** — The Kit refuses an empty scene list, a list with no sign-off or two, and a sign-off placed anywhere but last. A file holding only the sign-off renders the 3 s outro alone.
 - **The Sign-Off Is Exactly 3 S Long** — The Kit refuses a sign-off of any other length at the project's frame rate, such as `scenes/scenes_video_1.json: sign-off has 91 frames, not 90 (3 s at 30 fps)`. A longer one would show black after the card fades, and a shorter one would cut the fade off. `ace-weaver retime` writes the right length.
-- **Every Scene Has as Many Tiles as Its Layout Holds** — The Kit refuses a `2h` scene with one tile, a `1` scene with two, and a sign-off with any tile, such as `scene 1 has 1 tiles, but layout 2h holds 2`. A missing tile would leave a hole, and an extra one would never be drawn. `ace-weaver scenes` fills an empty slot with a placeholder, so only a hand edit breaks the count.
+- **Every Scene Has as Many Tiles as Its Layout Holds** — The Kit refuses a `2h` scene with one tile, a `1` scene with two, and a sign-off with any tile, such as `scene 1 has 1 tile, but layout 2h holds 2`. A missing tile would leave a hole, and an extra one would never be drawn. `ace-weaver scenes` fills an empty slot with a placeholder, so only a hand edit breaks the count.
 - **At Most One Title Scene** — The Kit refuses a file with two `title_overlay` scenes, because the title is drawn over the first one only. A file with none, such as a test preview, is accepted.
 - **A Title That Can Be Read** — The title's letters shrink so its longer line fits the width, from 110 px down to a minimum of 60 px, `TITLE_MIN_FONT_SIZE` in `kit_values.json`. A line that would need smaller letters, more than 24 letters at the standard values, stops the render with a message to shorten it.
 - **Both Pass the Kit's Check** — `calculateMetadata` accepts each file unchanged.

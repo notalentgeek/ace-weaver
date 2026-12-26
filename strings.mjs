@@ -5,7 +5,7 @@
 // sentence takes Title Case and no period. Commands, paths, and names keep
 // their own case.
 
-import { capitalize, counted, quoted, sentence, titleCase, uncapitalize } from "./helpers/text.mjs";
+import { agreeing, capitalize, counted, quoted, sentence, titleCase, uncapitalize } from "./helpers/text.mjs";
 
 const DRY_RUN = "This was a dry run, so nothing was changed.";
 const listOrNone = (values) => (values.length > 0 ? values.join(", ") : "None Yet");
@@ -110,15 +110,18 @@ export const RESULT = Object.freeze({
   bedCopied: (output) => `Wrote \`${output}\`, copied as rendered, with no fold and no checks.`,
   bedDone: (output, listen) => `Wrote \`${output}\`. Play \`${listen}\` once: three loops, 90 s, so every join is heard.`,
   bedJoin: (join, percent, limit) => `Join: a step of ${join}, inside the bed's ${percent}th-percentile step of ${limit}.`,
-  bedLength: (samples, seconds, rate) => `Length: ${samples} samples, ${seconds} s at ${rate} Hz.`,
+  bedLength: (samples, seconds, rate) => `Length: ${counted(samples, "sample")}, ${seconds} s at ${rate} Hz.`,
   bedPlan: (recipe, work, output) => `Rendering \`${recipe}\` in \`${work}\`, folded into \`${output}\`.`,
   frameCount: (count) => `The sketch wrote ${counted(count, "frame")}.`,
 
   // `ace-weaver check`
   noProblems: "No problems were found.",
-  finding: (level, place, problem) => `${capitalize(level)}: \`${place}\` ${sentence(problem)}`,
   findingCount: (errors, conventions, warnings) => `Found ${counted(errors, "error")}, ${counted(conventions, "broken convention")}, and ${counted(warnings, "warning")}.`,
-  findingFix: (fix) => `  Fix: ${fix}`,
+  findingFix: (fix) => `    → ${fix}`,
+  findingGroup: (count, noun, predicate) => `  ${counted(count, noun)} ${predicate}:`,
+  findingHeading: (level) => ({ error: "Errors:", convention: "Broken conventions:", warning: "Warnings:" })[level],
+  findingLine: (place, problem) => `  \`${place}\` ${sentence(problem)}`,
+  findingPlace: (place) => `    \`${place}\``,
 
   // `ace-weaver clean`
   packagesKept: "Kept the packages.",
@@ -159,8 +162,8 @@ export const RESULT = Object.freeze({
 
   // `ace-weaver fix` and `ace-weaver rename`
   nothingChanged: "Nothing was changed.",
-  fixed: (count) => `Fixed ${counted(count, "discrepancy", "discrepancies")}.`,
-  foundDiscrepancies: (count, file) => `Found ${counted(count, "discrepancy", "discrepancies")} between \`${file}\` and the project:`,
+  fixed: (count) => `Fixed ${counted(count, "discrepancy")}.`,
+  foundDiscrepancies: (count, file) => `Found ${counted(count, "discrepancy")} between \`${file}\` and the project:`,
   nextFolder: (folder) => `Next: Run \`cd ../${folder}\`.`,
   sharedTarget: (names, target) => `${quoted(names)} -> \`${target}\``,
   noDiscrepancies: (file) => `The project has no discrepancies with \`${file}\`.`,
@@ -168,7 +171,7 @@ export const RESULT = Object.freeze({
   // `ace-weaver new`
   chooseANumber: (last, answer) => `Choose a number from 0 to ${last}, not \`${answer}\`.`,
   nextExport: "Next: Export the clips into `public/clips/`.\n",
-  nextRenderDemo: (frames, project) => `Next: Render the whole demo, ${frames} frames, with \`ace-weaver render\` inside \`${project}\`. \`ace-weaver preview\` shows its 2h, 2v, 3a, 3b, and 4 scenes first.\n`,
+  nextRenderDemo: (frames, project) => `Next: Render the whole demo, ${counted(frames, "frame")}, with \`ace-weaver render\` inside \`${project}\`. \`ace-weaver preview\` shows its 2h, 2v, 3a, 3b, and 4 scenes first.\n`,
   notKebab: (kind, value) => `The ${kind} must be lowercase kebab-case, not \`${value}\`.`,
   projectReady: (reused, folder, next) => `${reused ? "Reused" : "Created"} \`${folder}\`.\n${next}`,
   stepCreated: (dryRun, target) => row(dryRun ? "Would Create" : "Created", target),
@@ -192,20 +195,20 @@ export const RESULT = Object.freeze({
   batchName: (video, file) => `Video ${video} \`${file}\``,
   fullOutput: (file) => `Full Output: \`${file}\``,
   measuredAndUpdated: (files) => `Measured every clip again and updated ${quoted(files)}.`,
-  previewSummary: (scenes, deliverables, frames) => `The preview holds ${counted(scenes, "scene")} of ${counted(deliverables, "deliverable")}, ${frames} frames, without the title and the sign-off.`,
+  previewSummary: (scenes, deliverables, frames) => `The preview holds ${counted(scenes, "scene")} of ${counted(deliverables, "deliverable")}, ${counted(frames, "frame")}, without the title and the sign-off.`,
   problemsFrom: (file) => `Problems From \`${file}\`:`,
   rendered: (count) => `The render finished with ${counted(count, "warning")}.`,
-  renderSummary: (deliverables, batches, frames, tries, videos = null) => `The render makes ${videos === null ? counted(deliverables, "deliverable") : `only ${videos.length === 1 ? "Video" : "Videos"} ${videos.join(", ")}`} from ${counted(batches, "batch", "batches")} of up to ${frames} frames, with ${counted(tries, "try", "tries")} each.`,
+  renderSummary: (deliverables, batches, frames, tries, videos = null) => `The render makes ${videos === null ? counted(deliverables, "deliverable") : `only ${videos.length === 1 ? "Video" : "Videos"} ${videos.join(", ")}`} from ${counted(batches, "batch")} of up to ${counted(frames, "frame")}, with ${counted(tries, "try")} each.`,
   startedUnit: (unit) => `Started the unit \`${unit}\`.`,
   stoppedAfterBatch: (unit) => `Stopped \`${unit}\` after its current batch.`,
   stoppedAtOnce: (unit) => `Stopped \`${unit}\` at once. Its unfinished batch renders again next time.`,
   stoppedByForce: (unit, seconds) => `Stopped \`${unit}\` by force after ${seconds} s.`,
-  tryProgress: (number, done, total) => `try ${number} has ${done} of ${total} batches`,
+  tryProgress: (number, done, total) => `try ${number} has ${done} of ${counted(total, "batch")}`,
   terminalRunning: (pid) => `The render runs in a terminal, as process ${pid}.`,
   terminalStops: (pid) => `The render in the terminal, process ${pid}, stops after its current batch. To stop it at once, press Ctrl+C there.`,
   unitNotRunning: (unit) => `\`${unit}\` isn't running.`,
   unitRunning: (unit) => `\`${unit}\` is running.`,
-  videoProgress: (video, tries, finished, passes) => `Video ${video}: ${capitalize(tries.join(", "))}; ${finished} of ${passes} files are finished.`,
+  videoProgress: (video, tries, finished, passes) => `Video ${video}: ${capitalize(tries.join(", "))}; ${finished} of ${counted(passes, "file")} ${agreeing(finished, "is")} finished.`,
   wouldPrepare: (preview) => (preview
     ? "Would measure every clip again, write the compositions, and extract every `-last.png`."
     : "Would measure every clip again, write the compositions, extract every `-last.png`, and test the finish step."),

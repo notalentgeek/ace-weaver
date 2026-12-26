@@ -1,0 +1,29 @@
+{
+  "nouns": {
+    "batch": "batches",
+    "discrepancy": "discrepancies",
+    "retry": "retries",
+    "try": "tries"
+  },
+  "pronouns": {
+    "it": "them",
+    "its": "their"
+  },
+  "verbs": {
+    "becomes": "become",
+    "can't": "can't",
+    "doesn't": "don't",
+    "draws": "draw",
+    "fails": "fail",
+    "has": "have",
+    "holds": "hold",
+    "is": "are",
+    "isn't": "aren't",
+    "lasts": "last",
+    "leaves": "leave",
+    "names": "name",
+    "plays": "play",
+    "shows": "show",
+    "was": "were"
+  }
+}

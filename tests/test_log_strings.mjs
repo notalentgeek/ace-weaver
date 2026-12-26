@@ -1,6 +1,7 @@
 // Guards the wording rules: a message is a full sentence, its text lives in a
-// strings file, and the status words of the render log stay as they are. Run in
-// the `ace-weaver` folder: `node --test tests/test_log_strings.mjs`
+// strings file, a count of 1 takes a singular noun, and the status words of the
+// render log stay as they are.
+// Run in the `ace-weaver` folder: `node --test tests/test_log_strings.mjs`
 
 import { describe, test } from "node:test";
 import {
@@ -14,6 +15,7 @@ import {
 import { fileURLToPath } from "node:url";
 import { LIMIT } from "./test-helpers/tools.mjs";
 import { PROBLEM_LINE } from "../controllers/render_control.mjs";
+import * as WORDING from "./test-helpers/wording.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -76,6 +78,34 @@ describe("messages", () => {
       }
     },
   );
+  test("a count of 1 is never followed by a plural noun", LIMIT, () => {
+    // Words that may follow a 1 although they end in "s": verbs, and the
+    // units `s` and `fps`.
+    const singular = new Set(["fps", "has", "is", "s", "was"]);
+    for (const [group, messages] of Object.entries(WORDING)) {
+      if (typeof messages !== "object" || messages === null) {
+        continue;
+      }
+      for (const [name, message] of Object.entries(messages)) {
+        if (typeof message !== "function") {
+          continue;
+        }
+        let text;
+        try {
+          text = message(...Array(message.length).fill(1));
+        } catch {
+          // A message that needs a list or a name can't take a 1 in every
+          // gap, so it is skipped here.
+          continue;
+        }
+        for (const [, word] of String(text).matchAll(
+          /(?<![\d.])1 ([a-z-]+s)\b/g,
+        )) {
+          assert.ok(singular.has(word), `${group}.${name}: 1 ${word}`);
+        }
+      }
+    }
+  });
 });
 
 test("no error is worded outside the strings files", LIMIT, () => {

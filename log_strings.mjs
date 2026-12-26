@@ -14,12 +14,11 @@
 //
 // Say the problem first, then the fix. The case rule is in strings.mjs.
 
-import { counted, quoted, sentence } from "./helpers/text.mjs";
+import { agreeing, counted, quoted, sentence } from "./helpers/text.mjs";
 import { RESULT } from "./strings.mjs";
 
 const ORDER_ACTIONS = "`move`, `sort`, or `order`";
 const gigabytes = (bytes) => `${(bytes / 1e9).toFixed(1)} GB`;
-const isOrAre = (count) => (count === 1 ? "is" : "are");
 const list = (items) => `\n  ${items.join("\n  ")}`;
 const missing = (file) => `\`${file}\` is missing.`;
 const mustBe = (name, rule, value) => `\`${name}\` must be ${rule}, not \`${value}\`.`;
@@ -34,12 +33,12 @@ export const ERROR = Object.freeze({
   bedBits: (bits) => `The render has ${bits}-bit samples, and only 16, 24, or 32 are read.`,
   bedClick: (join, percent, limit) => `The join is a click: a step of ${join} from the last sample to the first, over the bed's ${percent}th-percentile step of ${limit}.`,
   bedClips: (sample) => `The fold clips at sample ${sample}, because the start and the ringing tail add up past full scale. Lower the recipe's master level.`,
-  bedLength: (have, expected) => `The bed has ${have} samples, not ${expected}.`,
+  bedLength: (have, expected) => `The bed has ${counted(have, "sample")}, not ${expected}.`,
   bedLoud: (file) => `\`${file}\` has a \`\\crackle\` without amp 0.0. Set its amp to 0.0, or pass \`--allow-crackle\` for a bed that is never normalized.`,
   bedNoRender: (file, expected) => `The render wrote no file at \`${file}\`. Make the recipe's \`recordNRT\` path \`${expected}\`.`,
   bedNotPcm: (tag) => `The render isn't integer PCM, because its format tag is ${tag}.`,
   bedRate: (rate, expected) => `The render is ${rate} Hz, and a bed is ${expected} Hz.`,
-  bedTooShort: (have, need) => `The render has ${have} samples, and the fold needs ${need}: the loop plus its ringing tail.`,
+  bedTooShort: (have, need) => `The render has ${counted(have, "sample")}, and the fold needs ${need}: the loop plus its ringing tail.`,
   noRecipe: (file) => missing(file),
   noSketch: (folder, name) => `\`${folder}\` has no \`${name}\`. Processing needs a \`.pde\` named after its folder.`,
 
@@ -80,7 +79,7 @@ export const ERROR = Object.freeze({
   bedTakesOne: (count) => takes("bed", "one recipe file", counted(count, "argument")),
   fpsTakesOne: (count) => takes("fps", "one value, a whole number or `auto`", count),
   needsProjectFolder: (command) => `\`${command}\` needs a project folder.`,
-  newTakesOneSlug: (count) => takes("new", "one slug", `${count} arguments`),
+  newTakesOneSlug: (count) => takes("new", "one slug", counted(count, "argument")),
   notKebab: (name, value) => mustBe(name, "lowercase kebab-case", value),
   takesNoArgument: (command) => `\`${command}\` takes no argument. Run \`ace-weaver ${command}\` inside the project folder.`,
   takesNoOption: (command, given) => takes(command, "no option", given),
@@ -147,7 +146,7 @@ export const ERROR = Object.freeze({
   alreadyWipRoot: (folder, index) => `\`${folder}\` is already WIP root ${index}.`,
   givenTwice: (name) => `\`${name}\` is given twice.`,
   moveNeedsNumber: (value) => `\`move\` moves to a number, not \`${value}\`.`,
-  namesNotInList: (names, known) => `${quoted(names)} ${isOrAre(names.length)}n't in the list. Known: ${known.join(", ") || "None"}.`,
+  namesNotInList: (names, known) => `${quoted(names)} ${agreeing(names.length, "is")}n't in the list. Known: ${known.join(", ") || "None"}.`,
   noSuchNumber: (value, last) => `The number must be from 0 to ${last}, not \`${value}\`.`,
   noWipRootPluggedIn: (roots) => `No WIP root is plugged in:\n${roots}\nPlug in a drive, or pass \`--root=<folder>\`.`,
   wipRootNotAFolder: (folder) => `\`${folder}\` isn't a folder. Plug in its drive, or create it, first.`,
@@ -226,7 +225,7 @@ export const FIX = Object.freeze({
   runScenesOrFixPath: "Run `ace-weaver scenes --force`, or fix the path.",
   shortenOrSplit: "Shorten it, or split it into two deliverables.",
   split: "Split it into two deliverables.",
-  widenScene: "Widen the scene to its longest clip.",
+  widenScene: "Make the scene as long as the longest clip in it.",
   addKeys: (order) => `Add them by hand, in the order ${order.join(", ")}.`,
   deleteFpsKey: (file) => `Delete the key. \`ace-weaver fps\` sets the rate in \`${file}\`.`,
   edit: (file) => `Edit \`${file}\`.`,
@@ -243,12 +242,12 @@ export const INFO = Object.freeze({
   stopFlag: "STOP The stop flag is set, so the render ends here.",
   batchDone: (name) => `OK   ${name} is rendered.`,
   batchSkipped: (name) => `SKIP ${name} is already rendered.`,
-  batchesOutdated: (video, count) => `START Video ${video} changed since its last render, so ${counted(count, "old batch", "old batches")} ${isOrAre(count)} rendered again.`,
+  batchesOutdated: (video, count) => `START Video ${video} changed since its last render, so ${counted(count, "old batch")} ${agreeing(count, "is")} rendered again.`,
   chromeMissing: (file) => `START ${missing(file)} Remotion uses its own headless Chrome.`,
   ended: (count) => `END ${RESULT.rendered(count)}`,
   passDone: (video, pass, file) => `OK   Video ${video} passed \`${pass}\`: \`${file}\`.`,
   previewDone: (video, file) => `PREVIEW Video ${video} is ready: \`${file}\`.`,
-  shipped: (files) => `SHIP ${counted(files.length, "deliverable")} ${isOrAre(files.length)} ready: ${quoted(files)}.`,
+  shipped: (files) => `SHIP ${counted(files.length, "deliverable")} ${agreeing(files.length, "is")} ready: ${quoted(files)}.`,
 });
 
 // A problem says what is wrong with a place, such as `has no shot type`. The
@@ -289,7 +288,7 @@ export const PROBLEM = Object.freeze({
   compilerExited: (status) => `tsc ended with exit status ${status}`,
   nameDiffers: (before, file, after) => `is \`${before}\`, but \`${file}\` asks for \`${after}\``,
   projectTestsDidntRun: (status) => `has project tests that didn't run: exit status ${status}`,
-  projectTestsFailed: (failed, total) => `has ${failed} failed of ${total} project tests`,
+  projectTestsFailed: (failed, total) => `has ${failed} failed of ${counted(total, "project test")}`,
   typeError: (line) => `fails the type check: ${line}`,
   unreadable: (reason) => `can't be read: ${reason}`,
 
@@ -330,17 +329,17 @@ export const PROBLEM = Object.freeze({
   noMedia: (kind) => `has no ${kind}. A final render needs one, and \`ace-weaver preview\` renders without`,
   overCeiling: (seconds, ceiling) => `lasts ${seconds} s, over the ${ceiling} s ceiling`,
   sceneClipAbsent: (scene, clip) => `names \`${clip}\` in scene ${scene}, which doesn't exist`,
-  sceneTooShort: (scene, frames, clip, clipFrames) => `has ${frames} frames in scene ${scene}, shorter than \`${clip}\` at ${clipFrames}`,
-  tooManyFullTiles: (count) => `has ${count} clips that ask for the one full-width tile`,
-  tooManyOtherTiles: (count) => `has ${count} clips that ask for the two other tiles`,
+  sceneTooShort: (scene, frames, clip, clipFrames) => `has ${counted(frames, "frame")} in scene ${scene}, shorter than \`${clip}\` at ${clipFrames}`,
+  tooManyFullTiles: (count) => `has ${counted(count, "clip")} that ask for the one full-width tile`,
+  tooManyOtherTiles: (count) => `has ${counted(count, "clip")} that ask for the two other tiles`,
 
   // Why a Batch or a Pass Failed
   noLoudnessReport: "loudnorm gave no measurement",
   noOutput: "it wrote no file",
-  batchesMissing: (count, example) => `${counted(count, "batch", "batches")} ${isOrAre(count)} missing, such as \`${example}\``,
+  batchesMissing: (count, example) => `${counted(count, "batch")} ${agreeing(count, "is")} missing, such as \`${example}\``,
   exitStatus: (status) => `exit status ${status}`,
-  failedAfterRetries: (retries) => `it failed after ${counted(retries, "retry", "retries")}`,
-  filesMissing: (files) => `${quoted(files)} ${isOrAre(files.length)} missing`,
+  failedAfterRetries: (retries) => `it failed after ${counted(retries, "retry")}`,
+  filesMissing: (files) => `${quoted(files)} ${agreeing(files.length, "is")} missing`,
   overTime: (seconds) => `it took over ${seconds} s`,
 
   // Why a Render Can't Start, and What It Does Without a File
@@ -362,12 +361,12 @@ export const WARNING = Object.freeze({
   shown: (text) => `Warning: ${text}`,
 
   addedByDefault: (value, what, hint) => `\`${value}\` isn't ${what}, and no keyboard is attached to ask, so it was added by default.${hint} Remove it from \`settings.json\` if it is wrong.`,
-  batchGaveUp: (name, first, last, retries) => `${name}, frames ${first} to ${last}, failed after ${counted(retries, "retry", "retries")}.`,
+  batchGaveUp: (name, first, last, retries) => `${name}, frames ${first} to ${last}, failed after ${counted(retries, "retry")}.`,
   fallback: (file, fallback = "uses its fallback") => `\`${file}\` is missing, so the render ${fallback}.`,
   fromFinding: (place, problem) => `\`${place}\` ${sentence(problem)}`,
   lowDisk: (free, needed, folder) => `The disk that holds \`${folder}\` has ${gigabytes(free)} free, and one batch can need ${gigabytes(needed)} there. A batch fails when the disk is full.`,
   notFinished: (video, pass, reason) => `Video ${video} isn't finished, because \`${pass}\` failed: ${sentence(reason)}`,
-  smallBatch: (name, bytes) => `${name} is under ${bytes} bytes per frame, so check it for black tiles.`,
+  smallBatch: (name, bytes) => `${name} is under ${counted(bytes, "byte")} per frame, so check it for black tiles.`,
   wipRootByDefault: (index, root) => `No keyboard is attached, so the project goes in WIP root ${index}: \`${root}\`.`,
   settingsMissing: (file, keys, example) => `\`${file}\` lacks ${quoted(keys)}, so the values of \`${example}\` are used.`,
 });

@@ -1,16 +1,29 @@
-// Reads and changes plain text: counts with their noun, capitals, the cases of
-// a name, and words that are close to each other.
+// Reads and changes plain text: counts with their noun, a predicate for several
+// subjects, capitals, the cases of a name, and words that are close to each
+// other.
 
 import { COLLATOR } from "./sort_orders.mjs";
+import PLURAL_WORDS from "./plural_words.json" with { type: "json" };
+
+/**
+ * Return the verb that agrees with `count`, such as `is` for 1 and `are` for 2.
+ * `verb` is the form for one, and its plural comes from `plural_words.json`.
+ */
+export function agreeing(count, verb) {
+  return count === 1 ? verb : PLURAL_WORDS.verbs[verb];
+}
 
 /** Return `text` with its first letter as a capital. */
 export function capitalize(text) {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
-/** Return a count with its noun, such as `1 batch` or `2 batches`. */
-export function counted(count, one, many = `${one}s`) {
-  return `${count} ${count === 1 ? one : many}`;
+/**
+ * Return a count with its noun, such as `1 batch` or `2 batches`. The plural
+ * comes from `pluralNoun()`.
+ */
+export function counted(count, noun) {
+  return `${count} ${count === 1 ? noun : pluralNoun(noun)}`;
 }
 
 /**
@@ -75,6 +88,46 @@ export function nearMatch(word, known) {
 
 /** Return kebab-case text in PascalCase, such as `NorthCourt`. */
 export const pascalCase = (kebab) => kebab.split("-").map(capitalize).join("");
+
+/**
+ * Return `phrase` with its last word in the plural: the form in
+ * `plural_words.json`, or the word with an `s`. So `old batch` gives
+ * `old batches`, and `clip` gives `clips`.
+ */
+export function pluralNoun(phrase) {
+  const words = phrase.split(" ");
+  const last = words.pop();
+  const plural = PLURAL_WORDS.nouns[last] ?? `${last}s`;
+
+  return [...words, plural].join(" ");
+}
+
+/**
+ * Return `predicate` for several subjects, such as `are used by no scene file`
+ * for `is used by no scene file`, or `null` when it can't be changed safely.
+ *
+ * Only the first word changes, and it must be a verb in `plural_words.json`. A
+ * predicate whose next word is `a` or `an` gives `null` too, because
+ * `isn't a video` would need `aren't videos`, a change of the noun as well.
+ */
+export function pluralPredicate(predicate) {
+  const [first, ...rest] = predicate.split(" ");
+  const verbs = PLURAL_WORDS.verbs;
+  if (!Object.hasOwn(verbs, first) || ["a", "an"].includes(rest[0])) {
+    return null;
+  }
+
+  return [verbs[first], ...rest].join(" ");
+}
+
+/**
+ * Return `text` with each `it` and `its` as `them` and `their`, for an action
+ * that now answers several places. Only lowercase whole words change, so the
+ * text must use them for the places and nothing else.
+ */
+export function pluralPronouns(text) {
+  return text.replace(/\b(it|its)\b/g, (word) => PLURAL_WORDS.pronouns[word]);
+}
 
 /** Return `words` in backticks, joined by commas. */
 export const quoted = (words) => words.map((word) => `\`${word}\``).join(", ");
