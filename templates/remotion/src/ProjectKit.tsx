@@ -482,7 +482,7 @@ export const calculateMetadata: CalculateMetadataFunction<KitProps> = async ({
     if (scene.tiles.length !== expectedTiles) {
       failScene(
         scenePath,
-        `scene ${scene.scene_index} has ${scene.tiles.length} tiles, but layout ${scene.layout} holds ${expectedTiles}`,
+        `scene ${scene.scene_index} has ${scene.tiles.length} ${scene.tiles.length === 1 ? "tile" : "tiles"}, but layout ${scene.layout} holds ${expectedTiles}`,
       );
     }
 

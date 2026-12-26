@@ -2,6 +2,7 @@
 // Run in the `ace-weaver` folder: `node --test tests/helpers/test_text.mjs`
 
 import {
+  agreeing,
   capitalize,
   counted,
   escapePattern,
@@ -10,6 +11,9 @@ import {
   longestPrefix,
   nearMatch,
   pascalCase,
+  pluralNoun,
+  pluralPredicate,
+  pluralPronouns,
   quoted,
   sentence,
   snakeCase,
@@ -25,6 +29,20 @@ import assert from "node:assert/strict";
 const FIRST_WORD = STANDARD.venue.split("-")[0];
 const SPACED = STANDARD.venue.replaceAll("-", " ");
 
+describe("agreeing", () => {
+  test(
+    "gives the verb for one, and its plural for any other number",
+    LIMIT,
+    () => {
+      assert.deepEqual(
+        [0, 1, 2].map((n) => agreeing(n, "is")),
+        ["are", "is", "are"],
+      );
+      assert.equal(agreeing(2, "has"), "have");
+    },
+  );
+});
+
 describe("counted", () => {
   test(
     "names one thing in the singular, and any other number in the plural",
@@ -35,8 +53,56 @@ describe("counted", () => {
         ["0 clips", "1 clip", "2 clips"],
       );
       assert.deepEqual(
-        [1, 2].map((n) => counted(n, "batch", "batches")),
+        [1, 2].map((n) => counted(n, "batch")),
         ["1 batch", "2 batches"],
+      );
+    },
+  );
+});
+
+describe("pluralNoun", () => {
+  test(
+    "adds an s, takes an irregular plural from the dictionary, and changes only the last word",
+    LIMIT,
+    () => {
+      assert.equal(pluralNoun("clip"), "clips");
+      assert.equal(pluralNoun("discrepancy"), "discrepancies");
+      assert.equal(pluralNoun("old batch"), "old batches");
+    },
+  );
+});
+
+describe("pluralPredicate", () => {
+  test("changes the first verb for several subjects", LIMIT, () => {
+    assert.equal(
+      pluralPredicate("is used by no scene file"),
+      "are used by no scene file",
+    );
+    assert.equal(pluralPredicate("isn't readable"), "aren't readable");
+  });
+  test(
+    "gives null for an unknown first word, and before a or an",
+    LIMIT,
+    () => {
+      assert.equal(pluralPredicate("it took over 5 s"), null);
+      assert.equal(pluralPredicate("isn't a video"), null);
+      assert.equal(pluralPredicate("is an animation"), null);
+    },
+  );
+});
+
+describe("pluralPronouns", () => {
+  test(
+    "turns it and its into them and their, as whole words only",
+    LIMIT,
+    () => {
+      assert.equal(
+        pluralPronouns("Give it the extension of its format, then edit it."),
+        "Give them the extension of their format, then edit them.",
+      );
+      assert.equal(
+        pluralPronouns("Split items, and wait."),
+        "Split items, and wait.",
       );
     },
   );

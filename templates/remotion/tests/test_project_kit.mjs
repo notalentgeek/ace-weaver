@@ -1585,7 +1585,7 @@ describe("calculateMetadata on tiles", () => {
     TIME_LIMIT,
     async () => {
       serve(withFirstScene("2h", 1));
-      await rejectsWith(/scene 1 has 1 tiles, but layout 2h holds 2/);
+      await rejectsWith(/scene 1 has 1 tile, but layout 2h holds 2/);
     },
   );
 
@@ -1602,7 +1602,7 @@ describe("calculateMetadata on tiles", () => {
     const scenes = timeline().scenes;
     scenes[2].tiles = [{ ...scenes[0].tiles[0], clip_frames: 1 }];
     serve(timeline({ scenes }));
-    await rejectsWith(/scene 3 has 1 tiles, but layout sign-off holds 0/);
+    await rejectsWith(/scene 3 has 1 tile, but layout sign-off holds 0/);
   });
 });
 
