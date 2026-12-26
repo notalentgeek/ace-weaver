@@ -25,8 +25,8 @@ Checks:
                       and the Kit's kit-fixtures/ equals its real file. The
                       real file of scenes.json is scenes.json.example.
 
-Git ignores settings.json. When the file is missing, only its committed
-example is checked, and a note says so.
+settings.json lives in ~/.config/ace-weaver/, outside the repository. When the
+file is missing, only the committed example is checked, and a note says so.
 
 Each problem names the file, the rule, and a row or list position. It never
 names a value, because the values describe real places and dates.

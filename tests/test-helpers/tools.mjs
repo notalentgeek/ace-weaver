@@ -57,9 +57,9 @@ export const LONGEST_LIMIT = { timeout: 60_000 };
 // installed packages. Without them those tests skip, and one test in
 // `tests/adapters/test_ffmpeg.mjs` fails with the install command, so a missing
 // install shows as one clear failure instead of several stack traces.
-export const PACKAGES = fs.existsSync(
-  path.join(path.dirname(TEMPLATE_DIR), FFMPEG),
-);
+export const TEMPLATE_FFMPEG = path.join(path.dirname(TEMPLATE_DIR), FFMPEG);
+
+export const PACKAGES = fs.existsSync(TEMPLATE_FFMPEG);
 
 export const NEEDS_PACKAGES = PACKAGES
   ? {}

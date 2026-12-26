@@ -16,7 +16,6 @@ import {
   SECOND,
   SPEC,
 } from "../test-helpers/fixture_values.mjs";
-import { DEMO_FFMPEG, TEMPLATE_DIR } from "../../adapters/ace_weaver_paths.mjs";
 import { describe, test } from "node:test";
 import {
   editTimeline,
@@ -26,11 +25,13 @@ import {
   renderProject,
   run,
   tempDir,
+  TEMPLATE_FFMPEG,
 } from "../test-helpers/tools.mjs";
 import { playedSeconds } from "../../core/image_frames.mjs";
 import { pngBytes, webpBytes } from "../test-helpers/images.mjs";
 import { RESULT } from "../test-helpers/wording.mjs";
 import { spawnSync } from "node:child_process";
+import { TEMPLATE_DIR } from "../../adapters/ace_weaver_paths.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -202,7 +203,7 @@ describe("clipMeasurer", () => {
       fs.symlinkSync(TEMPLATE_DIR, path.join(project, "remotion"));
       fs.mkdirSync(path.join(project, "public", "clips"), { recursive: true });
       const clip = `clips/${CLIPS.standard}`;
-      spawnSync(DEMO_FFMPEG, [
+      spawnSync(TEMPLATE_FFMPEG, [
         "-v",
         "error",
         "-f",

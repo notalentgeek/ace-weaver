@@ -40,7 +40,6 @@ import {
   SPEC,
   STANDARD,
 } from "../test-helpers/fixture_values.mjs";
-import { DEMO_FFMPEG, TEMPLATE_DIR } from "../../adapters/ace_weaver_paths.mjs";
 import { describe, test } from "node:test";
 import { ERROR, says } from "../test-helpers/wording.mjs";
 import { FFMPEG, REMOTION_CLI } from "../../project_paths.mjs";
@@ -55,9 +54,11 @@ import {
   PACKAGES,
   stemOf,
   tempDir,
+  TEMPLATE_FFMPEG,
 } from "../test-helpers/tools.mjs";
 import { lastFrameName } from "../../core/clip_name.mjs";
 import { spawnSync } from "node:child_process";
+import { TEMPLATE_DIR } from "../../adapters/ace_weaver_paths.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -235,7 +236,7 @@ describe("lastFrameArgs", () => {
 });
 
 describe("demoClipArgs", () => {
-  const ffmpeg = DEMO_FFMPEG;
+  const ffmpeg = TEMPLATE_FFMPEG;
   const work = () => {
     const dir = tempDir();
     fs.mkdirSync(path.join(dir, "fonts"));
@@ -285,7 +286,7 @@ describe("demoClipArgs", () => {
 });
 
 describe("demoBedArgs", () => {
-  const ffmpeg = DEMO_FFMPEG;
+  const ffmpeg = TEMPLATE_FFMPEG;
   const work = () => {
     const dir = tempDir();
     fs.mkdirSync(path.join(dir, "fonts"));
@@ -383,7 +384,7 @@ describe("extractLastFrame", { ...NEEDS_PACKAGES }, () => {
   // Clip Whose Sound Runs 0.6 s Longer Than Its Picture
   const longSound = () => {
     const clip = path.join(tempDir(), CLIPS.standard);
-    const made = spawnSync(DEMO_FFMPEG, [
+    const made = spawnSync(TEMPLATE_FFMPEG, [
       "-v",
       "error",
       "-f",
@@ -407,7 +408,7 @@ describe("extractLastFrame", { ...NEEDS_PACKAGES }, () => {
       const clip = longSound();
       const png = path.join(path.dirname(clip), lastFrameName(CLIPS.standard));
       fs.writeFileSync(png, CONTENT.standard);
-      extractLastFrame(DEMO_FFMPEG, clip, png);
+      extractLastFrame(TEMPLATE_FFMPEG, clip, png);
       assert.equal(fs.readFileSync(png).subarray(1, 4).toString(), "PNG");
     },
   );
@@ -416,7 +417,7 @@ describe("extractLastFrame", { ...NEEDS_PACKAGES }, () => {
     LIMIT,
     () => {
       const clip = path.join(tempDir(), CLIPS.standard);
-      spawnSync(DEMO_FFMPEG, [
+      spawnSync(TEMPLATE_FFMPEG, [
         "-v",
         "error",
         "-f",
@@ -428,7 +429,7 @@ describe("extractLastFrame", { ...NEEDS_PACKAGES }, () => {
       const png = path.join(path.dirname(clip), lastFrameName(CLIPS.standard));
       fs.writeFileSync(png, CONTENT.standard);
       assert.throws(
-        () => extractLastFrame(DEMO_FFMPEG, clip, png),
+        () => extractLastFrame(TEMPLATE_FFMPEG, clip, png),
         AceWeaverError,
       );
       assert.ok(!fs.existsSync(png));
@@ -514,7 +515,7 @@ describe("concatList", () => {
 describe("measureLoudnessProcess", { ...NEEDS_PACKAGES }, () => {
   test("a silent file is measured, and passes through unchanged", LIMIT, () => {
     const file = path.join(tempDir(), SCRATCH.silence);
-    const made = spawnSync(DEMO_FFMPEG, [
+    const made = spawnSync(TEMPLATE_FFMPEG, [
       "-v",
       "error",
       "-f",
@@ -526,7 +527,7 @@ describe("measureLoudnessProcess", { ...NEEDS_PACKAGES }, () => {
       file,
     ]);
     assert.equal(made.status, 0, String(made.stderr));
-    const { stderr } = spawnSync(DEMO_FFMPEG, loudnessMeasureArgs(file), {
+    const { stderr } = spawnSync(TEMPLATE_FFMPEG, loudnessMeasureArgs(file), {
       encoding: "utf8",
     });
     const report = parseLoudnorm(stderr);
@@ -536,7 +537,7 @@ describe("measureLoudnessProcess", { ...NEEDS_PACKAGES }, () => {
   test("measures a file with the project's own FFmpeg", LONG_LIMIT, () => {
     const project = PACKAGES_PROJECT;
     const file = path.join(tempDir(), SCRATCH.tone);
-    spawnSync(DEMO_FFMPEG, [
+    spawnSync(TEMPLATE_FFMPEG, [
       "-v",
       "error",
       "-f",
@@ -629,10 +630,11 @@ describe("ffmpegProcess", { ...NEEDS_PACKAGES }, () => {
 describe("encodeDemo", { ...NEEDS_PACKAGES }, () => {
   test("writes the file, and names it when FFmpeg fails", LONG_LIMIT, () => {
     const folder = tempDir();
-    encodeDemo(DEMO_FFMPEG, demoBedArgs({ output: SCRATCH.bed }), folder);
+    encodeDemo(TEMPLATE_FFMPEG, demoBedArgs({ output: SCRATCH.bed }), folder);
     assert.ok(fs.existsSync(path.join(folder, "bed.wav")));
     assert.throws(
-      () => encodeDemo(DEMO_FFMPEG, ["-i", PATHS.absent, "out.wav"], folder),
+      () =>
+        encodeDemo(TEMPLATE_FFMPEG, ["-i", PATHS.absent, "out.wav"], folder),
       AceWeaverError,
     );
   });
@@ -645,7 +647,7 @@ describe("countFrames", { ...NEEDS_PACKAGES }, () => {
     () => {
       const project = PACKAGES_PROJECT;
       const clip = path.join(tempDir(), CLIPS.standard);
-      spawnSync(DEMO_FFMPEG, [
+      spawnSync(TEMPLATE_FFMPEG, [
         "-v",
         "error",
         "-f",

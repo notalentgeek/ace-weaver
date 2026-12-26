@@ -1,6 +1,6 @@
 // The steps of `ace-weaver new --demo`: placeholder media and a ready scene
-// file. The project has no packages yet, so the media comes from `ace-weaver`'s
-// own `ffmpeg-static`.
+// file. `ace-weaver new` copies the packages in first, so the media is encoded
+// with the project's own `ffmpeg-static`.
 
 import {
   assText,

@@ -105,13 +105,6 @@ export const KIT_FIXTURE_DIR = path.join(
   "kit-fixtures",
 );
 
-export const DEMO_FFMPEG = path.join(
-  TEMPLATE_DIR,
-  "node_modules",
-  "ffmpeg-static",
-  "ffmpeg",
-);
-
 /**
  * Return `file` as it is shown to a person: from `ace-weaver`'s folder when it
  * is inside, such as `settings.json`, and in full otherwise.

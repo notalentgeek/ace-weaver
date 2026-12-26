@@ -1,7 +1,8 @@
 // Reads and writes `settings.json`, which holds everything that differs per
 // person or per machine: the Chrome path, the sign-off text, the WIP roots, the
-// sports with their shot types, the venues, and the session types. Git ignores
-// the file, because it names real folders and places.
+// sports with their shot types, the venues, and the session types. It lives in
+// `~/.config/ace-weaver/`, outside the repository, because it names real
+// folders and places.
 //
 // `settings.json.example` is the public copy, with every key and a neutral
 // value. It stands in for `settings.json` while that file is missing, and for

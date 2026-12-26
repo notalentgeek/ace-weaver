@@ -122,7 +122,6 @@ export const ERROR = Object.freeze({
   listMissing: (file, name) => `\`${file}\` has no \`${name}\` list.`,
   notAFolder: (folderName, folder) => `${folderName} \`${folder}\` isn't a folder.`,
   sportsMissing: (file) => `\`${file}\` has no \`sports\`.`,
-  templateChanged: (file) => `\`${file}\` no longer has the part \`ace-weaver\` copies. Update \`core/composition.mjs\` to match.`,
   unreadable: (file, reason) => `\`${file}\` can't be read: ${sentence(reason)}`,
 
   // Mistake in the Code of `ace-weaver`
