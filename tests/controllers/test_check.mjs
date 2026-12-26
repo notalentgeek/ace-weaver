@@ -334,6 +334,11 @@ describe("runCheck clips", () => {
   );
 });
 
+/** Stand in for a measurer that fails, such as on a clip FFprobe can't read. */
+function cantMeasure() {
+  throw new Error(SCRATCH.reason);
+}
+
 describe("runCheck scene files", () => {
   test("a project with no scene file is an error", LIMIT, () => {
     const project = cleanProject();
@@ -391,40 +396,64 @@ describe("runCheck scene files", () => {
       );
     },
   );
-  test("a scene shorter than its longest clip is a warning", LIMIT, () => {
-    const project = cleanProject();
-    editTimeline(project, (t) => {
-      t.scenes[0].tiles[0].clip_frames += 1;
-    });
-    const [only] = check(project);
-    assert.equal(only.level, "warning");
-    assert.match(only.problem, /^has \d+ frames in scene 1, shorter than/);
-  });
+  test(
+    "a scene shorter than its longest clip is a warning only when the clips can't be measured, because a render widens it",
+    LIMIT,
+    () => {
+      const project = cleanProject();
+      editTimeline(project, (t) => {
+        t.scenes[0].tiles[0].clip_frames += 1;
+      });
+      assert.deepEqual(check(project), []);
+      const [first, second] = check(project, { measure: cantMeasure });
+      assert.deepEqual(
+        [first.level, first.fix, second.level],
+        ["warning", FIX.measureClips, "warning"],
+      );
+      assert.match(second.problem, /^has \d+ frames in scene 1, shorter than/);
+    },
+  );
   test(
     "over the ceiling and inside the warning band are warnings, because a render still runs",
     LIMIT,
     () => {
-      const over = cleanProject();
-      editTimeline(over, (t) => {
-        t.total_frames = (DELIVERABLE_CEILING_SECONDS + 1) * STANDARD.fps;
-      });
+      const stored = (seconds) => {
+        const project = cleanProject();
+        editTimeline(project, (t) => {
+          t.total_frames = seconds * STANDARD.fps;
+        });
+
+        return check(project, { measure: cantMeasure }).map((f) => f.fix);
+      };
+      assert.deepEqual(stored(DELIVERABLE_CEILING_SECONDS + 1), [
+        FIX.measureClips,
+        FIX.split,
+      ]);
+      assert.deepEqual(stored(DELIVERABLE_WARNING_SECONDS + 1), [
+        FIX.measureClips,
+        FIX.shortenOrSplit,
+      ]);
+      assert.deepEqual(stored(DELIVERABLE_WARNING_SECONDS), [FIX.measureClips]);
+    },
+  );
+  test(
+    "the lengths come from the clips measured at the current rate, not from counts stored at an older one",
+    LIMIT,
+    () => {
+      const project = cleanProject();
+      const file = path.join(project, "public", "project.json");
+      const settings = JSON.parse(fs.readFileSync(file, "utf8"));
+      const fps = settings.fps * 2;
+      fs.writeFileSync(file, JSON.stringify({ ...settings, fps }));
+      const longClip = () => (DELIVERABLE_CEILING_SECONDS + 1) * fps;
       assert.deepEqual(
-        check(over).map((f) => [f.level, f.fix]),
-        [["warning", FIX.split]],
+        check(project, { measure: longClip }).map((f) => f.fix),
+        [FIX.split],
       );
-      const near = cleanProject();
-      editTimeline(near, (t) => {
-        t.total_frames = (DELIVERABLE_WARNING_SECONDS + 1) * STANDARD.fps;
-      });
       assert.deepEqual(
-        check(near).map((f) => [f.level, f.fix]),
-        [["warning", FIX.shortenOrSplit]],
+        check(project, { measure: cantMeasure }).map((f) => f.fix),
+        [FIX.measureClips],
       );
-      const at = cleanProject();
-      editTimeline(at, (t) => {
-        t.total_frames = DELIVERABLE_WARNING_SECONDS * STANDARD.fps;
-      });
-      assert.deepEqual(check(at), []);
     },
   );
   test(
@@ -472,7 +501,10 @@ describe("runCheck remotion", () => {
       });
       assert.deepEqual(
         findings.map((f) => [f.level, f.fix]),
-        [["error", FIX.installPackages]],
+        [
+          ["warning", FIX.measureClips],
+          ["error", FIX.installPackages],
+        ],
       );
     },
   );
@@ -494,7 +526,10 @@ describe("runCheck remotion", () => {
       });
       assert.deepEqual(
         findings.map((f) => [f.level, f.problem, f.fix]),
-        [["warning", PROBLEM.packagesComeBack, FIX.installForTypeCheck]],
+        [
+          ["warning", PROBLEM.lengthsWithoutPackages, FIX.measureClips],
+          ["warning", PROBLEM.packagesComeBack, FIX.installForTypeCheck],
+        ],
       );
     },
   );

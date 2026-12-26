@@ -488,8 +488,9 @@ export function cleanProject() {
 }
 
 /**
- * Run `ace-weaver check` on a project. The type check and the tests are
- * replaced, because the real ones need the template's packages.
+ * Run `ace-weaver render check` on a project. The type check, the tests, and
+ * the measuring are replaced, because the real ones need the template's
+ * packages.
  */
 export function check(project, extra = {}) {
   return runCheck({
@@ -498,8 +499,37 @@ export function check(project, extra = {}) {
     sceneSchemaFile: SCENE_SCHEMA,
     typeCheck: passes,
     runTests: passes,
+    measure: storedMeasure(project),
     ...extra,
   });
+}
+
+/**
+ * Return a measurer that gives each clip the `clip_frames` its project's scene
+ * files store, so a test project measures as if every count were fresh.
+ */
+export function storedMeasure(project) {
+  const frames = new Map();
+  const scenesDir = path.join(project, "public", "scenes");
+  const files = fs.existsSync(scenesDir) ? fs.readdirSync(scenesDir) : [];
+  for (const file of files.filter((name) => name.endsWith(".json"))) {
+    try {
+      const timeline = JSON.parse(
+        fs.readFileSync(path.join(scenesDir, file), "utf8"),
+      );
+      for (const tile of (timeline.scenes ?? []).flatMap(
+        (s) => s.tiles ?? [],
+      )) {
+        if (typeof tile.clip_path === "string") {
+          frames.set(tile.clip_path, tile.clip_frames);
+        }
+      }
+    } catch {
+      // A broken scene file is what some tests check, and it is never measured.
+    }
+  }
+
+  return (clipPath) => frames.get(clipPath);
 }
 
 /** Return the result of a type check or a test run that passes. */

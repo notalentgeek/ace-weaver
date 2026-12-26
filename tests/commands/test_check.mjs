@@ -9,6 +9,7 @@ import {
   passes,
   run,
   SCENE_SCHEMA,
+  storedMeasure,
   tempDir,
   timelineClips,
 } from "../test-helpers/tools.mjs";
@@ -27,6 +28,7 @@ describe("checkCommand", () => {
       sceneSchemaFile: SCENE_SCHEMA,
       typeCheck: passes,
       runTests: passes,
+      measure: storedMeasure(project),
       ...extra,
     });
 

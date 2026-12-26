@@ -208,6 +208,7 @@ export const FIX = Object.freeze({
   fixTypeScript: "Fix the TypeScript the line names.",
   installForTypeCheck: "Run `npm ci --no-bin-links` in `remotion/` to run them now.",
   installPackages: "Run `npm ci --no-bin-links` in `remotion/`.",
+  measureClips: "Fix the cause, and `ace-weaver render check` measures the clips again.",
   moveOut: "Move it out of `public/clips/`.",
   renameOrRunScenes: "Rename the clip, or run `ace-weaver scenes`, which offers the shot type to the list.",
   renameToPattern: "Rename the clip to <n>-<layout>-<anchor>-<fit>-<shot-types>.<ext>. `ace-weaver enumerate` prints the pattern.",
@@ -277,6 +278,7 @@ export const PROBLEM = Object.freeze({
   unlistedShotTypes: (shotTypes, sport) => `has the shot type ${quoted(shotTypes)}, which \`${sport}\` doesn't list`,
 
   // Project Folder and Its Files
+  lengthsWithoutPackages: "uses its stored lengths, because `remotion/node_modules/` is missing and the clips can't be measured",
   missing: "is missing",
   noAllowedValues: "is missing, so no clip name can be read",
   noProjectTests: "holds no `test_*.mjs` file, so the project's code is untested",
@@ -284,6 +286,7 @@ export const PROBLEM = Object.freeze({
   packagesComeBack: "is missing, so the type check and the tests can't run, but `ace-weaver render` copies it in first",
   cantCompare: (file, reason) => `can't be compared with \`${file}\`: ${reason}`,
   compilerExited: (status) => `tsc ended with exit status ${status}`,
+  lengthsNotMeasured: (reason) => `uses its stored lengths, because a clip can't be measured: ${reason}`,
   nameDiffers: (before, file, after) => `is \`${before}\`, but \`${file}\` asks for \`${after}\``,
   projectTestsDidntRun: (status) => `has project tests that didn't run: exit status ${status}`,
   projectTestsFailed: (failed, total) => `has ${failed} failed of ${counted(total, "project test")}`,

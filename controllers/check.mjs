@@ -17,6 +17,7 @@ import {
   shotTypeFindings,
   unusedClipFindings,
 } from "../core/project_check.mjs";
+import { clipMeasurer } from "./remeasure_scenes.mjs";
 import {
   exists,
   listFileNames,
@@ -44,6 +45,7 @@ import {
   SCENE_SCHEMA_FILE,
 } from "../adapters/data/scene_schema.mjs";
 import { readShotTypes, SETTINGS_FILE } from "../adapters/settings.mjs";
+import { retimeTimeline } from "../core/timeline.mjs";
 import { runProjectTests, runTypeCheck } from "../adapters/remotion.mjs";
 import { sceneFiles } from "../adapters/project/scene.mjs";
 import { splitName } from "../helpers/file_name.mjs";
@@ -58,6 +60,7 @@ const ALLOWED_VALUES_NAME = "remotion/src/allowed_values.json";
  * warning.
  */
 export function runCheck({
+  measure,
   projectPath,
   runTests = runProjectTests,
   sceneSchemaFile = SCENE_SCHEMA_FILE,
@@ -79,8 +82,10 @@ export function runCheck({
   findings.push(...checkClips(projectPath, settings, { extensions, catalog }));
   findings.push(
     ...checkScenes(projectPath, settings, {
-      schema: readSceneSchema(sceneSchemaFile),
       extensions,
+      measure:
+        measure ?? clipMeasurer(projectPath, settings.fps, extensions.image),
+      schema: readSceneSchema(sceneSchemaFile),
     }),
   );
   findings.push(...checkRemotion(projectPath, { typeCheck, runTests }));
@@ -259,7 +264,7 @@ export function clipShotTypeFindings(projectPath, readWith, settings, catalog) {
  * when every scene file reads, check what `ace-weaver render` checks before it
  * starts, and name every clip no scene file uses.
  */
-function checkScenes(projectPath, settings, { extensions, schema }) {
+function checkScenes(projectPath, settings, { extensions, measure, schema }) {
   const files = sceneFiles(projectPath);
   if (files.length === 0) {
     return [
@@ -296,7 +301,23 @@ function checkScenes(projectPath, settings, { extensions, schema }) {
     for (const clip of filesNamedBy(timeline).clips) {
       used.add(clip);
     }
-    findings.push(...sceneFindings(scenePath, timeline, { fps: settings.fps }));
+    const measured = measuredTimeline(projectPath, timeline, {
+      fps: settings.fps,
+      measure,
+    });
+    if (measured.problem !== null) {
+      findings.push(
+        finding(
+          "warning",
+          inPublic(scenePath),
+          measured.problem,
+          FIX.measureClips,
+        ),
+      );
+    }
+    findings.push(
+      ...sceneFindings(scenePath, measured.timeline, { fps: settings.fps }),
+    );
   }
   if (allRead) {
     findings.push(...launchFindings(projectPath, files));
@@ -307,6 +328,24 @@ function checkScenes(projectPath, settings, { extensions, schema }) {
   findings.push(...unusedClipFindings(clipNames, { used, extensions }));
 
   return findings;
+}
+
+/**
+ * Return `timeline` with every clip measured again and the frame numbers
+ * redone, the way `ace-weaver render` redoes them before it renders, so a
+ * length check never trusts a count made at an older frame rate. Nothing is
+ * written. When the clips can't be measured, the stored timeline comes back
+ * with the problem to report, and `problem` is `null` otherwise.
+ */
+function measuredTimeline(projectPath, timeline, { fps, measure }) {
+  if (!exists(path.join(projectPath, PACKAGES_FOLDER))) {
+    return { timeline, problem: PROBLEM.lengthsWithoutPackages };
+  }
+  try {
+    return { timeline: retimeTimeline(timeline, measure, fps), problem: null };
+  } catch (error) {
+    return { timeline, problem: PROBLEM.lengthsNotMeasured(error.message) };
+  }
 }
 
 /**

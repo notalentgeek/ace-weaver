@@ -234,6 +234,9 @@ export const CONFIG = freeze({
  * Each name lives in a temporary folder the test made.
  */
 export const SCRATCH = freeze({
+  // The error a failing measurer throws.
+  reason: "the clip has no video stream",
+
   // File Names, One per Kind of File
   log: "log.txt",
   text: "new.txt",

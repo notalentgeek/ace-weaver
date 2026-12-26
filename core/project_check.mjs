@@ -331,9 +331,9 @@ export function sceneShapeFindings(scenePath, timeline, schema) {
 
 /**
  * Check the lengths of one scene file whose shape is right, as warnings. The
- * frame counts are the ones stored in the file, at the project's frame rate.
- * `ace-weaver render` measures the clips again first, so a stale count doesn't
- * stop it. The files a scene file names are checked by `launchCheck()`.
+ * caller passes the timeline with every clip measured again, or the stored one
+ * when the clips can't be measured. The files a scene file names are checked
+ * by `launchCheck()`.
  */
 export function sceneFindings(scenePath, timeline, { fps }) {
   const place = inPublic(scenePath);

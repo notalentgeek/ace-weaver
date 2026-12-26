@@ -12,6 +12,7 @@ import {
   renderRun,
   run,
   SCENE_SCHEMA,
+  storedMeasure,
   tempDir,
   timelineClips,
 } from "../test-helpers/tools.mjs";
@@ -149,6 +150,7 @@ describe("renderCommand", () => {
         sceneSchemaFile: SCENE_SCHEMA,
         typeCheck: passes,
         runTests: passes,
+        measure: storedMeasure(project),
       });
     test("a project that can render exits 0 and says so", LIMIT, () => {
       const result = checkRun(cleanProject());
