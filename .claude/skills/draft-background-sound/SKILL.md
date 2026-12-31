@@ -1,6 +1,6 @@
 ---
 name: draft-background-sound
-description: Author a SuperCollider bed recipe (`.scd`) for an ace-weaver project, in `public/audio/recipe/<motif>.scd`, plus a Markdown brief. The recipe is a seamless 30 s loop rendered as 35 s, so its ringing folds onto the start, and it carries no crackle. Starts from a local starter or from the skeleton in this file. Writes source only and renders nothing. Triggered by phrases like "draft an audio bed for padel-30", "write a chill lo-fi recipe", or "draft the bed for this project". Don't use it to render a recipe (that is `/render-background-sound`), to author the visual background, or to plan scenes.
+description: Author a SuperCollider bed recipe (`.scd`) for an ace-weaver project, in `public/audio/recipe/<motif>.scd`, plus a Markdown brief. The recipe is a seamless 30 s loop rendered as 35 s, so its ringing folds onto the start, and it carries no crackle. Follows the structure of `skeleton/skeleton.scd` in the `ace-weaver` folder, and takes the closest local starter as its model. Writes source only and renders nothing. Triggered by phrases like "draft an audio bed for padel-30", "write a chill lo-fi recipe", or "draft the bed for this project". Don't use it to render a recipe (that is `/render-background-sound`), to author the visual background, or to plan scenes.
 user_invocable: true
 ---
 
@@ -10,7 +10,7 @@ Authoring step for the bed of an `ace-weaver` project. It is the drafting half o
 
 - **Produces** — One SuperCollider recipe in the project's `public/audio/recipe/`, a seamless 30 s loop, plus a Markdown brief of its choices.
 - **After the Run** — The operator reviews the recipe, and `/render-background-sound` renders it with `ace-weaver bed`.
-- **Self-Contained** — Every fact needed to write the recipe is in this file, and the starters are working examples.
+- **Two Sources** — `skeleton/skeleton.scd` sets the structure, and the starters are working examples of it. Every other fact needed to write the recipe is in this file.
 
 ## Family
 
@@ -60,127 +60,28 @@ Naming:
 
 ## Starting Points
 
+Both folders are in the `ace-weaver` folder: `"$(dirname "$(readlink -f "$(command -v ace-weaver)")")"`. The path resolves through the `ace-weaver` command, so it works from a session in a project folder too.
+
+### The Skeleton
+
+**Read `skeleton/skeleton.scd` before writing any recipe, also when a starter is the model.** It is a complete lo-fi bed, and every recipe has its structure. Git tracks the file, so every install has it.
+
+- **The Sections, in This Order** — `Settings`, `Notes`, `Voices`, `Master`, `Setup`, `Events`, and `Render`.
+- **Copied Unchanged** — `Setup`, `Render`, and the `hit` function at the start of `Events`. The `Render` section writes the render where `ace-weaver bed` looks for it.
+- **Filled In** — The names and numbers in `Settings`, everything in `Notes` and `Voices`, the filter and level numbers in `Master`, and the notes in `Events`.
+- **The Header** — The title, the channel the video is for, the tempo and key line, then `VOICES`, `FIT TO THE VIDEO`, and `LOOP`. Leave the `Written for` line out when the channel is unknown.
+- **The Voices Are Sorted by Name** — One comment above each SynthDef says what it is.
+
 ### Starters
 
-- **Where** — Every `.scd` in `starter/sound/` of the `ace-weaver` checkout, one or more per finished project. `/wrap-video` copies each one there unchanged, so each one already loops, carries no crackle, and writes its render where `ace-weaver bed` looks for it.
-- **Finding the Folder** — `"$(dirname "$(readlink -f "$(command -v ace-weaver)")")/starter/sound"`. The path resolves through the `ace-weaver` command, so it works from a session in a project folder too.
-- **Picking One** — The starter closest to the mood, judged by its header comment: genre, tempo, and key. When two fit equally, take the newest file. Keep its structure: the SynthDefs, the score, the master chain, and the `recordNRT` call. Change the tempo, the key, the progression, and the voices to fit the mood.
+- **Where** — Every `.scd` in `starter/sound/`, one or more per finished project. Each one already loops and carries no crackle.
+- **Picking One** — The starter closest to the mood, judged by its header comment: genre, tempo, and key. When two fit equally, take the newest file. Change the tempo, the key, the progression, and the voices to fit the mood.
+- **The Skeleton Wins on Structure** — `/wrap-video` copies a finished project's recipe unchanged, so a starter can have another layout. Take its voices and its patterns, and put them into the sections of the skeleton.
 - **Git Ignores `starter/`** — The starters stay on this machine, so a fresh install has none.
 
 ### No Starter Yet
 
-A fresh install has nothing in `starter/sound/`. Start from the skeleton below. It already loops in exactly 30 s, has no crackle, and writes its render where `ace-weaver bed` looks for it. Change `motif`, the tempo, the chords, and the voices to fit the mood. The skeleton was checked with a real `ace-weaver bed` render, and the step at its join was far inside the limit.
-
-#### Lo-Fi Skeleton
-
-Kick, snare, swung hats, a sine bass, and Rhodes-ish keys over five chords, into a master with a tape wobble and a soft clip.
-
-```supercollider
-// ============================================================
-// Lo-Fi Bed Skeleton
-// ============================================================
-// 30 s seamless loop, 80 BPM, 4/4, F major. 10 bars of 3 s, one chord
-// each: Fmaj7 Em7 Am7 Dm7 Bbmaj7, twice. Renders 35 s, and no note
-// starts at or after 30 s. The master's two wobbles run at 0.3 Hz
-// (9 cycles in 30 s) and 0.2 Hz (6 cycles). No crackle, no hiss.
-// ============================================================
-
-(
-var motif = "skeleton";
-var bpm = 80;
-var beatDur = 60 / bpm;
-var barDur = beatDur * 4;
-var numBars = 10;
-var renderDur = 35.0;
-var score = Score.new;
-var fxBus = 10;
-
-// Per chord: [bass root, four chord tones]
-var chords = [
-    [ 43.65, 220.00, 261.63, 329.63, 349.23 ],   // Fmaj7
-    [ 41.20, 196.00, 246.94, 293.66, 329.63 ],   // Em7
-    [ 55.00, 220.00, 261.63, 329.63, 392.00 ],   // Am7
-    [ 36.71, 220.00, 261.63, 293.66, 349.23 ],   // Dm7
-    [ 58.27, 233.08, 293.66, 349.23, 440.00 ],   // Bbmaj7
-];
-
-// ===================== SynthDefs =====================
-
-SynthDef(\kick, { |out=0, amp=0.3|
-    var env = EnvGen.kr(Env.perc(0.002, 0.3), doneAction: 2);
-    var sig = SinOsc.ar(EnvGen.kr(Env.new([120, 50], [0.08], \exp)));
-    Out.ar(out, Pan2.ar(sig * env * amp, 0));
-}).writeDefFile;
-
-SynthDef(\snare, { |out=0, amp=0.08|
-    var env = EnvGen.kr(Env.perc(0.001, 0.18), doneAction: 2);
-    var sig = HPF.ar(WhiteNoise.ar, 1500) + (SinOsc.ar(200) * 0.4);
-    Out.ar(out, Pan2.ar(sig * env * amp, 0));
-}).writeDefFile;
-
-SynthDef(\hat, { |out=0, amp=0.02, pan=0.2|
-    var env = EnvGen.kr(Env.perc(0.002, 0.04), doneAction: 2);
-    Out.ar(out, Pan2.ar(HPF.ar(WhiteNoise.ar, 8000) * env * amp, pan));
-}).writeDefFile;
-
-SynthDef(\bass, { |out=0, freq=44, amp=0.25, dur=2.8|
-    var env = EnvGen.kr(Env.linen(0.01, dur * 0.8, dur * 0.2), doneAction: 2);
-    var sig = LPF.ar(SinOsc.ar(freq) + (Saw.ar(freq) * 0.1), 260);
-    Out.ar(out, Pan2.ar(sig * env * amp, 0));
-}).writeDefFile;
-
-SynthDef(\keys, { |out=0, freq=440, amp=0.04, dur=2.8, pan=0|
-    var env = EnvGen.kr(Env.new([0, 1, 0.5, 0], [0.01, 0.4, dur]), doneAction: 2);
-    var sig = SinOsc.ar(freq) + (SinOsc.ar(freq * 2) * 0.2);
-    sig = FreeVerb.ar(LPF.ar(sig, 3000) * env * amp, 0.35, 0.8, 0.4);
-    Out.ar(out, Pan2.ar(sig, pan));
-}).writeDefFile;
-
-// Master: slow tape wobble, gentle filters, soft clip. No fade, because
-// the fold in `ace-weaver bed` joins the seam.
-SynthDef(\master, { |in=10, out=0|
-    var sig = In.ar(in, 2);
-    sig = DelayC.ar(sig, 0.05, SinOsc.kr(0.3, 0, 0.0005, 0.0025) + SinOsc.kr(0.2, 0, 0.0002));
-    sig = HPF.ar(LPF.ar(sig, 8500), 35);
-    Out.ar(out, (sig * 1.4).tanh * 0.9);
-}).writeDefFile;
-
-// ===================== Setup =====================
-score.add([0.0, [\g_new, 1, 0, 0]]);
-score.add([0.0, [\g_new, 2, 3, 1]]);
-score.add([0.0, [\s_new, \master, 9000, 0, 2, \in, fxBus, \out, 0]]);
-
-// ===================== Events =====================
-numBars.do { |bar|
-    var barStart = bar * barDur;
-    var chord = chords.wrapAt(bar);
-    var hit = { |beat, def, args|
-        score.add([barStart + (beat * beatDur), [\s_new, def, -1, 0, 1, \out, fxBus] ++ args]);
-    };
-
-    // Kick on 1 and 3, snare on 2 and 4, swung 8th-note hats
-    [0, 2].do { |b| hit.(b, \kick, []) };
-    [1, 3].do { |b| hit.(b, \snare, []) };
-    4.do { |b| [0, 0.58].do { |off| hit.(b + off, \hat, []) } };
-
-    // Bass and chord on the downbeat
-    hit.(0, \bass, [\freq, chord[0]]);
-    chord[1..4].do { |f, i| hit.(0, \keys, [\freq, f, \pan, (i - 1.5) * 0.25]) };
-};
-
-score.add([renderDur, [\n_free, 9000]]);
-
-score.sort;
-score.recordNRT(
-    "/tmp/sc-osc-cmd",
-    "/project/rendered/" ++ motif ++ ".wav",
-    sampleRate: 44100, headerFormat: "WAV", sampleFormat: "int24",
-    options: ServerOptions.new.numOutputBusChannels_(2).numAudioBusChannels_(128).memSize_(262144),
-    duration: renderDur,
-    action: { ("Done! rendered/" ++ motif ++ ".wav").postln; 0.exit }
-);
-)
-```
+Start from the skeleton alone. It already loops in exactly 30 s and has no crackle: a kick, a snare, swung hats, a round bass, and soft keys over five chords, into a master with a tape wobble and a soft clip. Change `motif`, the tempo, the chords, and the voices to fit the mood.
 
 ### Another Source
 
@@ -236,16 +137,16 @@ Resolve the project and the message: the mood, and the progression when one is g
 
 ### Step 2 — Pick a Starting Point
 
-Take the closest starter, per "Starters". With none, take the skeleton in "No Starter Yet". Take another source only when the operator names one.
+Read the skeleton, per "The Skeleton". Then take the closest starter as the model, per "Starters". With none, start from the skeleton alone. Take another source only when the operator names one.
 
 ### Step 3 — Write the Files
 
-- **The Recipe** — `<project>/public/audio/recipe/<motif>.scd`, from the starting point, per "SuperCollider Rules". Create `recipe/` when it is absent.
+- **The Recipe** — `<project>/public/audio/recipe/<motif>.scd`, in the sections of the skeleton, per "SuperCollider Rules". Create `recipe/` when it is absent.
 - **The Brief** — `<project>/public/audio/recipe/<motif>-brief.md`: a `# <motif>` heading with the `.wav` name, then the tempo, key, progression, bar count, instruments, the loop check, the master chain, the departures, and the starting point.
 
-### Step 4 — Check the Loop
+### Step 4 — Check the Structure and the Loop
 
-Walk the recipe against "Seamless Loop" and "Known Pitfalls": the bar count, the 35 s render, no note at or after 30 s, and every whole-loop modulator at `n / 30` Hz.
+Compare the sections, `Setup`, `hit`, and `Render` with the skeleton. Then walk the recipe against "Seamless Loop" and "Known Pitfalls": the bar count, the 35 s render, no note at or after 30 s, and every whole-loop modulator at `n / 30` Hz.
 
 ### Step 5 — Report
 

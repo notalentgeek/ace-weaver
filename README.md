@@ -112,6 +112,7 @@ The code has four layers, and each layer calls only the next: `ace_weaver.mjs` �
 - **`package.json`** — The Node.js version, the `ace-weaver` command, and the scripts `npm run setup`, which installs the template's packages for the tests, `npm test`, and `npm run check`. `ace-weaver` itself needs no package.
 - **`README.md`** — This documentation.
 - **`scenes.json.example`** — A complete, render-ready scene file. See "The Example File" below.
+- **`skeleton/`** — `skeleton.scd` and `skeleton.pde`, the structure every bed recipe and every background sketch has. The two drafting Skills read them.
 - **`starter/`** — Each finished project's recipes, copied by `/wrap-video`. Git ignores the folder, so it exists only on the machine that made the videos. See "The Skills" below.
 - **`settings.json.example`** — The public copy of the settings, with every key and a neutral value.
 - **`tests/`** — One suite per code file, at the same path. Run them all with `npm test` in this folder, after `npm run setup`. The invented values and the other files only the tests use are in `tests/test-helpers/`, and the suites of `helpers/` are in `tests/helpers/`. A suite is a file whose name starts with `test_`.
@@ -280,7 +281,7 @@ This is a living-document table — add rows as new contexts are identified.
 - **Two Places to Start Claude Code** — The `ace-weaver` folder, or a project folder. An npm install hides the `ace-weaver` folder, so its user starts in the project folder. Each Skill takes the project folder as an argument and runs every `ace-weaver` command in that folder, so it works from either place.
 - **`starter/` Exists Only in a Git Checkout** — `/wrap-video` copies into `starter/` of the `ace-weaver` checkout it finds, and skips the copy with a note when there is none, such as on an npm install.
 - **Only `.claude/skills/` Is Tracked** — Claude Code writes its own files in `.claude/` while it runs, such as `settings.local.json` and `worktrees/`. `.gitignore` ignores all of `.claude/` except `skills/`, so those never reach Git.
-- **Each Finished Project Leaves Its Recipes in `starter/`** — `/wrap-video` copies a finished project's bed recipes into `starter/sound/` and its sketch folders into `starter/visual/`, unchanged and with the same names, and the project's own recipes stay in place. The drafting Skills start from the closest one. Git ignores `starter/`, so a fresh install has none, and the Skills then write from their own rules.
+- **Each Finished Project Leaves Its Recipes in `starter/`** — `/wrap-video` copies a finished project's bed recipes into `starter/sound/` and its sketch folders into `starter/visual/`, unchanged and with the same names, and the project's own recipes stay in place. The drafting Skills take the closest one as the model, in the structure of `skeleton/`. Git ignores `starter/`, so a fresh install has none, and the Skills then start from `skeleton/` alone.
 
 ## Keeping Names in Sync
 
